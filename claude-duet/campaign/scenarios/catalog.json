@@ -11,6 +11,17 @@
     "interludes": "scenarios/nagakute/interlude.json"
   },
   {
+    "id": "nagakute-2x",
+    "title": "長久手・大地圖試作（4倍面積）",
+    "subtitle": "1584 · 佛ヶ根 · 地圖寬高各加倍",
+    "summary": "同一劇本改用 72×48 格、實際面積 4 倍：行軍時間加倍、斥候視距相對縮小，試試大地圖的手感。",
+    "config": "scenarios/nagakute/campaign-2x.json",
+    "battlefields": {
+      "hotokegane": "scenarios/nagakute/battlefield-2x.json"
+    },
+    "interludes": "scenarios/nagakute/interlude.json"
+  },
+  {
     "id": "kawanakajima",
     "title": "第四次川中島之戰",
     "subtitle": "1561 · 八幡原晨霧",

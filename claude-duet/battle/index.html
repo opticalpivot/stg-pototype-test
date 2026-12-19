@@ -2371,6 +2371,7 @@ for(const object of m.objects){
   if(radius!==undefined&&(!Number.isFinite(radius)||radius<=0||radius>900))err(object.id+' 的據點判定半徑須大於 0 且不超過 900');
 }
 if(!Number.isFinite(s.timeLimit)||s.timeLimit<1||s.timeLimit>86400)err('時限須為 1–86400 秒');
+if(s.worldScale!==undefined&&(!Number.isFinite(s.worldScale)||s.worldScale<1||s.worldScale>8))err('地圖實際尺度 worldScale 須介於 1–8');
 if(!['win','lose','draw'].includes(s.timeout))err('超時結果不正確');
 if(!Array.isArray(s.units)||s.units.length<2||s.units.length>40){err('雙方合計須有 2–40 隊');return a;}
 const ids=new Set();for(const u of s.units){if(!u||typeof u!=='object'){err('部隊項目不正確');continue;}if(![0,1].includes(u.side)||typeof u.id!=='string'||!new RegExp('^'+(u.side?'e':'p')+'[1-9][0-9]*$').test(u.id)||ids.has(u.id))err('部隊編號重複或格式不符');ids.add(u.id);
@@ -4121,8 +4122,8 @@ function enemyProfileLabel(id){return(activeScenario&&ENEMY_PERSONALITIES[id]?.l
 function checkScenario(dt){const result=SCENARIO.evaluate(activeScenario,game,dt,game.scenarioState??={});if(result){game.scenarioOutcome=result;finish(result==='win'?'我軍完成戰場任務！':result==='lose'?'敵軍達成目標，我軍任務失敗。':'戰場時限或同時勝敗，和局。');}}
 const originalFresh=fresh;fresh=function(){const g=originalFresh();if(!activeScenario)return g;const m=activeScenario;g.units=m.scenario.units.map(u=>{const p=SCENARIO.world(m,u);return unit(u.id,u.side,p.x,p.y,u.n);});
 g.units.push(...[0,1].flatMap(side=>[0,1,2].map(i=>unit((side?'es':'ps')+i,side,bases[side].x,bases[side].y,1,true))));g.next=Math.max(...g.units.filter(u=>u.side===0&&!u.scout).map(u=>Number(u.id.slice(1))))+1;g.scenarioState={};return g;};
-const originalTerrainFactor=terrainFactor;terrainFactor=function(p){return activeScenario?SCENARIO.speed(activeScenario,p)*.6:originalTerrainFactor(p);};
-const originalSight=sightRange;sightRange=function(scout,p){if(!activeScenario)return originalSight(scout,p);const q=SCENARIO.cell(activeScenario,p),ch=activeScenario.terrain[q.y][q.x];return SIGHT[scout?'scout':'troop'][ch==='f'||ch==='v'?'forest':'open'];};
+const originalTerrainFactor=terrainFactor;terrainFactor=function(p){return activeScenario?SCENARIO.speed(activeScenario,p)*.6/(activeScenario.scenario?.worldScale||1):originalTerrainFactor(p);};
+const originalSight=sightRange;sightRange=function(scout,p){if(!activeScenario)return originalSight(scout,p);const q=SCENARIO.cell(activeScenario,p),ch=activeScenario.terrain[q.y][q.x];return SIGHT[scout?'scout':'troop'][ch==='f'||ch==='v'?'forest':'open']/(activeScenario.scenario?.worldScale||1);};
 const originalVisible=visibleEnemies;visibleEnemies=function(u){const list=originalVisible(u);if(!activeScenario)return list;return list.filter(v=>{const n=Math.ceil(dist(u,v)/10);for(let i=1;i<n;i++){const q=SCENARIO.cell(activeScenario,{x:u.x+(v.x-u.x)*i/n,y:u.y+(v.y-u.y)*i/n});const a=SCENARIO.cell(activeScenario,u),b=SCENARIO.cell(activeScenario,v);if((q.x!==a.x||q.y!==a.y)&&(q.x!==b.x||q.y!==b.y)&&['f','v'].includes(activeScenario.terrain[q.y][q.x]))return false;}return true;});};
 const originalMove=moveUnit;moveUnit=function(u,dt){if(!activeScenario||!u.target||u.n<=0||u.engaged||u.escaped)return originalMove(u,dt);const goal={...u.target},goalCell=SCENARIO.cell(activeScenario,goal),key=goalCell.x+','+goalCell.y;
 if(u.directOrder&&u.planGoal&&!u.routing&&['移動','固守'].includes(u.task)&&dist(u.planGoal,goal)<.01){

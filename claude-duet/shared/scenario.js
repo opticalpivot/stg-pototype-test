@@ -12,6 +12,7 @@ for(const object of m.objects){
   if(radius!==undefined&&(!Number.isFinite(radius)||radius<=0||radius>900))err(object.id+' 的據點判定半徑須大於 0 且不超過 900');
 }
 if(!Number.isFinite(s.timeLimit)||s.timeLimit<1||s.timeLimit>86400)err('時限須為 1–86400 秒');
+if(s.worldScale!==undefined&&(!Number.isFinite(s.worldScale)||s.worldScale<1||s.worldScale>8))err('地圖實際尺度 worldScale 須介於 1–8');
 if(!['win','lose','draw'].includes(s.timeout))err('超時結果不正確');
 if(!Array.isArray(s.units)||s.units.length<2||s.units.length>40){err('雙方合計須有 2–40 隊');return a;}
 const ids=new Set();for(const u of s.units){if(!u||typeof u!=='object'){err('部隊項目不正確');continue;}if(![0,1].includes(u.side)||typeof u.id!=='string'||!new RegExp('^'+(u.side?'e':'p')+'[1-9][0-9]*$').test(u.id)||ids.has(u.id))err('部隊編號重複或格式不符');ids.add(u.id);
