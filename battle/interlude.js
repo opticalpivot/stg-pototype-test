@@ -88,11 +88,18 @@
      const current=scene, chapters=scene.chapters??[{title:scene.title,start:scene.start,delay:scene.unlockAfter??0}];
      const shared={affinity:50,applied:new Set(),update:()=>{}};
      const lead=scene.characters[scene.lead], meta={title:scene.title,background:scene.background,portrait:lead.image};
-     host.configure(meta,chapters.map((c,i)=>({
+     const entries=chapters.map((c,i)=>({
        title:c.title,delay:c.delay,notify:!!current.chapters||!!c.delay,
        waitLabel:i?'等待下一段：'+c.title:'戰役開始後開放：'+c.title,
        mount:(surface,api)=>mountAvg(current,c,chapters[i+1]?.start,shared,surface,api)
-     })));
+     }));
+     if(window.RiceLanes&&campaignFieldOptions.adjutant==='nagakute'&&new URLSearchParams(location.search).get('sidegame')==='rice'){
+       const first=entries[0], initial=first.delay;
+       first.delay=10;
+       first.waitLabel='等待下一段：'+first.title;
+       entries.unshift(RiceLanes.entry({delay:initial,background:meta.background,portrait:meta.portrait,isBattleRunning:()=>!game.paused&&!game.over&&!game.reveal}));
+     }
+     host.configure(meta,entries);
      if(scene.affection){
        const meters=[host.caption,host.header].map(el=>{
          el.innerHTML='<span class="karin-affection">好感 <meter min="0" max="100" value="50" aria-label="夏凜好感度"></meter></span>';
