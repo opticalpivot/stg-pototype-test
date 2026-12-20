@@ -120,7 +120,9 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
    const img=terrainArt[tile];
    if(!loaded(img)){rect(tile==='grass'?'#748976':'#b5a383',x0,y,x1-x0,1);return;}
    const iw=img.naturalWidth,ih=img.naturalHeight;
-   const sy=Math.floor((world()+depth*260)*.53)%ih;
+   const beyond=Math.max(0,y-horizon()-86);
+   const row=Math.floor((world()+depth*260-beyond*2.25)*.53);
+   const sy=((row%ih)+ih)%ih;
    const sw=Math.max(1,Math.round(iw*(tile==='grass'?.88:.72)));
    const sx=Math.max(0,Math.min(iw-sw,(kind+1)*Math.round((iw-sw)/2)));
    // A perspective scanline samples bitmap grain; there are no drawn lane markings.
