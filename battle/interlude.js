@@ -1,13 +1,5 @@
 /* AVG adapter for the shared optional side-game shell. */
 (() => {
- const host=SideGameHost.create({
-   isAvailable:()=>!!activeScenario&&!!campaignFieldOptions.interlude&&!game.over&&!game.reveal&&
-      document.querySelector('#start-card').hidden&&document.querySelector('#sheet').hidden,
-   isRunning:()=>!game.paused,
-   statusText:()=>({paused:game.paused,label:(game.paused?'Ⅱ 戰役已暫停':'▶ 戰役仍在進行')+' · '+clock(game.time)}),
-   returnFocus:()=>document.querySelector('#advance').focus({preventScroll:true})
- });
- let scene=null;
  function mountAvg(scene,chapter,nextStart,shared,surface,api){
    surface.innerHTML='<div class="karin-cast"></div><div class="karin-choices" role="group" aria-label="對話選項" hidden></div><div class="karin-script"><strong class="karin-name"></strong><p aria-hidden="true"></p><span class="karin-reader" role="status"></span><span class="karin-cue" aria-hidden="true"></span><button type="button" data-reread hidden>從頭重讀</button><button id="karin-handoff" type="button" hidden>回戰場</button></div>';
    const q=s=>surface.querySelector(s), cast=q('.karin-cast'),choices=q('.karin-choices'),name=q('.karin-name'),msg=q('p'),reader=q('.karin-reader'),cue=q('.karin-cue'),reread=q('[data-reread]'),handoff=q('#karin-handoff');
@@ -79,6 +71,15 @@
      }
    };
  }
+ if(!document.querySelector('#start-card')){window.BattleAvgMount=mountAvg;return;}
+ const host=SideGameHost.create({
+   isAvailable:()=>!!activeScenario&&!!campaignFieldOptions.interlude&&!game.over&&!game.reveal&&
+      document.querySelector('#start-card').hidden&&document.querySelector('#sheet').hidden,
+   isRunning:()=>!game.paused,
+   statusText:()=>({paused:game.paused,label:(game.paused?'Ⅱ 戰役已暫停':'▶ 戰役仍在進行')+' · '+clock(game.time)}),
+   returnFocus:()=>document.querySelector('#advance').focus({preventScroll:true})
+ });
+ let scene=null;
  function sync(){
    if(scene!==campaignFieldOptions.interlude){
      scene=campaignFieldOptions.interlude;
