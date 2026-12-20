@@ -91,21 +91,59 @@ body[data-interlude-affection] #karin-launch img{height:63%;inset-block-start:0}
 #karin-launch .karin-caption strong{display:block;overflow:hidden;text-overflow:ellipsis}
 #karin-avg header [data-side-header]{display:contents}
 
-/* Rice lanes: no selectors affect the regular AVG. */
-#karin-avg[data-rice=true] .rice-card{position:absolute;inset:58px 5% 5%;display:grid;align-content:center;gap:8px;padding:clamp(10px,2.4vw,24px);background:#251d14ef;border:1px solid #c6a97b;border-radius:9px;overflow:auto;box-sizing:border-box;cursor:default}
+
+/* Optional Nagakute rhythm playtest only. */
+#karin-avg[data-rice=true] .rice-card{position:absolute;inset:58px 4% 4%;display:flex;flex-direction:column;justify-content:center;gap:8px}
 #karin-avg .rice-card [hidden]{display:none!important}
-#karin-avg .rice-dialogue{position:relative;padding-right:31%;min-height:90px}
-#karin-avg .rice-card p{min-height:0;font-size:clamp(13px,2.35vw,22px)}
-#karin-avg .rice-portrait{height:73%;width:29%;inset:auto 3% 11% auto}
-#karin-avg .rice-quit{justify-self:start;color:#ffe5bd;background:#552f22}
-#karin-avg .rice-status,.rice-score{display:flex;align-items:center;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
-#karin-avg .rice-score{margin:8px 0;color:#dbf4df;font-weight:700}
-#karin-avg .rice-score meter{min-width:40px;width:60%;height:17px;accent-color:#54aa87}
-#karin-avg .rice-score meter::-webkit-meter-optimum-value{background:#54aa87}
-#karin-avg .rice-lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#karin-avg .rice-lanes button{min-height:clamp(60px,15vh,110px);padding:5px;display:grid;align-content:center;gap:3px;background:#dacdb0;font:inherit;position:relative;overflow:hidden}
-#karin-avg .rice-lanes button[data-waiting]{background:#f8dfab;border-color:#dd9f54}
-#karin-avg .rice-lanes button:disabled{opacity:.65}
-#karin-avg .rice-lanes i{position:absolute;bottom:0;left:0;height:4px;background:#9f4a28}
-#karin-avg .rice-lanes span{font-size:clamp(11px,1.9vw,17px)}
-@media(max-height:520px){#karin-avg[data-rice=true] .rice-card{inset:42px 4% 4%;padding:8px;gap:4px}#karin-avg .rice-score{margin:4px 0}#karin-avg .rice-card p{margin:4px 0}#karin-avg .rice-dialogue{min-height:62px}}
+#karin-avg .rice-card:has([data-rice-intro]:not([hidden])){inset:51px 0 0}
+#karin-avg [data-rice-intro]{position:absolute;inset:0;cursor:pointer;touch-action:manipulation}
+#karin-avg .rice-fiction{float:right;color:#e7c892;font-size:11px}
+#karin-avg .rice-card p{min-height:2.6em;font-size:clamp(13px,2.2vw,21px)}
+#karin-avg .rice-quit{align-self:flex-end;color:#fff1d3;background:#52362a;min-height:29px;font-size:12px;z-index:4}
+#karin-avg .rice-card:has([data-rice-intro]:not([hidden])) .rice-quit{position:absolute;right:4%;top:4px}
+#karin-avg :is([data-rice-play],[data-rice-result],[data-rice-confirm]){box-sizing:border-box;background:#302519fa;border:1px solid #b89666;border-radius:8px;padding:clamp(8px,1.7vw,20px)}
+#karin-avg .rice-status,#karin-avg .rice-score{display:flex;align-items:center;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+#karin-avg .rice-score{margin:8px 0;color:#d6f1bb;font-weight:700;font-size:14px}
+#karin-avg .rice-score meter{flex:1;height:16px;accent-color:#82ad60}
+#karin-avg .rice-score meter::-webkit-meter-optimum-value{background:#82ad60}
+#karin-avg .rice-board{display:grid;grid-template-columns:clamp(40px,11%,105px) minmax(0,1fr);gap:6px}
+#karin-avg .rice-cook{position:relative;display:grid;place-items:center;align-content:center;gap:3px;color:#fff2d0;background:#705036;border:1px solid #9f7b4b;border-radius:4px;font-size:11px;font-weight:700}
+#karin-avg .rice-cook .rice-karin{display:block;width:100%;height:clamp(45px,16vh,152px);background:url('rice-karin.webp?v=rice2') center/contain no-repeat;image-rendering:pixelated}
+#karin-avg .rice-lanes{display:grid;gap:5px;min-width:0}
+#karin-avg .rice-lanes button{position:relative;min-height:clamp(39px,10.1vh,95px);padding:0;overflow:hidden;color:#3f2919;border-color:#917752;background:repeating-linear-gradient(0deg,#c4aa7b 0 2px,#cab382 2px 9px);border-radius:3px;touch-action:none;user-select:none}
+#karin-avg .rice-lanes button[data-waiting]{border-color:#f1c06b}
+#karin-avg .rice-lanes button[data-hit]{background:#e1d19c}
+#karin-avg .rice-lanes button:disabled{opacity:.77}
+#karin-avg .rice-key,#karin-avg .rice-queue{position:absolute;background:#473423;color:#fff7df;padding:2px 5px;border-radius:3px;font-size:clamp(9px,1.35vw,13px);z-index:2}
+#karin-avg .rice-key{top:3px;left:4px}
+#karin-avg .rice-queue{right:4px;top:3px}
+#karin-avg .rice-queue:empty{display:none}
+#karin-avg .rice-ring{position:absolute;inset:4px auto 4px 24%;width:clamp(21px,7%,65px);transform:translateX(-50%);border-inline:2px dashed #685438;opacity:.7}
+#karin-avg [data-waiting] .rice-ring{background:#e9bb6250;border-color:#a36c2b}
+#karin-avg [data-beat] .rice-ring{background:#ffe7a8b0;border:2px solid #ffffdf;box-shadow:0 0 11px #fff1ba}
+#karin-avg [data-waiting] .rice-ring::after{content:'';position:absolute;inset:auto auto 0 0;width:calc(100% * var(--patience));height:3px;background:#8c412a}
+#karin-avg .rice-table,#karin-avg .rice-soldier{position:absolute;bottom:5%;height:88%;aspect-ratio:1;pointer-events:none;image-rendering:pixelated;background-position:center bottom;background-size:contain;background-repeat:no-repeat}
+#karin-avg .rice-table{left:11%;height:72%;transform:translateX(-50%);background-image:url('rice-table.webp?v=rice2')}
+#karin-avg .rice-soldiers > .rice-soldier{transform:translate(-50%,var(--bob,0px))}
+#karin-avg .rice-soldier{background-image:url('rice-soldier.webp?v=rice2')}
+#karin-avg .rice-soldier[data-tint="1"]{filter:hue-rotate(19deg) brightness(.88)}
+#karin-avg .rice-soldier[data-tint="2"]{filter:hue-rotate(-19deg) saturate(.75)}
+#karin-avg .rice-hit{position:absolute;inset:0;pointer-events:none;animation:rice-clear .62s both}
+#karin-avg .rice-hit .rice-soldier{left:24%;animation:rice-hop .48s both}
+#karin-avg .rice-hit b{position:absolute;left:33%;top:15%;padding:1px 4px;color:#fff5c6;background:#483222;border-radius:3px;font-size:clamp(11px,1.8vw,20px);animation:rice-points .62s both}
+#karin-avg .rice-ball{position:absolute;top:38%;left:12%;width:clamp(12px,3%,25px);aspect-ratio:1;background:linear-gradient(90deg,#fdf0c7 35%,#456041 35% 67%,#fdf0c7 67%);clip-path:polygon(42% 0,58% 0,58% 15%,70% 15%,70% 34%,85% 34%,85% 55%,100% 55%,100% 100%,0 100%,0 55%,15% 55%,15% 34%,30% 34%,30% 15%,42% 15%);animation:rice-toss .22s ease-out both}
+#karin-avg .rice-controls{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:29px;margin-top:3px;font-size:clamp(10px,1.5vw,14px)}
+#karin-avg [data-rice-streak]{color:#ffde8b;white-space:nowrap;margin-inline-start:auto}
+@keyframes rice-clear{80%{opacity:1}to{opacity:0}}
+@keyframes rice-hop{0%{transform:translateX(-50%)}29%{transform:translate(-45%,-25%)}67%{transform:translate(1%,0)}to{transform:translate(95%,1%);opacity:0}}
+@keyframes rice-toss{0%{transform:translate(0,3px)}55%{transform:translate(170%,-10px)}to{left:24%;opacity:0}}
+@keyframes rice-points{to{transform:translateY(-9px)}}
+@media(max-height:520px){
+ #karin-avg[data-rice=true] .rice-card{inset:41px 3% 2%;gap:4px}
+ #karin-avg .rice-card:has([data-rice-intro]:not([hidden])){inset:43px 0 0}
+ #karin-avg .rice-score{margin:4px 0}
+}
+@media(prefers-reduced-motion:reduce){
+ #karin-avg .rice-hit :is(.rice-soldier,.rice-ball,b){animation:none}
+ #karin-avg .rice-ball{left:21%}
+}
