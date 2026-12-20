@@ -3,19 +3,20 @@
 'use strict';
 const asset = new URL('./', document.currentScript.src);
 const ART = name => new URL(name, asset).href;
-const ROUTE=1840,LOOK=165,HORIZON=64,FLOOR=165,WIDTH=320;
-const sections=[[0,'塘邊小路'],[350,'泥濘彎道'],[696,'林口小徑'],[980,'堤外追車'],[1500,'接應點前']];
+const ROUTE=2450,LOOK=192,HORIZON=64,FLOOR=165,WIDTH=320;
+const sections=[[0,'塘邊小路'],[350,'泥濘彎道'],[696,'林口小徑'],[980,'堤外追車'],[1500,'林外長堤'],[1980,'接應點前']];
 const features=[
  [106,-.55,'log'],[177,.5,'rock'],[232,0,'mud'],[303,-.63,'rock'],[319,.48,'mud'],
  [401,.1,'log'],[472,.54,'rock'],[489,-.5,'mud'],[614,-.6,'log'],[729,.4,'mud'],
  [779,.12,'rock'],[870,-.45,'rock'],[945,.46,'log'],[1068,-.51,'mud'],
  [1200,.52,'log'],[1235,.08,'rock'],[1355,-.47,'rock'],[1430,.43,'mud'],
- [1555,-.55,'log'],[1620,.50,'rock'],[1740,-.43,'mud']
+ [1555,-.55,'log'],[1620,.50,'rock'],[1740,-.43,'mud'],
+ [1910,.48,'log'],[1982,-.5,'rock'],[2120,.17,'mud'],[2235,-.60,'log'],[2365,.48,'rock']
 ];
 const encounters=[
  [340,-1.05,'runner'],[570,1.07,'runner'],[798,-1.04,'runner'],
  [979,.62,'cart'],[1180,-1.06,'runner'],[1302,-.6,'cart'],
- [1470,1.05,'runner'],[1585,.55,'cart']
+ [1470,1.05,'runner'],[1815,.55,'cart'],[2100,-1.04,'runner']
 ];
 const lines = [
  '車隊正在往塔博爾走。前面兩座魚塘間有個接應點，這車布包和糧食先送過去。',
@@ -30,13 +31,14 @@ const curves=[
  {from:435,to:586,shift:166,name:'泥路大右彎'},
  {from:750,to:870,shift:-146,name:'林邊大左彎'},
  {from:1140,to:1310,shift:178,name:'堤外大右彎'},
- {from:1475,to:1648,shift:-168,name:'接應點大左彎'}
+ {from:1475,to:1648,shift:-168,name:'林堤大左彎'},
+ {from:1990,to:2190,shift:169,name:'接應點大右彎'}
 ];
 const curve=z=>curves.reduce((sum,c)=>{
  const f=clamp((z-c.from)/(c.to-c.from),0,1);
  return sum+c.shift*f*f*(3-2*f);
 },0);
-const FORWARD=42,BRAKE=19,MUD=24,BOOST=73,BOOST_TIME=2.3,REFILL=7.5;
+const FORWARD=52.5,BRAKE=23.75,MUD=30,BOOST=91.25,BOOST_TIME=2.3,REFILL=7.5;
 const project=(dz,x,at)=>{
  const s=clamp(1-dz/LOOK,0,1);
  const mid=WIDTH/2+(curve(at+dz)-curve(at))*(.47+.36*s);
@@ -68,7 +70,7 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
   const chargeMeter=q('[data-wagon-charge]'), threat=q('[data-wagon-threat]');
   const wagon=new Image(),hill=new Image(),art={};
   wagon.src=ART('wagon.webp');hill.src=ART('landscape.webp');
-  for(const type of ['log','rock','mud','bandit','raider-cart']){const img=new Image();img.src=ART(type+'.webp?v=wagon3');art[type]=img;}
+  for(const type of ['log','rock','mud','bandit','raider-cart','runner-0','runner-1','runner-2']){const img=new Image();img.src=ART(type+'.webp?v=wagon4');art[type]=img;}
   if(portrait)intro.querySelector('img').src=portrait;
   api.backdrop(background);
   let phase='intro', line=0, distance=0, cargo=6, x=0, velocity=0, last=0, id=0, shown=false, running=false, wait=false, flashAt=0, slow=0, note='', drag=null, braking=false;
@@ -90,12 +92,13 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
   function pursuit(dt,speed){
    while(nextEncounter<encounters.length&&distance>=encounters[nextEncounter][0]){
     const [,lane,kind]=encounters[nextEncounter++];
-    chases.push({kind,lane,gap:kind==='cart'?-84:111,age:0});
+    chases.push({kind,lane,gap:kind==='cart'?-84:121,age:0});
    }
    for(let i=chases.length-1;i>=0;i--){
     const c=chases[i];c.age+=dt;
     const cart=c.kind==='cart';
-    c.gap+=dt*(cart?65-speed-(speed===BOOST?13:0):-speed-11);
+    // Runners stay on screen long enough for their stride to read before they close in.
+    c.gap+=dt*(cart?81.25-speed-(speed===BOOST?16.25:0):c.age<1.15?-23:-speed-15);
     // Chase the player's lane until close, then commit: the final dodge remains readable.
     if((cart&&c.gap< -28)||(!cart&&c.gap>33)){
      const rate=cart?.35:.72;
@@ -113,21 +116,29 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
   }
   function drawThreat(c){
    const cart=c.kind==='cart';
-   const frame=Math.floor(c.age*(cart?13:10))%3;
+   const frame=cart?Math.floor(c.age*13)%3:[0,2,1,2][Math.floor(c.age*10)%4];
    const stand=cart?project(0,c.lane,distance):project(c.gap,c.lane,distance);
    const t=cart?clamp(1+c.gap/115,0,1):stand.s;
-   const h=cart?Math.max(18,Math.round(63*t)):Math.max(8,Math.round(60*t));
+   const h=cart?Math.max(22,Math.round(65*t)):Math.max(17,Math.round(69*t));
    const y=cart?176:Math.round(stand.y);
    const x=Math.round(stand.x)+[0,-1,1][frame];
    const bob=[0,Math.max(1,Math.round(4*t)),Math.max(1,Math.round(2*t))][frame];
-   const img=art[cart?'raider-cart':'bandit'];
+   // Keep gameplay telling the same story with reduced-motion enabled.
+   // Charge and stride are driven by play time, never by CSS animation preferences.
+   const stepArt=art['runner-'+frame],useStep=!cart&&loaded(stepArt);
+   const img=cart?art['raider-cart']:useStep?stepArt:art.bandit;
    if(loaded(img)){
     const iw=img.naturalWidth,ih=img.naturalHeight;
-    const w=Math.min(cart?84:35,Math.max(4,Math.round(h*iw/ih)));
+    const w=Math.min(cart?84:45,Math.max(4,Math.round(h*iw/ih)));
     const left=x-Math.round(w/2);
     rect('#6c4835',x-w*.44,y-2,w*.88,3);
-    if(cart){
+    if(cart||useStep){
      ctx.drawImage(img,left,y-h-bob,w,h);
+     if(!cart&&t>.3){
+      const stride=frame===1?-1:1;
+      rect('#cfab72',x+stride*(w*.4),y+1,2,1);
+      rect('#ddbb84',x-stride*(w*.55),y-1,2,1);
+     }
     }else{
      // Three sight-readable running poses: independently alternate the lower legs
      // and rock the upper body. Keep the face and red hood intact in every frame.
