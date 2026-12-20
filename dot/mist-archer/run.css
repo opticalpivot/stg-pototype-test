@@ -17,3 +17,6 @@
  .mist-hud,.mist-help{padding:3px 5px;font-size:11px}
  #karin-avg .mist-card button{min-height:22px;padding-block:2px}
 }
+
+.mist-hud [data-mist-health]{color:#ffc383;white-space:nowrap;font-size:14px;letter-spacing:.04em}
+.mist-view [data-mist-warning]{inset:6px 0 auto;position:absolute;margin:auto;width:max-content;max-width:94%;padding:5px 7px;border:1px solid #f5d074;border-radius:4px;background:#60402bea;color:#ffeeb8;font-size:12px;line-height:1.1;pointer-events:none}
