@@ -259,7 +259,7 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
    if(!slowdown.hidden)text('[data-wagon-slow]',braking?'慢行中':'速度降低');
    const pressed=String(braking);
    if(brake.getAttribute('aria-pressed')!==pressed)brake.setAttribute('aria-pressed',pressed);
-   text('[data-wagon-section]',sections.findLast(([from])=>distance>=from)[1]);
+   text('[data-wagon-section]',(sections.findLast(([from])=>distance>=from)??sections[0])[1]);
    text('[data-wagon-distance]',Math.ceil(Math.max(0,ROUTE-distance))+' 步');
    q('meter').value=cargo;
    text('[data-wagon-crates]',cargo+'／6');
@@ -278,7 +278,8 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
   }
   function tick(ts){
    if(!running||!shown||document.hidden||!isBattleRunning()){stop();if(phase==='play'){wait=true;resume.hidden=false;}return;}
-   const dt=Math.min(.05,(ts-last)/1000);last=ts;
+   // A frame callback can carry a timestamp from before start() or resume().
+    const dt=clamp((ts-last)/1000,0,.05);last=Math.max(last,ts);
    const steering=Number(keys.has(1))-Number(keys.has(-1));
    const wanted=drag&&!steering?clamp((drag.aim-x)*14,-3.8,3.8):steering*1.82;
    velocity+=(wanted-velocity)*Math.min(1,dt*(drag&&!steering?18:9));
