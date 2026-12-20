@@ -10,11 +10,14 @@
 #karin-avg .wagon-intro p{font-size:clamp(14px,2vw,19px);margin:3px 0}
 .wagon-hud,.wagon-controls{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 7px;background:#302720f5;border:1px solid #9d7844;font-size:12px}
 .wagon-hud label{display:flex;align-items:center;gap:5px;white-space:nowrap}.wagon-hud meter{width:70px;accent-color:#9cb979}
-.wagon-field{position:relative;max-width:100%;margin-inline:auto;line-height:0;touch-action:none}
+.wagon-field{position:relative;max-width:100%;margin-inline:auto;line-height:0;touch-action:none;cursor:grab;user-select:none}
 .wagon-field canvas{display:block;width:100%;height:auto;max-height:47vh;object-fit:fill;image-rendering:pixelated;background:#66784f}
-#karin-avg .wagon-field [data-wagon-dir]{position:absolute;inset:0 auto 0 0;width:37%;background:transparent!important;border:0!important;box-shadow:none!important;color:#fff9e5;text-shadow:1px 2px #291a10;text-align:left;padding:0 12px;display:flex;align-items:end;line-height:2.1;touch-action:none;border-radius:0}
 #karin-avg .wagon-field [data-wagon-dir="1"]{inset:0 0 0 auto;justify-content:end}
-#karin-avg .wagon-field [data-wagon-dir]:active{background:#ead5a32f}
+ .wagon-field:active{cursor:grabbing}
+.wagon-card [data-wagon-bend],.wagon-card [data-wagon-slow]{position:absolute;top:6px;padding:6px 8px;line-height:1.1;font:bold 12px system-ui,sans-serif;pointer-events:none;text-shadow:none;border:1px solid #f5d891;border-radius:4px;color:#fff0c0;background:#413024}
+.wagon-card [data-wagon-bend]{left:6px}
+.wagon-card [data-wagon-slow]{right:6px;background:#78351e;color:#fff7d8;font-size:14px}
+#karin-avg .wagon-card [data-wagon-brake][aria-pressed=true]{background:#974827;color:#fff4d1;border-color:#e4b06c}
 .wagon-card [data-wagon-feedback]{position:absolute;inset:auto 0 25%;margin:auto;width:max-content;max-width:82%;padding:6px 9px;line-height:1.2;border-radius:4px;background:#40291fee;color:#ffedbd;pointer-events:none;text-align:center}
 #karin-avg .wagon-card [data-wagon-brake]{touch-action:none}
 #karin-avg .wagon-card footer{position:static;background:none;margin:0;padding:0}
