@@ -1,11 +1,11 @@
 /* Nagakute playtest adapter: owns no campaign or battle state. */
 (function(root){
 'use strict';
-const LIMIT=60000, LEAD=1750, BEAT=330, LATE=560, REPEAT=260, RUN_GAP=255, OVERHOLD=620;
+const LIMIT=60000, LEAD=1750, BEAT=330, LATE=820, REPEAT=260, RUN_GAP=255, OVERHOLD=620;
 const stages=[
- {name:'第一波・暖身',from:0,every:2300,patience:2600,pattern:[[0],[1],[2],[0,0,0],[1],[2]]},
- {name:'第二波・同路接力',from:20000,every:2200,patience:1850,pattern:[[1,1,1,1],[0,2],[2,2,2],[0,1,1],[1,2,2,2]]},
- {name:'第三波・三路齊來',from:40000,every:2050,patience:1410,pattern:[[0,0,0,0,0,1],[2,2,2,2],[1,1,1,1,2],[0,2,2,2,2],[0,1,2]]}
+ {name:'第一波・暖身',from:0,every:2300,patience:3100,pattern:[[0],[1],[2],[0,0,0],[1],[2]]},
+ {name:'第二波・同路接力',from:20000,every:2200,patience:2350,pattern:[[1,1,1,1],[0,2],[2,2,2],[0,1,1],[1,2,2,2]]},
+ {name:'第三波・三路齊來',from:40000,every:2050,patience:1910,pattern:[[0,0,0,0,0,1],[2,2,2,2],[1,1,1,1,2],[0,2,2,2,2],[0,1,2]]}
 ];
 const story=[
  '這幾天大家輪著守陣，飯常常才端上來，人又被叫走了。',
@@ -43,7 +43,7 @@ function round(){
     const counts=[0,0,0];
     e.lanes.forEach((i,j)=>{
      const at=e.at+counts[i]++*RUN_GAP;
-     lanes[i].push({at,until:at+e.patience,id:next*8+j});
+     lanes[i].push({at,until:Math.min(LIMIT,at+e.patience),id:next*8+j});
     });
    }
    expire(to);clock=to;
@@ -168,8 +168,26 @@ function entry({delay=7,background,portrait,isBattleRunning}){
   function toss(i){
    const ball=document.createElement('i');
    ball.className='rice-ball rice-flight';
-   ball.style.setProperty('--landing',((i+.5)*100/3)+'%');
-   flights.append(ball);ball.onanimationend=()=>ball.remove();
+   const w=flights.clientWidth,h=flights.clientHeight;
+   const startX=Math.round(w*.538),startY=Math.round(h*.848);
+   const endX=Math.round(w*(i+.5)/3),endY=Math.round(h*.666);
+   const lift=Math.round(Math.max(38,Math.min(83,h*.22)));
+   ball.dataset.lane=String(i);
+   flights.append(ball);
+   let flight;
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+    ball.style.left=endX+'px';ball.style.top=endY+'px';
+    flight=ball.animate([{opacity:1},{opacity:0}],{duration:265,easing:'steps(2,end)'});
+   }else{
+    // Sample a fixed parabola in time, including the short center-table throw.
+    const frames=Array.from({length:17},(_,f)=>{
+     const t=f/16, x=startX+(endX-startX)*t;
+     const y=startY+(endY-startY)*t-4*lift*t*(1-t);
+     return {transform:'translate('+x+'px,'+y+'px) translate(-50%,-50%) rotate('+(-20+40*t)+'deg)'};
+    });
+    flight=ball.animate(frames,{duration:360});
+   }
+   flight.onfinish=()=>ball.remove();
    pose?.cancel();poseBase?.cancel();
    // One held release drawing, then back to the idle drawing; no tween between sprites.
    poseBase=cook.animate([{opacity:0},{opacity:0}],{duration:116});
