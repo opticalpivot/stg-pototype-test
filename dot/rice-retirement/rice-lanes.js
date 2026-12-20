@@ -53,7 +53,11 @@ function round(){
   serve(i){
    if(this.ended||!lanes[i])return false;
    const s=lanes[i][0];
-   if(!this.ready(i)){penalize(i,s?'early':'extra');return false;}
+   if(!s){penalize(i,'extra');return false;}
+   if(!this.ready(i)){
+    // An early throw ends this runner's attempt without also charging a missed pickup.
+    lanes[i].shift();penalize(i,'early');return false;
+   }
    lanes[i].shift();
    if(clock-s.at>LATE){penalize(i,'late');return true;}
    score++;
