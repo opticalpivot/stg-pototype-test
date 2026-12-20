@@ -72,7 +72,7 @@ function entry({delay=7,background,portrait,isBattleRunning}){
    <div data-rice-play hidden>
     <div class="rice-status"><strong data-rice-wave></strong><span data-rice-time></span></div>
     <label class="rice-score">飯糰分數 <meter data-rice-score min="0"></meter> <b data-rice-points></b></label>
-    <div class="rice-board"><div class="rice-lanes" aria-label="三條領飯隊伍，左至右對應數字鍵盤 1、2、3"></div><div class="rice-cook" aria-hidden="true"><i class="rice-karin"></i></div></div>
+    <div class="rice-board"><div class="rice-lanes" aria-label="三條領飯隊伍，左至右對應數字鍵盤 1、2、3"></div><div class="rice-cook" aria-hidden="true"><i class="rice-karin"></i><i class="rice-karin-throw"></i></div><div class="rice-flights" aria-hidden="true"></div></div>
     <div class="rice-controls"><span data-rice-hint aria-live="polite"></span><span class="rice-counters"><b data-rice-streak></b><b data-rice-errors></b></span><button data-rice-resume type="button" hidden>繼續送飯</button><button data-rice-back type="button" hidden>回戰場</button></div>
    </div>
    <div data-rice-result hidden><strong>本輪完成</strong><p data-rice-final></p><button type="button" data-rice-done>返回戰場</button></div>
@@ -82,7 +82,8 @@ function entry({delay=7,background,portrait,isBattleRunning}){
   const q=s=>surface.querySelector(s), n=round(), ctl=new AbortController(), opts={signal:ctl.signal}, held=new Map();
   const intro=q('[data-rice-intro]'), play=q('[data-rice-play]'), result=q('[data-rice-result]'), confirm=q('[data-rice-confirm]');
   const close=api.panel.querySelector('[data-close]');
-  let phase='intro',line=0,letters=0,typing=0,shown=false,running=false,af=0,last=0;
+  const cook=q('.rice-karin'),flights=q('.rice-flights');
+  let phase='intro',line=0,letters=0,typing=0,shown=false,running=false,af=0,last=0,pose=null,poseBase=null;
   if(portrait){const pic=document.createElement('img');pic.alt='';pic.src=portrait;intro.querySelector('.karin-cast').append(pic);}
   const lanes=['左路','中路','右路'].map((label,i)=>{
    const b=document.createElement('button');b.type='button';b.dataset.riceLane=String(i);b.setAttribute('aria-label',label+'，按住連送');
@@ -93,7 +94,11 @@ function entry({delay=7,background,portrait,isBattleRunning}){
    return {b,queue:b.querySelector('.rice-queue'),cast:b.querySelector('.rice-soldiers'),effects:b.querySelector('.rice-effects'),actors:new Map(),flash:0,fail:0};
   });
   q('[data-rice-score]').max=n.max;
-  const stop=()=>{running=false;cancelAnimationFrame(af);af=0;clearTimeout(typing);typing=0;held.clear();};
+  const clearMotion=()=>{
+   pose?.cancel();poseBase?.cancel();flights.replaceChildren();
+   for(const l of lanes){l.effects.replaceChildren();l.flash=l.fail=0;}
+  };
+  const stop=()=>{running=false;cancelAnimationFrame(af);af=0;clearTimeout(typing);typing=0;held.clear();clearMotion();};
   function write(){
    const chars=Array.from(story[line]);intro.querySelector('p').textContent=chars.slice(0,letters).join('');
    intro.querySelector('.karin-cue').textContent=letters<chars.length?'點畫面顯示全文':line===story.length-1?'點畫面開始 ▸':'點畫面繼續 ▸';
@@ -160,13 +165,29 @@ function entry({delay=7,background,portrait,isBattleRunning}){
    showFeedback();draw();af=requestAnimationFrame(tick);
   }
   function start(){if(!shown||document.hidden||!isBattleRunning()||!confirm.hidden||running)return;running=true;last=performance.now();draw();af=requestAnimationFrame(tick);}
+  function toss(i){
+   const ball=document.createElement('i');
+   ball.className='rice-ball rice-flight';
+   ball.style.setProperty('--landing',((i+.5)*100/3)+'%');
+   flights.append(ball);ball.onanimationend=()=>ball.remove();
+   pose?.cancel();poseBase?.cancel();
+   // One held release drawing, then back to the idle drawing; no tween between sprites.
+   poseBase=cook.animate([{opacity:0},{opacity:0}],{duration:116});
+   // The release sprite is on the sibling so the idle sprite can disappear completely.
+   pose=q('.rice-karin-throw').animate([{opacity:1},{opacity:1}],{duration:116});
+  }
   function showFeedback(){
    for(const {i,type} of n.feedback()){
     const lane=lanes[i], error=type in margins;
+    const caught=!error||type==='late';
+    if(type!=='miss')toss(i);
     if(error)lane.fail=n.clock+240;else lane.flash=n.clock+210;
     const effect=document.createElement('span');
     effect.className='rice-hit';effect.toggleAttribute('data-error',error);
-    if(!error||type==='late')effect.innerHTML='<i class="rice-soldier"></i><i class="rice-ball"></i>';
+    if(caught){
+     effect.setAttribute('data-caught','');
+     effect.innerHTML='<i class="rice-soldier rice-catch"></i><i class="rice-soldier rice-return"></i><i class="rice-joy">✦</i>';
+    }
     const label=document.createElement('b');
     label.textContent=error?margins[type]+' −1':type==='beat'?'✦ 準拍 +1':'+1';
     effect.append(label);lane.effects.append(effect);
@@ -197,7 +218,7 @@ function entry({delay=7,background,portrait,isBattleRunning}){
   return {
    resume(){shown=true;api.panel.dataset.rice='true';close.textContent='回戰場';draw();if(phase==='intro')say();},
    suspend(){shown=false;stop();delete api.panel.dataset.rice;close.textContent='收起';},
-   interrupt(dismiss){stop();for(const l of lanes)l.effects.replaceChildren();dismiss();},
+   interrupt(dismiss){stop();dismiss();},
    destroy(){stop();ctl.abort();delete api.panel.dataset.rice;}
   };
  }};
