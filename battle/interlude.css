@@ -156,21 +156,29 @@ body[data-interlude-affection] #karin-launch img{height:63%;inset-block-start:0}
 /* Two drawings for the throw, with one rice ball per input. */
 #karin-avg .rice-cook :is(.rice-karin,.rice-karin-throw){position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:100%;width:33%;image-rendering:pixelated;background-position:center bottom;background-size:contain;background-repeat:no-repeat}
 #karin-avg .rice-cook .rice-karin-throw{opacity:0;background-image:url('rice-karin-throw.webp?v=rice4')}
-#karin-avg .rice-flights{position:absolute;inset:0;z-index:3;pointer-events:none}
-#karin-avg .rice-flight{z-index:1;top:0;left:0;width:clamp(17px,3.4%,28px);filter:drop-shadow(0 0 2px #664219) drop-shadow(0 1px 2px #fff2b0)}
-#karin-avg .rice-hit[data-caught]{animation-duration:1.14s}
-#karin-avg .rice-hit .rice-catch{top:40%;animation:rice-catch 1.14s both}
-#karin-avg .rice-hit .rice-return{top:40%;background-image:url('rice-soldier-return.webp?v=rice5');animation:rice-return 1.14s both}
+#karin-avg .rice-flights{position:absolute;inset:0;z-index:5;pointer-events:none}
+#karin-avg .rice-trace{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#karin-avg .rice-trace path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#karin-avg .rice-trace-outline{stroke:#513416;stroke-width:6}
+#karin-avg .rice-trace-light{stroke:#fff1a3;stroke-width:3.1;stroke-dasharray:6 5}
+#karin-avg .rice-landing{position:absolute;z-index:2;width:clamp(24px,5%,47px);aspect-ratio:1;border:3px solid #fff2a2;border-radius:50%;background:#ffdb4e28;box-shadow:0 0 0 2px #784a22,0 0 12px #fff1ad;animation:rice-landing .28s ease-out both}
+@keyframes rice-landing{from{opacity:1;transform:translate(-50%,-50%) scale(.58)}to{opacity:0;transform:translate(-50%,-50%) scale(1.34)}}
+#karin-avg .rice-flight{z-index:2;top:0;left:0;width:clamp(27px,4.8%,39px);clip-path:none;background:none;filter:drop-shadow(0 2px 1px #24180e) drop-shadow(0 0 3px #ffed9a)}
+#karin-avg .rice-flight::before{content:'';position:absolute;inset:0;clip-path:polygon(48% 1%,56% 1%,96% 75%,96% 94%,4% 94%,4% 75%);background:#fff4d0}
+#karin-avg .rice-flight::after{content:'';position:absolute;left:34%;top:64%;width:32%;height:28%;border-radius:1px;background:#253f32}
+#karin-avg .rice-hit[data-caught]{animation-duration:1.26s}
+#karin-avg .rice-hit .rice-catch{top:40%;animation:rice-catch 1.26s both}
+#karin-avg .rice-hit .rice-return{top:40%;background-image:url('rice-soldier-return.webp?v=rice5');animation:rice-return 1.26s both}
 #karin-avg .rice-joy{position:absolute;left:53%;top:51%;color:#fff7c6;font-size:clamp(15px,3vw,28px);text-shadow:0 1px 3px #593c20;animation:rice-joy .48s .28s both}
 @keyframes rice-catch{
- 0%,31.5%{opacity:1;transform:translateX(-50%)}
- 46%{opacity:1;transform:translate(-50%,-24%)}
- 54%{opacity:1;transform:translate(-50%,0)}
- 55%,100%{opacity:0;transform:translateX(-50%)}
+ 0%,38%{opacity:1;transform:translateX(-50%)}
+ 49%{opacity:1;transform:translate(-50%,-24%)}
+ 58%{opacity:1;transform:translate(-50%,0)}
+ 59%,100%{opacity:0;transform:translateX(-50%)}
 }
 @keyframes rice-return{
- 0%,54%{opacity:0;transform:translateX(-50%)}
- 55%{opacity:1;top:40%;transform:translateX(-50%) scale(1)}
+ 0%,58%{opacity:0;transform:translateX(-50%)}
+ 59%{opacity:1;top:40%;transform:translateX(-50%) scale(1)}
  63%{top:26%;transform:translateX(-83%) scale(.79)}
  76%{top:13%;transform:translateX(-70%) scale(.65)}
  88%{opacity:1;top:1%;transform:translateX(-80%) scale(.51)}
@@ -183,6 +191,7 @@ body[data-interlude-affection] #karin-launch img{height:63%;inset-block-start:0}
 }
 @media(prefers-reduced-motion:reduce){
  #karin-avg .rice-flight{transform:translate(-50%,-50%)}
+ #karin-avg .rice-landing{transform:translate(-50%,-50%);animation:rice-clear .28s both}
  #karin-avg .rice-hit .rice-catch{display:none}
  #karin-avg .rice-hit .rice-return{animation:none;transform:translateX(-50%)}
  #karin-avg .rice-joy{animation:none}

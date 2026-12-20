@@ -1,7 +1,7 @@
 /* Nagakute playtest adapter: owns no campaign or battle state. */
 (function(root){
 'use strict';
-const LIMIT=60000, LEAD=1750, BEAT=330, LATE=820, REPEAT=260, RUN_GAP=255, OVERHOLD=620;
+const FLIGHT_MS=480, LIMIT=60000, LEAD=1750, BEAT=330, LATE=820, REPEAT=260, RUN_GAP=255, OVERHOLD=620;
 const stages=[
  {name:'第一波・暖身',from:0,every:2300,patience:3100,pattern:[[0],[1],[2],[0,0,0],[1],[2]]},
  {name:'第二波・同路接力',from:20000,every:2200,patience:2350,pattern:[[1,1,1,1],[0,2],[2,2,2],[0,1,1],[1,2,2,2]]},
@@ -82,7 +82,8 @@ function entry({delay=7,background,portrait,isBattleRunning}){
   const q=s=>surface.querySelector(s), n=round(), ctl=new AbortController(), opts={signal:ctl.signal}, held=new Map();
   const intro=q('[data-rice-intro]'), play=q('[data-rice-play]'), result=q('[data-rice-result]'), confirm=q('[data-rice-confirm]');
   const close=api.panel.querySelector('[data-close]');
-  const cook=q('.rice-karin'),flights=q('.rice-flights');
+  const cook=q('.rice-karin'),flights=q('.rice-flights'),traces=[];
+  const svgNS='http://www.w3.org/2000/svg';
   let phase='intro',line=0,letters=0,typing=0,shown=false,running=false,af=0,last=0,pose=null,poseBase=null;
   if(portrait){const pic=document.createElement('img');pic.alt='';pic.src=portrait;intro.querySelector('.karin-cast').append(pic);}
   const lanes=['左路','中路','右路'].map((label,i)=>{
@@ -95,7 +96,7 @@ function entry({delay=7,background,portrait,isBattleRunning}){
   });
   q('[data-rice-score]').max=n.max;
   const clearMotion=()=>{
-   pose?.cancel();poseBase?.cancel();flights.replaceChildren();
+   pose?.cancel();poseBase?.cancel();flights.replaceChildren();traces.length=0;
    for(const l of lanes){l.effects.replaceChildren();l.flash=l.fail=0;}
   };
   const stop=()=>{running=false;cancelAnimationFrame(af);af=0;clearTimeout(typing);typing=0;held.clear();clearMotion();};
@@ -172,12 +173,29 @@ function entry({delay=7,background,portrait,isBattleRunning}){
    const startX=Math.round(w*.538),startY=Math.round(h*.848);
    const endX=Math.round(w*(i+.5)/3),endY=Math.round(h*.666);
    const lift=Math.round(Math.max(38,Math.min(83,h*.22)));
+   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const trace=document.createElementNS(svgNS,'svg');
+   trace.setAttribute('class','rice-trace');
+   trace.setAttribute('viewBox','0 0 '+w+' '+h);
+   trace.dataset.lane=String(i);
+   const midX=(startX+endX)/2,controlY=(startY+endY)/2-2*lift;
+   const route='M '+startX+' '+startY+' Q '+midX+' '+controlY+' '+endX+' '+endY;
+   for(const style of ['outline','light']){
+    const stroke=document.createElementNS(svgNS,'path');
+    stroke.setAttribute('d',route);stroke.setAttribute('class','rice-trace-'+style);
+    trace.append(stroke);
+   }
+   traces[i]?.remove();
+   traces[i]=trace;
+   flights.prepend(trace);
+   const fade=trace.animate([{opacity:.9,offset:0},{opacity:.85,offset:.63},{opacity:0,offset:1}],{duration:reduced?820:770});
+   fade.onfinish=()=>{trace.remove();if(traces[i]===trace)traces[i]=null;};
    ball.dataset.lane=String(i);
    flights.append(ball);
    let flight;
-   if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+   if(reduced){
     ball.style.left=endX+'px';ball.style.top=endY+'px';
-    flight=ball.animate([{opacity:1},{opacity:0}],{duration:265,easing:'steps(2,end)'});
+    flight=ball.animate([{opacity:1},{opacity:.95,offset:.8},{opacity:0}],{duration:FLIGHT_MS});
    }else{
     // Sample a fixed parabola in time, including the short center-table throw.
     const frames=Array.from({length:17},(_,f)=>{
@@ -185,9 +203,17 @@ function entry({delay=7,background,portrait,isBattleRunning}){
      const y=startY+(endY-startY)*t-4*lift*t*(1-t);
      return {transform:'translate('+x+'px,'+y+'px) translate(-50%,-50%) rotate('+(-20+40*t)+'deg)'};
     });
-    flight=ball.animate(frames,{duration:360});
+    flight=ball.animate(frames,{duration:FLIGHT_MS});
    }
-   flight.onfinish=()=>ball.remove();
+   flight.onfinish=()=>{
+    if(!ball.isConnected)return;
+    ball.remove();
+    const ring=document.createElement('i');
+    ring.className='rice-landing';ring.dataset.lane=String(i);
+    ring.style.left=endX+'px';ring.style.top=endY+'px';
+    flights.append(ring);
+    ring.onanimationend=()=>ring.remove();
+   };
    pose?.cancel();poseBase?.cancel();
    // One held release drawing, then back to the idle drawing; no tween between sprites.
    poseBase=cook.animate([{opacity:0},{opacity:0}],{duration:116});
