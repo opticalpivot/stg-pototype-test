@@ -116,17 +116,14 @@ async function showScenarios() {
  const heading=document.createElement('h1');
  heading.tabIndex=-1;
  heading.textContent='選擇戰役劇本';
- const previewLabel=document.createElement('span');
- previewLabel.className='scenario-preview-label';
- previewLabel.textContent='（功能開發測試用）';
- heading.append(' ',previewLabel);
  const list=document.createElement('div');
  list.className='scenario-list';
+ const previewLabel=document.createElement('span');previewLabel.className='scenario-preview-label';previewLabel.textContent='（功能開發測試用）';heading.append(' ',previewLabel);
  menu.append(heading,list);
  $('#content').append(menu);
  heading.focus();
  try {
-  catalog??=await readJSON('scenarios/catalog.json');
+  catalog??=await readJSON('scenarios/catalog.json?v=avg9');
   if(menuEpoch!==epoch)return;
   for(const item of catalog){
    const card=document.createElement('button');
