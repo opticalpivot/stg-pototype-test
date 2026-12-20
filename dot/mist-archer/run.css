@@ -20,3 +20,9 @@
 
 .mist-hud [data-mist-health]{color:#ffc383;white-space:nowrap;font-size:14px;letter-spacing:.04em}
 .mist-view [data-mist-warning]{inset:6px 0 auto;position:absolute;margin:auto;width:max-content;max-width:94%;padding:5px 7px;border:1px solid #f5d074;border-radius:4px;background:#60402bea;color:#ffeeb8;font-size:12px;line-height:1.1;pointer-events:none}
+
+.mist-view [data-mist-route]{position:absolute;top:6px;left:6px;z-index:1;pointer-events:none;
+ line-height:1.08;padding:4px 6px;font-size:11px;color:#e7e9d9;background:#293c44e6;border:1px solid #b3ad89;border-radius:3px}
+.mist-view [data-mist-route][hidden]{display:none!important}
+.mist-view [data-mist-warning]{z-index:2}
+@media(max-width:670px){.mist-view [data-mist-route]{top:auto;bottom:5px;font-size:10px}}

@@ -1,7 +1,8 @@
 /* Fictional Kawanakajima rail-archery exercise. Movement belongs to the game, never to input. */
 (() => {
 'use strict';
-const W=320,H=180,RUN=42000,NEAR=.21,HEARTS=3;
+const W=320,H=180,RUN=61000,NEAR=.21,HEARTS=3;
+const RAIL_SPACING=.62,LOOK=2550;
 const SHOT_DELAY=310,FLIGHT=1500,ALERT=.61,PARRY_RADIUS=18;
 const root=new URL('./',document.currentScript.src);
 const art=name=>new URL(name,root).href;
@@ -11,11 +12,26 @@ const grounds=[
  {at:0,name:'河岸晨霧',kind:'river',dirt:['#bcac86','#a8936f'],bank:['#81998c','#768e87']},
  {at:8400,name:'逆風葦灘',kind:'reed',dirt:['#b6aa82','#a99c75'],bank:['#838f69','#748261']},
  {at:17000,name:'松林急彎',kind:'pine',dirt:['#ac9876','#9e8b68'],bank:['#647969','#596d60']},
- {at:24400,name:'渡口木棧',kind:'bridge',dirt:['#a28162','#82674f'],bank:['#638e9a','#537e8e']},
- {at:32700,name:'河階碎石',kind:'stony',dirt:['#9f9c8e','#928e80'],bank:['#789186','#617f77']}
+ {at:24400,name:'渡口堤道',kind:'bridge',dirt:['#a28162','#82674f'],bank:['#638e9a','#537e8e']},
+ {at:32700,name:'河階碎石',kind:'stony',dirt:['#9f9c8e','#928e80'],bank:['#789186','#617f77']},
+ {at:47100,name:'渡口前小徑',kind:'reed',dirt:['#baaa8a','#9e9073'],bank:['#72877c','#647a73']}
 ];
-const attackers=new Set([1,4,8,10,13,16,19,22,26,29,31]);
+const attackers=new Set([1,4,8,10,13,16,19,22,26,29,31,34,38,41,45]);
 const hurdles=[11600,26750];
+const LANE=['左徑','中徑','右徑'];
+const objects={rocks:'碎石',fence:'倒柵',pine:'擋路的松枝'};
+const blocks=[
+ [7900,0,'rocks',-1],[14300,-1,'fence',0],[20100,0,'pine',1],
+ [27000,1,'rocks',0],[32600,0,'fence',-1],[38900,-1,'pine',0],
+ [44700,0,'rocks',1],[50800,1,'fence',0],[56500,0,'rocks',-1]
+];
+let current=0;
+const route=blocks.map(([at,blocked,kind,preferred])=>{
+ const from=current;
+ if(current===blocked)current=[-1,0,1].filter(l=>l!==blocked&&Math.abs(l-from)===1)
+  .sort((a,b)=>Math.abs(a-preferred)-Math.abs(b-preferred))[0];
+ return {at,blocked,kind,from,to:current};
+});
 const shots=[
  [1200,-.48,'target'],[3450,.48,'target'],[5600,-.73,'ally'],[6360,.67,'target'],[7750,-.3,'target'],
  [9600,.36,'target'],[10350,-.64,'target'],[12220,.68,'ally'],[12520,-.58,'target'],[14340,.76,'target'],
@@ -23,10 +39,14 @@ const shots=[
  [21320,-.65,'ally'],[21750,.62,'target'],[23120,-.42,'target'],[24400,.58,'target'],[24820,-.70,'target'],
  [26200,.59,'ally'],[27140,-.56,'target'],[28220,.73,'target'],[28820,-.56,'target'],[30200,-.08,'ally'],
  [31400,.52,'target'],[32540,-.72,'target'],[33600,.76,'target'],[34960,.36,'ally'],[35550,-.57,'target'],
- [36460,.60,'target'],[37140,-.72,'target'],[38400,.15,'target']
+ [36460,.60,'target'],[37140,-.72,'target'],[38400,.15,'target'],
+ [40200,-.56,'ally'],[41340,.65,'target'],[42420,-.7,'target'],[44400,.31,'target'],
+ [45700,.64,'ally'],[46800,-.55,'target'],[47950,.59,'target'],[49350,-.20,'ally'],
+ [50700,.72,'target'],[52460,-.66,'target'],[54050,.21,'target'],[55200,-.69,'ally'],
+ [56580,.67,'target'],[57880,-.54,'target']
 ];
 const lines=[
- '甘粕的人在渡口接應。馬會自己穿霧、過彎和躍過水溝，你只管瞄準，不用拉韁。這是虛構演練。',
+ '甘粕的人在渡口接應。馬會自己在左、中、右三條小徑換路，避開岩塊和倒柵；你只管瞄準。這是虛構演練。',
  '按住拉弓，放開射箭。朱紅標記是對手，藍旗是自己人。敵箭亮起金圈時，直接點箭用劍格擋；沒擋住會掉一格體力。'
 ];
 function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
@@ -34,8 +54,8 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
   surface.innerHTML=`<div class="mist-card">
    <div data-mist-intro tabindex="0" role="button" aria-label="點按推進夏凜的對話"><img alt=""><div><small>八幡原晨霧・虛構演練</small><strong>夏凜</strong><p></p><span>▼ 點一下繼續</span></div></div>
    <section data-mist-play hidden>
-    <div class="mist-hud"><span data-mist-area></span><b data-mist-health aria-label="體力 3／3">♥♥♥</b><b data-mist-time>42 秒</b><b data-mist-score>0 分</b></div>
-    <div class="mist-view"><canvas width="320" height="180" aria-label="沿河岸自動騎行。按住拉弓放開射箭，點亮金圈的箭可格擋。"></canvas><b data-mist-warning aria-live="polite" hidden></b><b data-mist-note aria-live="polite" hidden></b></div>
+    <div class="mist-hud"><span data-mist-area></span><b data-mist-health aria-label="體力 3／3">♥♥♥</b><b data-mist-time>61 秒</b><b data-mist-score>0 分</b></div>
+    <div class="mist-view"><canvas width="320" height="180" aria-label="沿河岸自動騎行。按住拉弓放開射箭，點亮金圈的箭可格擋。"></canvas><span data-mist-route hidden></span><b data-mist-warning aria-live="polite" hidden></b><b data-mist-note aria-live="polite" hidden></b></div>
     <div class="mist-help"><span>按住拉弓・放開射箭・亮箭可點擊格擋</span><button data-mist-resume type="button" hidden>繼續騎行</button></div>
    </section>
    <section data-mist-result hidden><strong>抵達渡口</strong><p></p><button type="button" data-mist-done>完成</button></section>
@@ -46,6 +66,9 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
   const ask=q('[data-mist-ask]'),resume=q('[data-mist-resume]'),note=q('[data-mist-note]'),warning=q('[data-mist-warning]'),healthHUD=q('[data-mist-health]');
   const listeners=new AbortController(),opt={signal:listeners.signal},keys=new Set(),removed=new Set(),fired=new Map(),fog=new Image(),ally=new Image(),enemy=new Image();
   fog.src=art('mist.webp');ally.src=art('ally.webp?v=mist2');enemy.src=art('enemy.webp?v=mist2');
+  const terrainArt=Object.fromEntries(['dirt','grass','reeds','rocks','pine','fence'].map(name=>{
+    const img=new Image();img.src=art(name+'.webp?v=mist4');return [name,img];
+  }));
   const poses=Object.fromEntries(['ally','enemy'].map(role=>[role,Array.from({length:3},(_,i)=>{
     const img=new Image();img.src=art(role+'-'+i+'.webp?v=mist3');return img;
   })]));
@@ -67,10 +90,23 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
   }
   const swing=()=>path(world())*.14;
   const horizon=()=>69+jumping();
+  let cameraRail=0,travelRail=0,gateCue=null;
+  function followRoute(){
+   cameraRail=0;travelRail=0;gateCue=null;
+   for(const g of route){
+    if(elapsed>=g.at-420){cameraRail=g.to;travelRail=g.to;}
+    else if(elapsed>=g.at-1670){
+     const f=(elapsed-g.at+1670)/1250,e=f*f*(3-2*f);
+     cameraRail=g.from+(g.to-g.from)*e;travelRail=Math.round(cameraRail);
+    }
+    if(!gateCue&&elapsed>=g.at-2160&&elapsed<g.at+330)gateCue=g;
+    if(elapsed<g.at-1670)break;
+   }
+  }
   function proj(depth,lane){
    const z=world(),near=1-depth;
-   const mid=W/2+swing()+(path(z+depth*240)-path(z))*(.48+.19*near);
-   return {x:mid+lane*(12+near*143),y:horizon()+near*near*86};
+   const mid=W/2+swing()+(path(z+depth*260)-path(z))*(.48+.19*near);
+   return {x:mid+(lane-cameraRail*RAIL_SPACING)*(14+near*132),y:horizon()+near*near*86};
   }
   function targetBox(i){
    const [at,lane,type]=shots[i],t=(elapsed-at)/3050;
@@ -79,69 +115,71 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
    const size=5+24*part;
    return {i,type,t,px:p.x,py:p.y-size*.8,size};
   }
+  function bitmapFloor(tile,x0,x1,y,depth,kind){
+   if(x1-x0<1)return;
+   const img=terrainArt[tile];
+   if(!loaded(img)){rect(tile==='grass'?'#748976':'#b5a383',x0,y,x1-x0,1);return;}
+   const iw=img.naturalWidth,ih=img.naturalHeight;
+   const sy=Math.floor((world()+depth*260)*.53)%ih;
+   const sw=Math.max(1,Math.round(iw*(tile==='grass'?.88:.72)));
+   const sx=Math.max(0,Math.min(iw-sw,(kind+1)*Math.round((iw-sw)/2)));
+   // A perspective scanline samples bitmap grain; there are no drawn lane markings.
+   g.drawImage(img,sx,sy,sw,1,Math.round(x0),y,Math.max(1,Math.round(x1)-Math.round(x0)),1);
+  }
+  function prop(name,depth,lane,scale=1){
+   const img=terrainArt[name];if(!loaded(img)||depth<=0||depth>=1)return;
+   const p=proj(depth,lane),n=1-depth;
+   const h=Math.max(2,Math.round((name==='pine'?57:name==='fence'?34:28)*scale*n));
+   const w=Math.max(2,Math.round(h*img.naturalWidth/img.naturalHeight));
+   const mist=depth*.45;
+   g.globalAlpha=1-mist;
+   g.drawImage(img,Math.round(p.x-w*.5),Math.round(p.y-h),w,h);
+   g.globalAlpha=1;
+  }
   function scenery(){
    g.imageSmoothingEnabled=false;rect('#a8b0a4',0,0,W,H);
-   const side=Math.round(swing()*.84),lift=Math.round(jumping()*.67),zone=ground(),bridge=zone.kind==='bridge';
-   if(loaded(fog))g.drawImage(fog,-22+side,-9+lift,W+44,191);
-   else{
-    polygon('#7d9295',[[0,62],[22,39],[58,50],[99,34],[131,50],[169,49],[222,36],[267,42],[320,34],[320,78],[0,78]]);
-    rect('#8eb0ae',0,79,320,52);
+   const side=Math.round(swing()*.84-cameraRail*9),lift=Math.round(jumping()*.67),zone=ground(),bridge=zone.kind==='bridge';
+   if(loaded(fog))g.drawImage(fog,-24+side,-9+lift,W+48,191);
+   const hill=horizon(),from=Math.floor(hill)+1;
+   for(let y=from;y<H;y++){
+    const near=Math.sqrt(clamp((y-hill)/86,0,1)),depth=1-near;
+    const shore=proj(depth,(zone.kind==='river'||bridge)?-1.08:-1.7).x;
+    g.globalAlpha=.12+near*.78;
+    bitmapFloor('grass',Math.max(0,shore),W,y,depth,0);
+    for(const n of [-1,0,1]){
+     const wobble=Math.sin((world()+depth*260)/96+n)*.020;
+     const l=proj(depth,n*RAIL_SPACING-.235+wobble).x,r=proj(depth,n*RAIL_SPACING+.235+wobble).x;
+     g.globalAlpha=.16+near*.81;
+     bitmapFloor('dirt',l,r,y,depth,n);
+    }
    }
-   // Keep a continuous painted landscape; perspective comes from scenery,
-   // not lanes, repetitive racing stripes, or a per-frame view bounce.
-   g.globalAlpha=bridge?.23:.12;
-   rect(zone.bank[0],0,horizon(),W,H-horizon());
    g.globalAlpha=1;
-   for(let i=23;i>=0;i--){
-    const z=i*13-(world()%13),d=z/300;if(d<=0||d>=1)continue;
-    const n=1-d,seed=i+Math.floor(world()/13),lanes=[-.94,-.60,-.31,.18,.58,.91];
-    const lane=lanes[(seed*7)%lanes.length],p=proj(d,lane);
-    const sx=3+n*18,sy=1+n*4,q=seed%5;
-    if(zone.kind==='river'&&lane<-.4){
-     g.globalAlpha=.37;rect('#bbcfcb',p.x-sx,p.y,sx*(1.6+n),sy*.5);
-    }else if(bridge&&q<=1){
-     const l=proj(d,-.76).x,r=proj(d,.76).x;
-     g.globalAlpha=.58;
-     polygon(zone.dirt[q],[[l+2,p.y-sy],[r-3,p.y-sy*.75],[r-2,p.y+sy*.6],[l,p.y+sy]]);
-     g.globalAlpha=.5;rect('#594c43',l+3,p.y+sy,r-l-6,1);
-    }else{
-     g.globalAlpha=q===1?.64:.39;
-     polygon(q<=1?zone.dirt[1]:zone.bank[q%2],[[p.x-sx,p.y],[p.x-sx*.52,p.y-sy],[p.x+sx*.38,p.y-sy*.83],[p.x+sx,p.y+.5],[p.x+sx*.30,p.y+sy]]);
-    }
-    g.globalAlpha=1;
-   }
-   const gap=hurdles.find(at=>at>=elapsed-450&&at<=elapsed+1850);
-   if(gap!==undefined){
-    const depth=clamp((gap-elapsed+440)/2300,.02,.95),p=proj(depth,0),l=proj(depth,-.6),r=proj(depth,.62),sz=(1-depth)*6;
-    polygon('#64777a',[[l.x,p.y+2],[l.x+7,p.y-sz-1],[r.x-6,p.y-sz],[r.x,p.y+1],[r.x-11,p.y+sz],[l.x+12,p.y+sz*.75]]);
-    polygon('#c8c2a5',[[l.x+4,p.y+1],[r.x-4,p.y+2],[r.x-11,p.y+sz],[l.x+12,p.y+sz*.75]]);
-   }
-   for(let i=11;i>=0;i--){
-    const dist=(i*22-world()%22)/250;
-    if(dist<0||dist>1)continue;
-    const seed=i+Math.floor(world()/22);
+   const stuff=[];
+   for(let i=13;i>=0;i--){
+    const d=(i*23-world()%23)/300;
+    if(d<=0||d>=1)continue;
+    const seed=i+Math.floor(world()/23);
     for(const side of [-1,1]){
-     const p=proj(dist,side*((bridge?.78:1.04)+(seed%4)*.075)),s=(1-dist)*26;
-     if(s<2)continue;
-     if(zone.kind==='pine'&&seed%3!==1){
-      rect('#645e4d',p.x-1,p.y-s*1.4,s*.13,s*1.4);
-      polygon('#38544f',[[p.x-s*.64,p.y-s*.35],[p.x+s*.06,p.y-s*1.85],[p.x+s*.60,p.y-s*.38]]);
-      polygon('#527068',[[p.x-s*.48,p.y-s*.64],[p.x+s*.06,p.y-s*1.85],[p.x+s*.3,p.y-s*.72]]);
-     }else if(bridge){
-      rect('#533f32',p.x,p.y-s*1.33,Math.max(1,s*.13),s*1.4);
-      rect('#e0bf8b',p.x,p.y-s*1.38,s*.18,2);
-     }else if(zone.kind==='stony'&&seed%2===0){
-      polygon('#687374',[[p.x-s*.42,p.y],[p.x-s*.28,p.y-s*.45],[p.x+s*.22,p.y-s*.62],[p.x+s*.5,p.y+s*.02]]);
-      polygon('#8c9a94',[[p.x-s*.28,p.y-s*.45],[p.x+s*.22,p.y-s*.62],[p.x+s*.23,p.y-s*.28]]);
-     }else{
-      polygon(seed%2?'#45605c':'#626a51',[[p.x-s*.53,p.y],[p.x-s*.16,p.y-s*.86],[p.x,p.y-s*.32],[p.x+s*.43,p.y-s*1.2],[p.x+s*.14,p.y],[p.x+s*.5,p.y]]);
-     }
+     const pick=zone.kind==='pine'?[ 'pine','reeds','pine','rocks' ]:bridge?[ 'fence','reeds','rocks','fence' ]:
+       zone.kind==='stony'?[ 'rocks','reeds','rocks','pine' ]:['reeds','rocks','reeds','pine'];
+     stuff.push([d,side*(1.06+(seed%4)*.105),pick[Math.abs(seed+side)%pick.length],.78+(seed%3)*.16]);
     }
+    if(seed%3===1)stuff.push([d,seed%2?.29:-.29,zone.kind==='stony'?'rocks':'reeds',.54]);
    }
-   const drift=(elapsed/52)%360,hill=horizon();
-   g.globalAlpha=zone.kind==='reed'?.40:.26;
-   rect('#e5e2cd',-120+drift,Math.round(hill-10),151,4);
-   rect('#eee9d5',198-drift*.7,Math.round(hill+8),169,4);
+   for(const block of route){
+    const d=(block.at-elapsed)/LOOK;
+    if(d>0&&d<1)stuff.push([d,block.blocked*RAIL_SPACING,block.kind,block.kind==='pine'?.76:1.14]);
+   }
+   for(const at of hurdles){
+    const d=(at-elapsed+440)/2300;
+    if(d>0&&d<.95)stuff.push([d,cameraRail*RAIL_SPACING,'fence',.65]);
+   }
+   stuff.sort((a,b)=>b[0]-a[0]);
+   for(const [depth,lane,name,scale] of stuff)prop(name,depth,lane,scale);
+   const drift=(elapsed/52)%360;
+   g.globalAlpha=zone.kind==='reed'?.31:.19;
+   rect('#e5e2cd',-120+drift,Math.round(hill-10),151,3);
+   rect('#eee9d5',198-drift*.7,Math.round(hill+8),169,3);
    g.globalAlpha=1;
   }
   function paintTarget(t){
@@ -178,8 +216,7 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
   }
   function arrowUpdate(){
    if(incoming){
-    if(removed.has(incoming.shooter)){incoming=null;return;}
-    if(elapsed>=incoming.at+FLIGHT){
+     if(elapsed>=incoming.at+FLIGHT){
      incoming=null;health=Math.max(0,health-1);hurtUntil=elapsed+360;streak=0;announce('被箭擦中 · 體力 −1');
     }
     return;
@@ -236,7 +273,7 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
    }
   }
   function paint(){
-   scenery();
+   followRoute();scenery();
    for(let i=shots.length-1;i>=0;i--){const t=targetBox(i);if(t)paintTarget(t);}
    const s=jumping()*.26;
    polygon('#3f3530',[[106,180],[132,162+s],[134,149+s],[143,160+s],[169,160+s],[177,148+s],[180,164+s],[202,180]]);
@@ -258,7 +295,11 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
    const area=leap?'跨過路障':ground().name;
    canvas.dataset.terrain=ground().kind;
    canvas.dataset.jumping=String(leap);
-   write('[data-mist-area]',area);
+   canvas.dataset.rail=String(travelRail);
+   const routeNote=q('[data-mist-route]');
+   routeNote.hidden=!gateCue;
+   if(gateCue)write('[data-mist-route]',(objects[gateCue.kind]||'地物')+' · 自動轉'+LANE[gateCue.to+1]);
+   write('[data-mist-area]',area+' · '+LANE[travelRail+1]);
    const hearts='♥'.repeat(health)+'♡'.repeat(HEARTS-health);
    write('[data-mist-health]',hearts);if(healthHUD.getAttribute('aria-label')!=='體力 '+health+'／'+HEARTS)healthHUD.setAttribute('aria-label','體力 '+health+'／'+HEARTS);
    note.hidden=elapsed>=noteUntil;if(!note.hidden&&note.textContent!==headline)note.textContent=headline;
@@ -291,8 +332,7 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
    else if(hit.type==='ally'){mistakes++;score=Math.max(0,score-100);streak=0;removed.add(hit.i);headline='誤射藍旗 −100';}
    else{
     hits++;streak++;const add=100+Math.min(streak-1,4)*25;score+=add;removed.add(hit.i);
-    if(incoming?.shooter===hit.i)incoming=null;
-    headline='命中 ＋'+add+(streak>1?' · '+streak+' 連中':'');
+     headline='命中 ＋'+add+(streak>1?' · '+streak+' 連中':'');
    }
    noteUntil=elapsed+880;
    paint();
