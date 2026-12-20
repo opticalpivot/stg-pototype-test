@@ -1,0 +1,19 @@
+/* The rider moves automatically; only the reticle is player-controlled. */
+#karin-avg .mist-card{position:absolute;inset:55px 0 14px;display:grid;align-content:center;justify-items:center;gap:8px;padding:0 10px;overflow:auto;color:#f6e7c7}
+.mist-card>[hidden]{display:none!important}
+.mist-card>section,.mist-card [data-mist-intro]{width:min(100%,calc(48vh * 16 / 9),640px)}
+#karin-avg [data-mist-intro]{height:min(53vh,380px);position:relative;display:grid;align-items:end;isolation:isolate;overflow:hidden;border:1px solid #d1b57d;background:#223743a8;cursor:pointer}
+#karin-avg [data-mist-intro] img{position:absolute;inset:0;margin:auto;height:88%;max-width:76%;width:auto;object-fit:contain;z-index:-1}
+.mist-card [data-mist-intro]>div,.mist-card [data-mist-result],.mist-card [data-mist-ask]{padding:9px 12px;background:#293847f4;border:1px solid #a6987f}
+.mist-card [data-mist-intro] strong{display:block}.mist-card [data-mist-intro] :is(small,span){color:#f0c98a;font-size:12px}
+#karin-avg [data-mist-intro] p{font-size:clamp(14px,2vw,20px);margin:4px 0}
+.mist-hud,.mist-help{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#f0e7d1;background:#293747;padding:4px 7px;border:1px solid #9c9175;font-size:12px}
+.mist-view{position:relative;line-height:0;touch-action:none;user-select:none}
+.mist-view canvas{width:100%;height:auto;display:block;image-rendering:pixelated;touch-action:none;cursor:crosshair}
+.mist-view [data-mist-note]{inset:auto 0 8%;position:absolute;margin:auto;width:max-content;max-width:90%;padding:6px 7px;line-height:1.2;font-size:12px;color:#fff0ce;background:#382f27e8;border:1px solid #d1b380;border-radius:4px;pointer-events:none}
+#karin-avg .mist-card footer{position:static;background:none;margin:0;padding:0}
+@media(max-height:520px){#karin-avg .mist-card{inset:44px 0 7px;gap:5px}
+ .mist-card>section,.mist-card [data-mist-intro]{width:min(100%,calc(46vh * 16 / 9),640px)}
+ .mist-hud,.mist-help{padding:3px 5px;font-size:11px}
+ #karin-avg .mist-card button{min-height:22px;padding-block:2px}
+}
