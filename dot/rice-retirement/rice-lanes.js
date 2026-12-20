@@ -272,9 +272,14 @@ function entry({delay=7,background,portrait,isBattleRunning}){
   q('[data-rice-cancel]').onclick=()=>{confirm.hidden=true;draw();if(phase==='intro')intro.focus();else q('[data-rice-resume]').focus();};
   q('[data-rice-leave]').onclick=()=>api.abandon();
   const keyLane=e=>/^Numpad[123]$/.test(e.code)?Number(e.code.at(-1))-1:/^[123]$/.test(e.key)?Number(e.key)-1:-1;
-  api.panel.addEventListener('keydown',e=>{
-   const i=keyLane(e);if(phase==='play'&&i>=0){e.preventDefault();if(!e.repeat)hold('k'+(e.code||e.key),i);}
-  },opts);
+  // The live round accepts lane keys even if focus moved off the panel (e.g. after a report).
+  document.addEventListener('keydown',e=>{
+   if(!running||!shown||phase!=='play'||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;
+   if(e.target?.closest?.('input, textarea, select')||e.target?.isContentEditable)return;
+   const i=keyLane(e);if(i<0)return;
+   e.preventDefault();
+   if(!e.repeat)hold('k'+(e.code||e.key),i);
+  },{...opts,capture:true});
   window.addEventListener('keyup',e=>held.delete('k'+(e.code||e.key)),opts);
   window.addEventListener('blur',()=>held.clear(),opts);
   document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();draw();}else if(phase==='intro')write();},opts);
