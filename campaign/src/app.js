@@ -30,8 +30,7 @@ function renderStage(){
   frame.id='battle-frame';
   frame.title='戰場：'+map.name;
   frame.style.visibility='hidden';
-  const riceTrial=new URLSearchParams(location.search).get('sidegame')==='rice'&&stage.battlefield==='hotokegane';
-  frame.src='../battle/index.html?v=rice8'+(riceTrial?'&sidegame=rice':'');
+  frame.src='../battle/index.html?v=desk-gap1';
   readyTimer=setTimeout(()=>{if(currentEpoch===epoch)showError('戰場載入逾時，請重新開始。');},15000);
   frame.addEventListener('load',()=>{
    if(currentEpoch!==epoch)return;
@@ -47,7 +46,7 @@ function renderStage(){
      $('#replay-dialog').showModal();
     });
     battle.addEventListener('dispatch-battle-replay-complete',()=>{if(currentEpoch===epoch)continueStory();});
-    const fieldOptions={...stage.fieldOptions};
+    const fieldOptions={...stage.fieldOptions,sideGame:stage.battlefield==='sudomer'?'wagon':undefined};
     const scene=campaign.config.interludes?.scenes[stage.id];
     if(scene){
      const url=p=>new URL(p,location.href).href;
@@ -124,7 +123,7 @@ async function showScenarios() {
  const list=document.createElement('div');
  list.className='scenario-list';
  const lab=document.createElement('a');
- lab.href='sidegames/';lab.textContent='小遊戲測試台（飯糰三路／AVG）';
+ lab.href='sidegames/?v=side-mix1';lab.textContent='小遊戲測試台（飯糰／運補／AVG）';
  menu.append(heading,lab,list);
  $('#content').append(menu);
  heading.focus();

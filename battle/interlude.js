@@ -94,11 +94,20 @@
        waitLabel:i?'等待下一段：'+c.title:'戰役開始後開放：'+c.title,
        mount:(surface,api)=>mountAvg(current,c,chapters[i+1]?.start,shared,surface,api)
      }));
-     if(window.RiceLanes&&campaignFieldOptions.adjutant==='nagakute'&&new URLSearchParams(location.search).get('sidegame')==='rice'){
-       const first=entries[0], initial=first.delay;
-       first.delay=10;
-       first.waitLabel='等待下一段：'+first.title;
-       entries.unshift(RiceLanes.entry({delay:initial,background:meta.background,portrait:meta.portrait,isBattleRunning:()=>!game.paused&&!game.over&&!game.reveal}));
+     const adapter=campaignFieldOptions.sideGame==='wagon'?window.SudomerWagon:
+       campaignFieldOptions.adjutant==='nagakute'?window.RiceLanes:null;
+     if(adapter&&current.chapters){
+       const initial=entries[0].delay;
+       entries.push(adapter.entry({background:meta.background,portrait:meta.portrait,isBattleRunning:()=>!game.paused&&!game.over&&!game.reveal}));
+       // Shuffle the deck once per battle; authored nextStart links and wait cadence stay fixed.
+       for(let i=entries.length-1;i>0;i--){
+         const j=Math.floor(Math.random()*(i+1));
+         [entries[i],entries[j]]=[entries[j],entries[i]];
+       }
+       entries.forEach((entry,i)=>{
+         entry.delay=i?10:initial;
+         entry.waitLabel=(i?'等待下一段：':'戰役開始後開放：')+entry.title;
+       });
      }
      host.configure(meta,entries);
      if(scene.affection){

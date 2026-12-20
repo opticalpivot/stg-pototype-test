@@ -28,6 +28,7 @@ async function build(){
   for(const [key,s] of Object.entries(b.value.scenes)){
    const scene=normalize(s), chapters=scene.chapters??[{title:scene.title,start:scene.start}];
    if(id==='nagakute'&&!content.has('rice'))content.set('rice',{scene,theme:id});
+   if(id==='sudomer-1420'&&!content.has('wagon'))content.set('wagon',{scene,theme:id,wagon:true});
    chapters.forEach((chapter,j)=>{
     const name=id+':'+key+':'+j;
     content.set(name,{scene,chapter,next:chapters[j+1]?.start,theme:id});
@@ -36,7 +37,7 @@ async function build(){
   }
   if(group.children.length)pick.append(group);
  });
- if(!content.has('rice'))pick.options[0].disabled=true;
+ for(const opt of [...pick.options].slice(0,2))opt.disabled=!content.has(opt.value);
  if(!content.size)throw new Error('no scenes');
  const value=new URLSearchParams(location.search).get('game');
  if(value&&content.has(value))pick.value=value;else if(!content.has(pick.value))pick.value=content.keys().next().value;
@@ -46,13 +47,13 @@ async function build(){
 document.querySelector('form').onsubmit=e=>{
  e.preventDefault();
  const choice=content.get(pick.value);if(!choice)return;
- const {scene,chapter,next,theme}=choice;
+ const {scene,chapter,next,theme,wagon}=choice;
  paused=false;resume.hidden=true;
  document.body.dataset.uiStyle=theme==='sudomer-1420'?'bohemian':theme==='kawanakajima'?'ukiyo-e':'sengoku';
- const meta={title:chapter?.title??'飯糰三路',portrait:scene.characters[scene.lead].image,background:scene.background};
+ const meta={title:chapter?.title??(wagon?'雙塘運補':'飯糰三路'),portrait:scene.characters[scene.lead].image,background:scene.background};
  const shared={affinity:50,applied:new Set(),update:()=>{}};
  const entry=chapter?{title:chapter.title,delay:0,mount:(surface,api)=>BattleAvgMount(scene,chapter,next??null,shared,surface,api)}
-   :RiceLanes.entry({delay:0,background:meta.background,portrait:meta.portrait,isBattleRunning:()=>!paused});
+   :(wagon?SudomerWagon:RiceLanes).entry({delay:0,background:meta.background,portrait:meta.portrait,isBattleRunning:()=>!paused});
  host.configure(meta,[entry]);
  if(chapter&&scene.affection){
   const meter=document.createElement('meter'), label=document.createElement('span');

@@ -6,7 +6,7 @@
     "summary": "由御旗山麓出發，先查明林後動向，再決定從哪條路奪取佛ヶ根。",
     "config": "scenarios/nagakute/campaign.json?v=avg9",
     "battlefields": {
-      "hotokegane": "scenarios/nagakute/battlefield.json?v=pace2"
+      "hotokegane": "scenarios/nagakute/battlefield.json"
     },
     "interludes": "scenarios/nagakute/interlude.json?v=avg9"
   },
@@ -17,7 +17,7 @@
     "summary": "偵查霧中的兩處渡點，搶下土堤，同時守住通往雨宮渡口的退路。",
     "config": "scenarios/kawanakajima/campaign.json?v=avg9",
     "battlefields": {
-      "hachimanbara": "scenarios/kawanakajima/battlefield.json?v=pace2"
+      "hachimanbara": "scenarios/kawanakajima/battlefield.json"
     },
     "interludes": "scenarios/kawanakajima/interlude.json?v=avg9"
   },
