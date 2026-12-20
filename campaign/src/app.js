@@ -30,7 +30,7 @@ function renderStage(){
   frame.id='battle-frame';
   frame.title='戰場：'+map.name;
   frame.style.visibility='hidden';
-  frame.src='../battle/index.html?v=mist-mix1';
+  frame.src='../battle/index.html?v=rice-hold1';
   readyTimer=setTimeout(()=>{if(currentEpoch===epoch)showError('戰場載入逾時，請重新開始。');},15000);
   frame.addEventListener('load',()=>{
    if(currentEpoch!==epoch)return;
@@ -123,7 +123,7 @@ async function showScenarios() {
  const list=document.createElement('div');
  list.className='scenario-list';
  const lab=document.createElement('a');
- lab.href='sidegames/?v=mist-mix1';lab.textContent='小遊戲測試台（戰中小遊戲／AVG）';
+ lab.href='sidegames/?v=rice-hold1';lab.textContent='小遊戲測試台（戰中小遊戲／AVG）';
  menu.append(heading,lab,list);
  $('#content').append(menu);
  heading.focus();
