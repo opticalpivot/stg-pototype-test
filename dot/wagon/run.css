@@ -28,3 +28,18 @@
  #karin-avg .wagon-card button{min-height:22px;padding-block:2px}
  .wagon-field canvas{max-height:46vh}
 }
+
+.wagon-boost{display:flex;align-items:center;gap:5px;white-space:nowrap;color:#ffe0a0}
+.wagon-boost meter{width:64px;accent-color:#e5b242}
+.wagon-boost [data-wagon-boost-label]{min-width:5em}
+.wagon-field[data-boost="active"]{box-shadow:0 0 0 2px #ffe3a1,0 0 18px #edb26577}
+.wagon-card [data-wagon-threat]{position:absolute;top:6px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px 7px;line-height:1.1;font:700 12px system-ui,sans-serif;color:#fff2ca;background:#722f20;border:1px solid #f5d891;border-radius:4px;pointer-events:none}
+@media(max-width:840px){
+ .wagon-boost meter{width:48px}
+ .wagon-drag-hint{font-size:10px}
+}
+@media(max-width:480px){
+ .wagon-controls:has([data-wagon-unpause]:not([hidden])) .wagon-drag-hint{display:none}
+ .wagon-card [data-wagon-threat]{inset:auto auto 6px 50%;font-size:11px}
+}
+@media(max-height:520px){.wagon-card [data-wagon-threat]{top:auto;bottom:6px;font-size:11px}}

@@ -3,17 +3,24 @@
 'use strict';
 const asset = new URL('./', document.currentScript.src);
 const ART = name => new URL(name, asset).href;
-const ROUTE = 1010, LOOK = 153, HORIZON = 64, FLOOR = 165, WIDTH = 320;
-const sections = ['塘邊小路','泥濘彎道','雙塘間的接應點'];
-const features = [
+const ROUTE=1840,LOOK=165,HORIZON=64,FLOOR=165,WIDTH=320;
+const sections=[[0,'塘邊小路'],[350,'泥濘彎道'],[696,'林口小徑'],[980,'堤外追車'],[1500,'接應點前']];
+const features=[
  [106,-.55,'log'],[177,.5,'rock'],[232,0,'mud'],[303,-.63,'rock'],[319,.48,'mud'],
- [401,.1,'log'],[472,.54,'rock'],[489,-.5,'mud'],[576,.45,'bandit'],[614,-.6,'log'],
- [683,-.47,'bandit'],[729,.4,'mud'],[779,.12,'rock'],[812,.55,'bandit'],
- [870,-.45,'rock'],[910,-.58,'bandit'],[945,.46,'log']
+ [401,.1,'log'],[472,.54,'rock'],[489,-.5,'mud'],[614,-.6,'log'],[729,.4,'mud'],
+ [779,.12,'rock'],[870,-.45,'rock'],[945,.46,'log'],[1068,-.51,'mud'],
+ [1200,.52,'log'],[1235,.08,'rock'],[1355,-.47,'rock'],[1430,.43,'mud'],
+ [1555,-.55,'log'],[1620,.50,'rock'],[1740,-.43,'mud']
+];
+const encounters=[
+ [340,-1.05,'runner'],[570,1.07,'runner'],[798,-1.04,'runner'],
+ [979,.62,'cart'],[1180,-1.06,'runner'],[1302,-.6,'cart'],
+ [1470,1.05,'runner'],[1585,.55,'cart']
 ];
 const lines = [
  '車隊正在往塔博爾走。前面兩座魚塘間有個接應點，這車布包和糧食先送過去。',
- '馬會自己往前跑。用 ←／→，或在道路畫面按住左右拖曳。遇到急彎、泥地和搶匪就留神，按住 ↓ 或「慢行」可放慢。'
+ '馬會自己跑。按 ←／→ 轉向，↓ 慢行；在道路上按住拖曳時，往左右轉向、往下拉就會慢行。',
+ '搶匪還會駕車追過來。集氣滿時按 ↑，或在道路上往上拖，就能衝刺。用完要等一會兒，別太早把衝刺用掉。'
 ];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 // Set-piece bends with straight stretches between them. Projection offsets the
@@ -21,13 +28,15 @@ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const curves=[
  {from:145,to:286,shift:-154,name:'塘邊大左彎'},
  {from:435,to:586,shift:166,name:'泥路大右彎'},
- {from:750,to:870,shift:-146,name:'林邊大左彎'}
+ {from:750,to:870,shift:-146,name:'林邊大左彎'},
+ {from:1140,to:1310,shift:178,name:'堤外大右彎'},
+ {from:1475,to:1648,shift:-168,name:'接應點大左彎'}
 ];
 const curve=z=>curves.reduce((sum,c)=>{
  const f=clamp((z-c.from)/(c.to-c.from),0,1);
  return sum+c.shift*f*f*(3-2*f);
 },0);
-const FORWARD=33,BRAKE=16,MUD=20;
+const FORWARD=42,BRAKE=19,MUD=24,BOOST=73,BOOST_TIME=2.3,REFILL=7.5;
 const project=(dz,x,at)=>{
  const s=clamp(1-dz/LOOK,0,1);
  const mid=WIDTH/2+(curve(at+dz)-curve(at))*(.47+.36*s);
@@ -44,8 +53,10 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
      <label>貨物 <meter data-wagon-cargo min="0" max="6" value="6"></meter> <span data-wagon-crates></span></label></div>
     <div class="wagon-field"><canvas width="320" height="180" aria-label="從馬車後方看雙塘小徑"></canvas>
      <span data-wagon-bend hidden></span><b data-wagon-slow hidden></b>
-     <b data-wagon-feedback aria-live="polite" hidden></b></div>
-    <div class="wagon-controls"><button data-wagon-brake type="button" aria-pressed="false">慢行 ↓</button><button data-wagon-unpause type="button" hidden>繼續運補</button><span>按住道路拖曳 · ← → 轉向</span></div>
+     <span data-wagon-threat hidden></span><b data-wagon-feedback aria-live="polite" hidden></b></div>
+    <div class="wagon-controls"><button data-wagon-brake type="button" aria-pressed="false">慢行 ↓</button><button data-wagon-unpause type="button" hidden>繼續運補</button>
+     <label class="wagon-boost"><meter data-wagon-charge min="0" max="100" value="100" aria-label="衝刺集氣"></meter><b data-wagon-boost-label>↑ 可衝刺</b></label>
+     <span class="wagon-drag-hint">左右轉向・下拖煞車・上拖衝刺</span></div>
    </section>
    <section data-wagon-result hidden><strong></strong><p></p><button data-wagon-done type="button">完成</button></section>
    <section data-wagon-ask hidden><p>放棄後不記這趟分數。</p><button data-wagon-keep type="button">返回運補</button> <button data-wagon-abandon type="button">確認放棄</button></section>
@@ -53,17 +64,86 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
   </div>`;
   const q=s=>surface.querySelector(s), intro=q('[data-wagon-intro]'), play=q('[data-wagon-play]'), ask=q('[data-wagon-ask]'), canvas=q('canvas'), ctx=canvas.getContext('2d');
   const field=q('.wagon-field'),feedback=q('[data-wagon-feedback]'), bend=q('[data-wagon-bend]'), slowdown=q('[data-wagon-slow]'),resume=q('[data-wagon-unpause]'),brake=q('[data-wagon-brake]');
-  const ac=new AbortController(), opts={signal:ac.signal}, keys=new Set(), heldBrakes=new Set(), passed=new Set();
+  const ac=new AbortController(), opts={signal:ac.signal}, keys=new Set(), heldBrakes=new Set(), passed=new Set(),chases=[];
+  const chargeMeter=q('[data-wagon-charge]'), threat=q('[data-wagon-threat]');
   const wagon=new Image(),hill=new Image(),art={};
   wagon.src=ART('wagon.webp');hill.src=ART('landscape.webp');
-  for(const type of ['log','rock','mud','bandit']){const img=new Image();img.src=ART(type+'.webp?v=wagon2');art[type]=img;}
+  for(const type of ['log','rock','mud','bandit','raider-cart']){const img=new Image();img.src=ART(type+'.webp?v=wagon3');art[type]=img;}
   if(portrait)intro.querySelector('img').src=portrait;
   api.backdrop(background);
   let phase='intro', line=0, distance=0, cargo=6, x=0, velocity=0, last=0, id=0, shown=false, running=false, wait=false, flashAt=0, slow=0, note='', drag=null, braking=false;
+  let driveTime=0,boostEnd=0,charge=1,nextEncounter=0;
   const text=(s,v)=>{const el=q(s);if(el.textContent!==v)el.textContent=v;};
   const rect=(color,a,b,w,h)=>{ctx.fillStyle=color;ctx.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h));};
   const loaded=img=>img.complete&&img.naturalWidth>0;
-  const obstacleLane=(v,index)=>v[2]==='bandit'?v[1]+.18*Math.sin(distance*.062+index):v[1];
+  const boosting=()=>boostEnd>driveTime;
+  function boost(){
+   if(!running||charge<1||keys.has(0)||heldBrakes.size||drag?.brake)return;
+   charge=0;boostEnd=driveTime+BOOST_TIME;
+  }
+  function hit(kind){
+   slow=kind==='mud'?1:.6;
+   if(kind!=='mud')cargo=Math.max(0,cargo-1);
+   note=({mud:'陷入泥地・減速',runner:'搶匪追上了・貨物 −1',cart:'被搶匪馬車擦撞・貨物 −1'})[kind]??'撞到路障・貨物 −1';
+   flashAt=distance+39;
+  }
+  function pursuit(dt,speed){
+   while(nextEncounter<encounters.length&&distance>=encounters[nextEncounter][0]){
+    const [,lane,kind]=encounters[nextEncounter++];
+    chases.push({kind,lane,gap:kind==='cart'?-84:111,age:0});
+   }
+   for(let i=chases.length-1;i>=0;i--){
+    const c=chases[i];c.age+=dt;
+    const cart=c.kind==='cart';
+    c.gap+=dt*(cart?65-speed-(speed===BOOST?13:0):-speed-11);
+    // Chase the player's lane until close, then commit: the final dodge remains readable.
+    if((cart&&c.gap< -28)||(!cart&&c.gap>33)){
+     const rate=cart?.35:.72;
+     c.lane+=clamp(x-c.lane,-rate*dt,rate*dt);
+    }
+    if(c.gap<(cart?-99:-18)||c.age>(cart?7:5)){
+     if(cart&&distance>=flashAt){note='甩開了追車';flashAt=distance+45;}
+     chases.splice(i,1);continue;
+    }
+    if(cart?c.gap>=-6:c.gap<=5){
+     if(Math.abs(c.lane-x)<(cart?.35:.235))hit(c.kind);
+     chases.splice(i,1);
+    }
+   }
+  }
+  function drawThreat(c){
+   const cart=c.kind==='cart';
+   const frame=Math.floor(c.age*(cart?13:10))%3;
+   const stand=cart?project(0,c.lane,distance):project(c.gap,c.lane,distance);
+   const t=cart?clamp(1+c.gap/115,0,1):stand.s;
+   const h=cart?Math.max(18,Math.round(63*t)):Math.max(8,Math.round(60*t));
+   const y=cart?176:Math.round(stand.y);
+   const x=Math.round(stand.x)+[0,-1,1][frame];
+   const bob=[0,Math.max(1,Math.round(4*t)),Math.max(1,Math.round(2*t))][frame];
+   const img=art[cart?'raider-cart':'bandit'];
+   if(loaded(img)){
+    const iw=img.naturalWidth,ih=img.naturalHeight;
+    const w=Math.min(cart?84:35,Math.max(4,Math.round(h*iw/ih)));
+    const left=x-Math.round(w/2);
+    rect('#6c4835',x-w*.44,y-2,w*.88,3);
+    if(cart){
+     ctx.drawImage(img,left,y-h-bob,w,h);
+    }else{
+     // Three sight-readable running poses: independently alternate the lower legs
+     // and rock the upper body. Keep the face and red hood intact in every frame.
+     const cut=Math.round(ih*.65),cap=Math.round(h*.65),half=Math.floor(iw/2),dw=Math.max(1,Math.floor(w/2));
+     ctx.drawImage(img,0,0,iw,cut,left,y-h-bob,w,cap);
+     const leftStride=frame===1?Math.max(1,Math.round(4*t)):0;
+     const rightStride=frame===2?Math.max(1,Math.round(4*t)):0;
+     ctx.drawImage(img,0,cut,half,ih-cut,left,y-h+cap-leftStride,dw,Math.max(1,h-cap+leftStride));
+     ctx.drawImage(img,half,cut,iw-half,ih-cut,left+dw,y-h+cap-rightStride,Math.max(1,w-dw),Math.max(1,h-cap+rightStride));
+    }
+   }else{
+    rect(cart?'#4b261e':'#743d2e',x-h*.28,y-h-bob,h*.56,h);
+    rect('#ce9861',x-h*.13,y-h-bob,h*.26,h*.2);
+   }
+   if(!cart&&field.dataset.runnerFrame!==String(frame))field.dataset.runnerFrame=String(frame);
+  }
   function drawCart(at){
    // Three render frames: the body rocks while the near and far wheels bounce out of phase.
    // The brake pose compresses and lowers the bed; pale square dust shows deceleration.
@@ -72,6 +152,14 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
    if(field.dataset.cartPose!==(compressed?'brake':'roll'))field.dataset.cartPose=compressed?'brake':'roll';
    if(field.dataset.cartFrame!==String(frame))field.dataset.cartFrame=String(frame);
    rect('#6e5338',at.x-29,166,58,4);rect('#523724',at.x-19,168,38,3);
+   if(boosting()){
+    for(let k=0;k<8;k++){
+     const dy=(Math.floor(distance)*3+k*11)%53,dx=24+(k%4)*8+dy*.15;
+     const length=5+Math.floor(dy/5);
+     rect(k%2?'#edd7a5':'#b56f35',at.x-dx,FLOOR-dy,length,1);
+     rect(k%2?'#edd7a5':'#b56f35',at.x+dx-length,FLOOR-dy,length,1);
+    }
+   }
    if(compressed){
     for(let k=0;k<5;k++){
      const dy=(frame*2+k*3)%9, dx=20+k*3;
@@ -126,22 +214,14 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
    }
    for(let i=features.length-1;i>=0;i--){
     const v=features[i],z=v[0]-distance;if(z<0||z>LOOK||passed.has(i))continue;
-    const p=project(z,obstacleLane(v,i),distance),w=Math.max(3,(v[2]==='mud'?45:v[2]==='log'?48:33)*p.s);
+    const p=project(z,v[1],distance),w=Math.max(3,(v[2]==='mud'?45:v[2]==='log'?48:33)*p.s);
     const img=art[v[2]];
     if(loaded(img)){
-     const tall=v[2]==='bandit', h=tall?Math.round(57*p.s):v[2]==='mud'?Math.round(15*p.s):Math.round(27*p.s);
-     const wide=tall?Math.round(h*img.naturalWidth/img.naturalHeight):Math.round(w);
-     ctx.drawImage(img,Math.round(p.x-wide/2),Math.round(p.y-h),Math.max(1,wide),Math.max(1,h));
-     continue;
-    }
-    rect('#785a40',p.x-w/2,p.y-2,w,4);
-    const type=['log','rock','mud','bandit'].indexOf(v[2]);
-    if(type===3){
-     rect('#322638',p.x-w*.22,p.y-w*.8,w*.44,w*.7);rect('#d0aa78',p.x-w*.13,p.y-w*.92,w*.26,w*.2);
-     rect('#6b3630',p.x-w*.33,p.y-w*.55,w*.66,w*.24);
+     const h=Math.max(1,Math.round((v[2]==='mud'?15:27)*p.s));
+     ctx.drawImage(img,Math.round(p.x-w/2),Math.round(p.y-h),Math.round(w),h);
     }else{
-     rect(['#805438','#70685b','#594838'][type],p.x-w/2,p.y-w*.25,w,w*.28);
-     rect(['#d1a161','#aaa68c','#866755'][type],p.x-w*.37,p.y-w*.24,w*.55,w*.12);
+     rect('#785a40',p.x-w/2,p.y-2,w,4);
+     rect(v[2]==='rock'?'#70685b':'#805438',p.x-w/2,p.y-w*.25,w,w*.28);
     }
    }
    const gate=ROUTE-distance;
@@ -150,7 +230,17 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
     rect('#563820',p.x-w*.52,p.y-h,3*p.s,h);rect('#563820',p.x+w*.5,p.y-h,3*p.s,h);
     rect('#8f6642',p.x-w*.55,p.y-h,w*1.1,9*p.s);rect('#e9c377',p.x-w*.22,p.y-h+2*p.s,w*.44,5*p.s);
    }
+   for(const c of chases)if(c.kind==='runner')drawThreat(c);
    drawCart(project(0,x,distance));
+   for(const c of chases)if(c.kind==='cart')drawThreat(c);
+   const cartWarning=chases.some(c=>c.kind==='cart'),incoming=cartWarning?'搶匪馬車追上來了':chases.length?'搶匪從路邊衝來':'';
+   threat.hidden=!incoming;
+   if(incoming)text('[data-wagon-threat]',incoming);
+   if(!chases.some(c=>c.kind==='runner'))delete field.dataset.runnerFrame;
+   const boostMode=boosting()?'active':charge===1?'ready':'charging';
+   if(field.dataset.boost!==boostMode)field.dataset.boost=boostMode;
+   if(chargeMeter.value!==Math.floor(charge*100))chargeMeter.value=Math.floor(charge*100);
+   text('[data-wagon-boost-label]',boostMode==='active'?'衝刺中':boostMode==='ready'?'↑ 可衝刺':'集氣中');
    const turn=curves.find(c=>distance>=c.from-58&&distance<=c.to);
    bend.hidden=!turn;
    if(turn&&bend.textContent!==turn.name)bend.textContent=turn.name;
@@ -158,7 +248,7 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
    if(!slowdown.hidden)text('[data-wagon-slow]',braking?'慢行中':'速度降低');
    const pressed=String(braking);
    if(brake.getAttribute('aria-pressed')!==pressed)brake.setAttribute('aria-pressed',pressed);
-   text('[data-wagon-section]',sections[Math.min(2,Math.floor(distance/337))]);
+   text('[data-wagon-section]',sections.findLast(([from])=>distance>=from)[1]);
    text('[data-wagon-distance]',Math.ceil(Math.max(0,ROUTE-distance))+' 步');
    q('meter').value=cargo;
    text('[data-wagon-crates]',cargo+'／6');
@@ -183,19 +273,20 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
    velocity+=(wanted-velocity)*Math.min(1,dt*(drag&&!steering?18:9));
    x=clamp(x+velocity*dt,-.86,.86);
    if(drag&&!steering&&Math.abs(drag.aim-x)<.006){x=drag.aim;velocity=0;}
-   const from=distance;slow=Math.max(0,slow-dt);
-   braking=keys.has(0)||heldBrakes.size>0;
-   distance=Math.min(ROUTE,distance+dt*(braking?BRAKE:slow>0?MUD:FORWARD));
+   const from=distance;slow=Math.max(0,slow-dt);driveTime+=dt;
+   braking=keys.has(0)||heldBrakes.size>0||!!drag?.brake;
+   if(braking&&boosting())boostEnd=driveTime;
+   if(!boosting())charge=Math.min(1,charge+dt/REFILL);
+   const speed=braking?BRAKE:slow>0?MUD:boosting()?BOOST:FORWARD;
+   distance=Math.min(ROUTE,distance+dt*speed);
    for(let i=0;i<features.length;i++){
     const v=features[i];if(v[0]>distance||v[0]<from||passed.has(i))continue;
     passed.add(i);
-    const width=v[2]==='mud'?.28:v[2]==='bandit'?.19:.23;
-    if(Math.abs(obstacleLane(v,i)-x)>width)continue;
-    slow=v[2]==='mud'?1.1:.65;
-    if(v[2]!=='mud')cargo--;
-    note=v[2]==='mud'?'陷入泥地・減速':v[2]==='bandit'?'被攔了一下・貨物 −1':'撞到路障・貨物 −1';
-    flashAt=distance+38;
+    const width=v[2]==='mud'?.28:.23;
+    if(Math.abs(v[1]-x)>width)continue;
+    hit(v[2]);
    }
+   pursuit(dt,speed);
    draw();
    if(!cargo||distance>=ROUTE)finish(cargo>0);else id=requestAnimationFrame(tick);
   }
@@ -216,7 +307,9 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
    if(phase==='intro'&&['Enter',' '].includes(e.key)&&!e.target.closest('button')){
     e.preventDefault();if(!e.repeat)advance();return;
    }
-   if(!(e.key in controls)||phase!=='play'||!running)return;
+   if(phase!=='play'||!running)return;
+   if(e.key==='ArrowUp'||e.key==='w'){e.preventDefault();if(!e.repeat)boost();return;}
+   if(!(e.key in controls))return;
    e.preventDefault();keys.add(controls[e.key]);
   },opts);
   window.addEventListener('keyup',e=>keys.delete(controls[e.key]),opts);
@@ -226,12 +319,17 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
    if(!running||drag||e.button!==0)return;
    e.preventDefault();
    field.setPointerCapture(e.pointerId);
-   drag={id:e.pointerId,begin:e.clientX,origin:x,aim:x,scale:2.8/field.getBoundingClientRect().width};
+   const rect=field.getBoundingClientRect();
+   drag={id:e.pointerId,begin:e.clientX,beginY:e.clientY,origin:x,aim:x,scale:2.8/rect.width,threshold:clamp(rect.height*.18,24,54),brake:false,up:false};
    velocity=0;
   },opts);
   field.addEventListener('pointermove',e=>{
    if(drag?.id!==e.pointerId)return;
    drag.aim=clamp(drag.origin+(e.clientX-drag.begin)*drag.scale,-.86,.86);
+   const dy=e.clientY-drag.beginY,t=drag.threshold;
+   drag.brake=drag.brake?dy>t*.52:dy>t;
+   if(dy < -t&&!drag.up){drag.up=true;boost();}
+   else if(dy> -t*.48)drag.up=false;
   },opts);
   brake.addEventListener('pointerdown',e=>{
    if(!running||e.button!==0)return;
