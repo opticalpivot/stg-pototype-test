@@ -95,6 +95,7 @@
        mount:(surface,api)=>mountAvg(current,c,chapters[i+1]?.start,shared,surface,api)
      }));
      const adapter=campaignFieldOptions.sideGame==='wagon'?window.SudomerWagon:
+       campaignFieldOptions.sideGame==='mist'?window.MistArchery:
        campaignFieldOptions.adjutant==='nagakute'?window.RiceLanes:null;
      if(adapter&&current.chapters){
        const initial=entries[0].delay;
