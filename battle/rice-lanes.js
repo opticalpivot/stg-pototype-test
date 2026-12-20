@@ -1,7 +1,7 @@
 /* Nagakute playtest adapter: owns no campaign or battle state. */
 (function(root){
 'use strict';
-const FLIGHT_MS=480, LIMIT=60000, LEAD=1750, BEAT=330, LATE=820, REPEAT=260, RUN_GAP=255, OVERHOLD=620;
+const FLIGHT_MS=560, LIMIT=60000, LEAD=1750, BEAT=330, LATE=820, REPEAT=260, RUN_GAP=255, OVERHOLD=620;
 const stages=[
  {name:'第一波・暖身',from:0,every:2300,patience:3100,pattern:[[0],[1],[2],[0,0,0],[1],[2]]},
  {name:'第二波・同路接力',from:20000,every:2200,patience:2350,pattern:[[1,1,1,1],[0,2],[2,2,2],[0,1,1],[1,2,2,2]]},
@@ -73,7 +73,7 @@ function entry({delay=7,background,portrait,isBattleRunning}){
     <div class="rice-status"><strong data-rice-wave></strong><span data-rice-time></span></div>
     <label class="rice-score">飯糰分數 <meter data-rice-score min="0"></meter> <b data-rice-points></b></label>
     <div class="rice-board"><div class="rice-lanes" aria-label="三條領飯隊伍，左至右對應數字鍵盤 1、2、3"></div><div class="rice-cook" aria-hidden="true"><i class="rice-karin"></i><i class="rice-karin-throw"></i></div><div class="rice-flights" aria-hidden="true"></div></div>
-    <div class="rice-controls"><span data-rice-hint aria-live="polite"></span><span class="rice-counters"><b data-rice-streak></b><b data-rice-errors></b></span><button data-rice-resume type="button" hidden>繼續送飯</button><button data-rice-back type="button" hidden>回戰場</button></div>
+    <div class="rice-controls"><span data-rice-hint aria-live="polite"></span><span class="rice-counters"><b data-rice-streak></b><b data-rice-errors></b></span><button data-rice-motion type="button" aria-pressed="false" hidden>播放飛行動畫</button><button data-rice-resume type="button" hidden>繼續送飯</button><button data-rice-back type="button" hidden>回戰場</button></div>
    </div>
    <div data-rice-result hidden><strong>本輪完成</strong><p data-rice-final></p><button type="button" data-rice-done>返回戰場</button></div>
    <button type="button" class="rice-quit" data-rice-quit>放棄小遊戲</button>
@@ -83,7 +83,16 @@ function entry({delay=7,background,portrait,isBattleRunning}){
   const intro=q('[data-rice-intro]'), play=q('[data-rice-play]'), result=q('[data-rice-result]'), confirm=q('[data-rice-confirm]');
   const close=api.panel.querySelector('[data-close]');
   const cook=q('.rice-karin'),flights=q('.rice-flights'),traces=[];
-  const svgNS='http://www.w3.org/2000/svg';
+  const svgNS='http://www.w3.org/2000/svg',motion=matchMedia('(prefers-reduced-motion: reduce)');
+  let allowFlight=false;
+  const motionButton=q('[data-rice-motion]');
+  motionButton.hidden=!motion.matches;
+  motionButton.onclick=()=>{
+   allowFlight=!allowFlight;
+   motionButton.setAttribute('aria-pressed',String(allowFlight));
+   motionButton.textContent=allowFlight?'停止飛行動畫':'播放飛行動畫';
+  };
+  motion.addEventListener('change',()=>{motionButton.hidden=!motion.matches;},opts);
   let phase='intro',line=0,letters=0,typing=0,shown=false,running=false,af=0,last=0,pose=null,poseBase=null;
   if(portrait){const pic=document.createElement('img');pic.alt='';pic.src=portrait;intro.querySelector('.karin-cast').append(pic);}
   const lanes=['左路','中路','右路'].map((label,i)=>{
@@ -169,11 +178,12 @@ function entry({delay=7,background,portrait,isBattleRunning}){
   function toss(i){
    const ball=document.createElement('i');
    ball.className='rice-ball rice-flight';
+   const shape=document.createElement('span');shape.className='rice-spin';ball.append(shape);
    const w=flights.clientWidth,h=flights.clientHeight;
    const startX=Math.round(w*.538),startY=Math.round(h*.848);
    const endX=Math.round(w*(i+.5)/3),endY=Math.round(h*.666);
    const lift=Math.round(Math.max(38,Math.min(83,h*.22)));
-   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const reduced=motion.matches&&!allowFlight;
    const trace=document.createElementNS(svgNS,'svg');
    trace.setAttribute('class','rice-trace');
    trace.setAttribute('viewBox','0 0 '+w+' '+h);
@@ -188,7 +198,7 @@ function entry({delay=7,background,portrait,isBattleRunning}){
    traces[i]?.remove();
    traces[i]=trace;
    flights.prepend(trace);
-   const fade=trace.animate([{opacity:.9,offset:0},{opacity:.85,offset:.63},{opacity:0,offset:1}],{duration:reduced?820:770});
+   const fade=trace.animate([{opacity:.9,offset:0},{opacity:.85,offset:.63},{opacity:0,offset:1}],{duration:reduced?900:870});
    fade.onfinish=()=>{trace.remove();if(traces[i]===trace)traces[i]=null;};
    ball.dataset.lane=String(i);
    flights.append(ball);
@@ -198,12 +208,15 @@ function entry({delay=7,background,portrait,isBattleRunning}){
     flight=ball.animate([{opacity:1},{opacity:.95,offset:.8},{opacity:0}],{duration:FLIGHT_MS});
    }else{
     // Sample a fixed parabola in time, including the short center-table throw.
-    const frames=Array.from({length:17},(_,f)=>{
-     const t=f/16, x=startX+(endX-startX)*t;
+    const frames=Array.from({length:25},(_,f)=>{
+     const t=f/24, x=startX+(endX-startX)*t;
      const y=startY+(endY-startY)*t-4*lift*t*(1-t);
-     return {transform:'translate('+x+'px,'+y+'px) translate(-50%,-50%) rotate('+(-20+40*t)+'deg)'};
+     return {transform:'translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%)'};
     });
+    const degrees=i===0?-360:360;
+    const spin=shape.animate([{transform:'rotate(0deg)'},{transform:'rotate('+degrees+'deg)'}],{duration:FLIGHT_MS});
     flight=ball.animate(frames,{duration:FLIGHT_MS});
+    spin.startTime=flight.startTime=document.timeline.currentTime;
    }
    flight.onfinish=()=>{
     if(!ball.isConnected)return;

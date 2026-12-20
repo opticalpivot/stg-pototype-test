@@ -31,7 +31,7 @@ function renderStage(){
   frame.title='戰場：'+map.name;
   frame.style.visibility='hidden';
   const riceTrial=new URLSearchParams(location.search).get('sidegame')==='rice'&&stage.battlefield==='hotokegane';
-  frame.src='../battle/index.html?v=rice6'+(riceTrial?'&sidegame=rice':'');
+  frame.src='../battle/index.html?v=rice7'+(riceTrial?'&sidegame=rice':'');
   readyTimer=setTimeout(()=>{if(currentEpoch===epoch)showError('戰場載入逾時，請重新開始。');},15000);
   frame.addEventListener('load',()=>{
    if(currentEpoch!==epoch)return;
