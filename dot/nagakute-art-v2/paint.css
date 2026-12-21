@@ -12,14 +12,6 @@ body[data-ezu] .rep.urgent{border-left-color:var(--ezu-rust)!important}
 body[data-ezu] .avg .avg-ch img{border:0!important;box-shadow:none!important;filter:drop-shadow(0 2px 2px #182b2050)}
 body[data-ezu] #karin-avg{border-color:#788263}
 body[data-ezu] #karin-avg :is(.karin-speech,.rice-fiction){color:#3f493a}
-body[data-ezu] #karin-avg .rice-board{background:#e0dcc1 var(--ezu-texture) center/cover}
-body[data-ezu] #karin-avg .rice-table{background-image:url("../../campaign/scenarios/nagakute-ezu-v2/art/rice-table-survey.webp")}
-body[data-ezu] #karin-avg .rice-cook .rice-karin{background-image:url("../../campaign/scenarios/nagakute-ezu-v2/art/rice-karin-survey.webp")}
-body[data-ezu] #karin-avg .rice-cook .rice-karin-throw{background-image:url("../../campaign/scenarios/nagakute-ezu-v2/art/rice-throw-survey.webp")}
-body[data-ezu] #karin-avg .rice-soldier{background-image:url("../../campaign/scenarios/nagakute-ezu-v2/art/rice-soldier-survey.webp")}
-body[data-ezu] #karin-avg .rice-hit .rice-return{background-image:url("../../campaign/scenarios/nagakute-ezu-v2/art/rice-return-survey.webp")}
-body[data-ezu] #karin-avg :is(.rice-cook i,.rice-sprite){image-rendering:auto}
-body[data-ezu] #karin-avg .rice-lane{background:linear-gradient(0deg,#cab98088,#e2cca222);border-color:#6b6a4e}
 body[data-ezu] button:focus-visible{outline:3px solid #9b4033!important}
 body[data-ezu] #karin-avg [data-status]{color:#fff5db!important;text-shadow:none!important}
 body[data-ezu] :is(#replay-time,#replay-scouts){color:#263128!important;text-shadow:none!important}
@@ -44,7 +36,8 @@ body[data-ezu] :is(.avg-name,#phase) {
   color:#fff6e6!important;
 }
 body[data-ezu] .avg[data-style="ancient-japan"] .avg-bg {filter:none}
-body[data-ezu] #karin-avg .rice-lane {
-  background:linear-gradient(0deg,#ba8c6133,#f7e9c722);
-  border-color:#836c50;
-}
+
+/* Keep the original pixel sprites. Within each lane, the counter occludes all soldier poses. */
+body[data-ezu] #karin-avg :is(.rice-soldiers,.rice-effects){z-index:0}
+body[data-ezu] #karin-avg .rice-table{z-index:1}
+body[data-ezu] #karin-avg .rice-ring{z-index:2;pointer-events:none}

@@ -39,7 +39,7 @@ function renderStage(){
     const battle=frame.contentWindow;
     const paint=battle.document.createElement('link');
     paint.rel='stylesheet';
-    paint.href=new URL('../dot/nagakute-art-v2/paint.css?v=ezu2c',document.baseURI).href;
+    paint.href=new URL('../dot/nagakute-art-v2/paint.css?v=ezu2h',document.baseURI).href;
     battle.document.body.dataset.ezu='true';
     battle.document.head.append(paint);
     battle.addEventListener('dispatch-battle-finished',({detail})=>{
