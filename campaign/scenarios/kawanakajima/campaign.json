@@ -274,6 +274,7 @@
       },
       "fieldOptions": {
         "mapArt": "scenarios/kawanakajima/art/battle-map.webp",
+        "depthArt": {"ground": "scenarios/kawanakajima/art/depth/ground.webp", "height": "scenarios/kawanakajima/art/depth/height.webp", "layers": [{"src": "scenarios/kawanakajima/art/depth/village.webp", "depth": 0.25}, {"src": "scenarios/kawanakajima/art/depth/forest.webp", "depth": 0.35}, {"src": "scenarios/kawanakajima/art/depth/hill.webp", "depth": 0.6}]},
         "mapArtMode": "illustration",
         "adjutant": "nagakute",
         "speed": 3,
