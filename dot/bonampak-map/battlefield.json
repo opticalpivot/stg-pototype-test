@@ -67,7 +67,7 @@
   ],
   "scenario": {
     "version": 1,
-    "timeLimit": 600,
+    "timeLimit": 900,
     "timeout": "draw",
     "victoryMode": "any",
     "defeatMode": "any",
@@ -118,7 +118,7 @@
         "type": "capture",
         "side": 0,
         "target": "clearing",
-        "seconds": 60
+        "seconds": 180
       }
     ],
     "defeat": [
@@ -126,7 +126,7 @@
         "type": "capture",
         "side": 1,
         "target": "clearing",
-        "seconds": 60
+        "seconds": 180
       },
       {
         "type": "eliminate_all",
