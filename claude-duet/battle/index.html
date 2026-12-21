@@ -3749,7 +3749,7 @@ const ART_PROFILES={
 // zoom amount, time = how long it plays (percent of the default).
 const FOCUS_PREF_KEY='dispatch-event-focus-prefs',focusPrefs={on:true,relief:100,motion:100,time:100,spec:0};
 try{Object.assign(focusPrefs,JSON.parse(localStorage.getItem(FOCUS_PREF_KEY)||'{}'));}catch(e){}
-try{const q=new URLSearchParams(location.search).get('spec');if(q!==null&&isFinite(Number(q)))focusPrefs.spec=clamp(Number(q)*100,0,300);}catch(e){}   // ?spec=1 → 100%
+try{let q=new URLSearchParams(location.search).get('spec');if(q===null)try{q=new URLSearchParams(parent.location.search).get('spec');}catch(e){}if(q!==null&&isFinite(Number(q)))focusPrefs.spec=clamp(Number(q)*100,0,300);}catch(e){}   // ?spec=1 → 100%
 const saveFocusPrefs=()=>{try{localStorage.setItem(FOCUS_PREF_KEY,JSON.stringify(focusPrefs));}catch(e){}};
 const FOCUS_MS={get in(){return 1900*focusPrefs.time/100;},get hold(){return 7500*focusPrefs.time/100;},get out(){return 1500*focusPrefs.time/100;}};   // slow enough to read; any resume/click ends it early
 const eventFocus={phase:'idle',since:0,t0:0,e:0,where:null,zoom:1,seed:0,pending:null,pendingAt:0,preview:false};
