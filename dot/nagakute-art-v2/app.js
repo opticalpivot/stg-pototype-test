@@ -39,7 +39,7 @@ function renderStage(){
     const battle=frame.contentWindow;
     const paint=battle.document.createElement('link');
     paint.rel='stylesheet';
-    paint.href=new URL('../dot/nagakute-art-v2/paint.css?v=ezu2b',document.baseURI).href;
+    paint.href=new URL('../dot/nagakute-art-v2/paint.css?v=ezu2c',document.baseURI).href;
     battle.document.body.dataset.ezu='true';
     battle.document.head.append(paint);
     battle.addEventListener('dispatch-battle-finished',({detail})=>{
@@ -134,7 +134,7 @@ async function showScenarios() {
  heading.focus();
  try {
   delete document.body.dataset.ezu;
-  catalog??=await readJSON('../dot/nagakute-art-v2/catalog.json?v=ezu2b');
+  catalog??=await readJSON('../dot/nagakute-art-v2/catalog.json?v=ezu2c');
   if(menuEpoch!==epoch)return;
   for(const item of catalog){
    const card=document.createElement('button');

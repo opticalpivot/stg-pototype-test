@@ -13,13 +13,38 @@ body[data-ezu] .avg .avg-ch img{border:0!important;box-shadow:none!important;fil
 body[data-ezu] #karin-avg{border-color:#788263}
 body[data-ezu] #karin-avg :is(.karin-speech,.rice-fiction){color:#3f493a}
 body[data-ezu] #karin-avg .rice-board{background:#e0dcc1 var(--ezu-texture) center/cover}
-body[data-ezu] #karin-avg .rice-table{background-image:url("../../campaign/scenarios/nagakute-ezu-v2/art/rice-table.webp")}
-body[data-ezu] #karin-avg .rice-cook .rice-karin{background-image:url("../../campaign/scenarios/nagakute-ezu-v2/art/rice-karin.webp")}
-body[data-ezu] #karin-avg .rice-cook .rice-karin-throw{background-image:url("../../campaign/scenarios/nagakute-ezu-v2/art/rice-throw.webp")}
-body[data-ezu] #karin-avg .rice-soldier{background-image:url("../../campaign/scenarios/nagakute-ezu-v2/art/rice-soldier.webp")}
-body[data-ezu] #karin-avg .rice-hit .rice-return{background-image:url("../../campaign/scenarios/nagakute-ezu-v2/art/rice-return.webp")}
+body[data-ezu] #karin-avg .rice-table{background-image:url("../../campaign/scenarios/nagakute-ezu-v2/art/rice-table-survey.webp")}
+body[data-ezu] #karin-avg .rice-cook .rice-karin{background-image:url("../../campaign/scenarios/nagakute-ezu-v2/art/rice-karin-survey.webp")}
+body[data-ezu] #karin-avg .rice-cook .rice-karin-throw{background-image:url("../../campaign/scenarios/nagakute-ezu-v2/art/rice-throw-survey.webp")}
+body[data-ezu] #karin-avg .rice-soldier{background-image:url("../../campaign/scenarios/nagakute-ezu-v2/art/rice-soldier-survey.webp")}
+body[data-ezu] #karin-avg .rice-hit .rice-return{background-image:url("../../campaign/scenarios/nagakute-ezu-v2/art/rice-return-survey.webp")}
 body[data-ezu] #karin-avg :is(.rice-cook i,.rice-sprite){image-rendering:auto}
 body[data-ezu] #karin-avg .rice-lane{background:linear-gradient(0deg,#cab98088,#e2cca222);border-color:#6b6a4e}
 body[data-ezu] button:focus-visible{outline:3px solid #9b4033!important}
 body[data-ezu] #karin-avg [data-status]{color:#fff5db!important;text-shadow:none!important}
 body[data-ezu] :is(#replay-time,#replay-scouts){color:#263128!important;text-shadow:none!important}
+
+/* C: narrow survey-ink rules, warm washi, vermilion seals. */
+body[data-ezu] {
+  --ezu-paper:#f4e8cf;
+  --ezu-line:#7e6b50;
+  --ezu-ink:#302920;
+  --ezu-moss:#415749;
+  --ezu-rust:#873e31;
+  background:#4b4437;
+}
+body[data-ezu] :is(header,#sheet,#replay-top,.avg-box,.karin-script) {
+  border-block-start:3px double var(--ezu-line)!important;
+}
+body[data-ezu] :is(.avg-name,#phase,#adj-name) {
+  letter-spacing:.09em;
+}
+body[data-ezu] :is(.avg-name,#phase) {
+  background:var(--ezu-rust)!important;
+  color:#fff6e6!important;
+}
+body[data-ezu] .avg[data-style="ancient-japan"] .avg-bg {filter:none}
+body[data-ezu] #karin-avg .rice-lane {
+  background:linear-gradient(0deg,#ba8c6133,#f7e9c722);
+  border-color:#836c50;
+}

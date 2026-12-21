@@ -1,7 +1,7 @@
 {
   "format": "dispatch-campaign",
   "version": 2,
-  "title": "長久手之戰・古繪圖 ver. 2",
+  "title": "長久手之戰・俯視測繪圖 ver. 2",
   "start": "briefing",
   "battlefields": {},
   "stories": {
@@ -30,10 +30,10 @@
         }
       },
       "images": {
-        "ieyasu": "scenarios/nagakute-ezu-v2/art/ieyasu-rough.webp",
-        "naomasa": "scenarios/nagakute-ezu-v2/art/naomasa-rough.webp",
-        "rin": "scenarios/nagakute-ezu-v2/art/karin-rough.webp",
-        "ezu-pavilion": "scenarios/nagakute-ezu-v2/art/pavilion.webp"
+        "ieyasu": "scenarios/nagakute-ezu-v2/art/ieyasu-survey.webp",
+        "naomasa": "scenarios/nagakute-ezu-v2/art/naomasa-survey.webp",
+        "rin": "scenarios/nagakute-ezu-v2/art/karin-survey.webp",
+        "ezu-pavilion": "scenarios/nagakute-ezu-v2/art/pavilion-survey.webp"
       },
       "scenes": {
         "main": {
@@ -106,8 +106,8 @@
         }
       },
       "images": {
-        "rin": "scenarios/nagakute-ezu-v2/art/karin-rough.webp",
-        "ezu-pavilion": "scenarios/nagakute-ezu-v2/art/pavilion.webp"
+        "rin": "scenarios/nagakute-ezu-v2/art/karin-survey.webp",
+        "ezu-pavilion": "scenarios/nagakute-ezu-v2/art/pavilion-survey.webp"
       },
       "scenes": {
         "main": {
@@ -146,8 +146,8 @@
         }
       },
       "images": {
-        "rin": "scenarios/nagakute-ezu-v2/art/karin-rough.webp",
-        "ezu-pavilion": "scenarios/nagakute-ezu-v2/art/pavilion.webp"
+        "rin": "scenarios/nagakute-ezu-v2/art/karin-survey.webp",
+        "ezu-pavilion": "scenarios/nagakute-ezu-v2/art/pavilion-survey.webp"
       },
       "scenes": {
         "main": {
@@ -186,8 +186,8 @@
         }
       },
       "images": {
-        "rin": "scenarios/nagakute-ezu-v2/art/karin-rough.webp",
-        "ezu-pavilion": "scenarios/nagakute-ezu-v2/art/pavilion.webp"
+        "rin": "scenarios/nagakute-ezu-v2/art/karin-survey.webp",
+        "ezu-pavilion": "scenarios/nagakute-ezu-v2/art/pavilion-survey.webp"
       },
       "scenes": {
         "main": {
@@ -231,11 +231,11 @@
         "draw": "draw"
       },
       "fieldOptions": {
-        "mapArt": "scenarios/nagakute-ezu-v2/art/map-rough.webp",
+        "mapArt": "scenarios/nagakute-ezu-v2/art/map-survey.webp",
         "mapArtMode": "illustration",
         "adjutant": "nagakute",
         "speed": 3,
-        "portrait": "scenarios/nagakute-ezu-v2/art/karin-rough.webp",
+        "portrait": "scenarios/nagakute-ezu-v2/art/karin-survey.webp",
         "initialEnemyIntel": false,
         "showObjective": true,
         "talk": {
@@ -257,7 +257,7 @@
             "小牧和長久手是一連串戰事。眼前這張圖只攤開佛ヶ根一帶；看不到別處的交戰，也別把遠處的兵當成能立刻趕來。"
           ]
         },
-        "moveHand": "scenarios/nagakute-ezu-v2/art/hand.webp",
+        "moveHand": "scenarios/nagakute-ezu-v2/art/hand-survey.webp",
         "moveHandAnchor": [
           0.015,
           0.035
