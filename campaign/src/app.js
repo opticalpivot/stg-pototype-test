@@ -37,6 +37,13 @@ function renderStage(){
    clearTimeout(readyTimer);
    try {
     const battle=frame.contentWindow;
+    if(campaign.config.theme==='nagakute-survey'){
+     const style=battle.document.createElement('link');
+     style.rel='stylesheet';
+     style.href=new URL('scenarios/nagakute/art/survey.css?v=nag-survey1',location.href).href;
+     battle.document.body.dataset.campaignTheme='nagakute-survey';
+     battle.document.head.append(style);
+    }
     battle.addEventListener('dispatch-battle-finished',({detail})=>{
      if(currentEpoch!==epoch||lastResult)return;
      lastResult=detail;
@@ -128,7 +135,7 @@ async function showScenarios() {
  $('#content').append(menu);
  heading.focus();
  try {
-  catalog??=await readJSON('scenarios/catalog.json?v=avg9');
+  catalog??=await readJSON('scenarios/catalog.json?v=nag-survey1');
   if(menuEpoch!==epoch)return;
   for(const item of catalog){
    const card=document.createElement('button');

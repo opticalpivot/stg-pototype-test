@@ -1,6 +1,7 @@
 {
   "format": "dispatch-campaign",
   "version": 2,
+  "theme": "nagakute-survey",
   "title": "長久手之戰 · 佛ヶ根",
   "start": "briefing",
   "battlefields": {},
@@ -32,14 +33,15 @@
       "images": {
         "ieyasu": "scenarios/nagakute/portraits/ieyasu.webp",
         "naomasa": "scenarios/nagakute/portraits/naomasa.webp",
-        "rin": "../shared/assets/sengoku-adjutant.webp"
+        "rin": "../shared/assets/sengoku-adjutant.webp",
+        "survey-pavilion": "scenarios/nagakute/art/survey-pavilion.webp"
       },
       "scenes": {
         "main": {
           "steps": [
             {
               "t": "bg",
-              "img": "@dawn"
+              "img": "survey-pavilion"
             },
             {
               "t": "show",
@@ -105,14 +107,15 @@
         }
       },
       "images": {
-        "rin": "../shared/assets/sengoku-adjutant.webp"
+        "rin": "../shared/assets/sengoku-adjutant.webp",
+        "survey-pavilion": "scenarios/nagakute/art/survey-pavilion.webp"
       },
       "scenes": {
         "main": {
           "steps": [
             {
               "t": "bg",
-              "img": "@dusk"
+              "img": "survey-pavilion"
             },
             {
               "t": "show",
@@ -144,14 +147,15 @@
         }
       },
       "images": {
-        "rin": "../shared/assets/sengoku-adjutant.webp"
+        "rin": "../shared/assets/sengoku-adjutant.webp",
+        "survey-pavilion": "scenarios/nagakute/art/survey-pavilion.webp"
       },
       "scenes": {
         "main": {
           "steps": [
             {
               "t": "bg",
-              "img": "@dusk"
+              "img": "survey-pavilion"
             },
             {
               "t": "show",
@@ -183,14 +187,15 @@
         }
       },
       "images": {
-        "rin": "../shared/assets/sengoku-adjutant.webp"
+        "rin": "../shared/assets/sengoku-adjutant.webp",
+        "survey-pavilion": "scenarios/nagakute/art/survey-pavilion.webp"
       },
       "scenes": {
         "main": {
           "steps": [
             {
               "t": "bg",
-              "img": "@dusk"
+              "img": "survey-pavilion"
             },
             {
               "t": "show",
@@ -227,8 +232,10 @@
         "draw": "draw"
       },
       "fieldOptions": {
-        "mapArt": "scenarios/nagakute/art/battle-map.webp",
+        "mapArt": "scenarios/nagakute/art/survey-map.webp",
         "mapArtMode": "illustration",
+        "moveHand": "scenarios/nagakute/art/survey-hand.webp",
+        "moveHandAnchor": [0.015, 0.035],
         "adjutant": "nagakute",
         "speed": 3,
         "portrait": "../shared/assets/sengoku-adjutant.webp",

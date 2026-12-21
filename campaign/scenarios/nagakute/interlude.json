@@ -3,7 +3,7 @@
   "scenes": {
     "field": {
       "title": "夏凜・平安信",
-      "background": "scenarios/nagakute/art/avg-pavilion.webp",
+      "background": "scenarios/nagakute/art/survey-pavilion.webp",
       "lead": "karin",
       "characters": {
         "karin": {
