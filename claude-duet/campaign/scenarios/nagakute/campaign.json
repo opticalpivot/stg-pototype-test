@@ -234,7 +234,7 @@
       "fieldOptions": {
         "mapArt": "scenarios/nagakute/art/survey-map.webp",
         "mapArtMode": "illustration",
-        "depthArt": {"ground": "scenarios/nagakute/art/depth/ground.webp", "layers": [{"src": "scenarios/nagakute/art/depth/hill.webp", "depth": 0.4}, {"src": "scenarios/nagakute/art/depth/village.webp", "depth": 0.55}, {"src": "scenarios/nagakute/art/depth/trees.webp", "depth": 0.7}]},
+        "depthArt": {"ground": "scenarios/nagakute/art/depth/ground.webp", "height": "scenarios/nagakute/art/depth/height.webp", "layers": [{"src": "scenarios/nagakute/art/depth/hill.webp", "depth": 0.4}, {"src": "scenarios/nagakute/art/depth/village.webp", "depth": 0.55}, {"src": "scenarios/nagakute/art/depth/trees.webp", "depth": 0.7}]},
         "moveHand": "scenarios/nagakute/art/survey-hand.webp",
         "moveHandAnchor": [0.015, 0.035],
         "adjutant": "nagakute",
