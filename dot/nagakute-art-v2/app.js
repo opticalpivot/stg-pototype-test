@@ -134,7 +134,7 @@ async function showScenarios() {
  heading.focus();
  try {
   delete document.body.dataset.ezu;
-  catalog??=await readJSON('../dot/nagakute-art-v2/catalog.json?v=ezu2e');
+  catalog??=await readJSON('../dot/nagakute-art-v2/catalog.json?v=ezu2f');
   if(menuEpoch!==epoch)return;
   for(const item of catalog){
    const card=document.createElement('button');
