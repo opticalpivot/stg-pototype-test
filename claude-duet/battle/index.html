@@ -573,6 +573,13 @@ body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
   <div><h3>時間倍率</h3><div class="seg" id="speeds"><button data-speed="1">×1</button><button data-speed="3">×3</button><button data-speed="6">×6</button><button data-speed="12">×12</button><button data-speed="24">×24</button></div><small>時間自己流動；重大事件（新敵情、開始接戰、潰逃、潰兵返營、抵達）會自動暫停。</small></div>
 
   <div><h3>敵方反應速度</h3><input id="enemy-reaction" type="range" min="0" max="10" step="1" value="5" aria-label="敵方反應速度" style="width:100%"><output id="enemy-reaction-value"></output><small>10最快；0收到消息後多等60秒再判斷。傳令與回報仍需時間，設定立即生效。</small></div>
+  <div id="ef-settings"><h3>事件鏡頭（2.5D 測試）</h3>
+    <label style="display:flex;gap:6px;align-items:center"><input id="ef-on" type="checkbox"> 重要軍報停表時播放</label>
+    <label>起伏明顯度 <output id="ef-relief-v"></output><input id="ef-relief" type="range" min="0" max="200" step="10" style="width:100%"></label>
+    <label>動態幅度（傾斜、位移、拉近） <output id="ef-motion-v"></output><input id="ef-motion" type="range" min="25" max="200" step="5" style="width:100%"></label>
+    <label>播放時長 <output id="ef-time-v"></output><input id="ef-time" type="range" min="50" max="250" step="10" style="width:100%"></label>
+    <button id="ef-preview" type="button" style="width:100%;margin-top:6px">關閉設定並預覽一次</button>
+    <small>起伏 0 ＝ 平面地面；動態與時長 100% ＝ 預設。設定存在這個瀏覽器。有劇情或小遊戲面板開著時，事件鏡頭會等你回到地圖才播。</small></div>
   <div><h3>自訂戰場</h3><p id="scenario-error" role="alert"></p><p id="scenario-summary">預設戰場</p><button id="load-scenario">匯入戰場 JSON</button><button id="reset-scenario">回到預設戰場</button></div>
   <div><h3>開局整編</h3><button id="split" type="button" style="width:100%">把目前選取的部隊分成兩隊</button><small id="split-note">只能在開局、經過時間 00:00 且時間尚未流動前使用。</small></div>
   <div><h3>戰局</h3><button id="restart" type="button" style="width:100%">重新開局</button><button id="reveal" type="button" style="width:100%;margin-top:6px" disabled>戰後報告（會戰結束後）</button></div>
@@ -3732,41 +3739,71 @@ function drawScoutMapOrder(T,env,d){
 // ART_PROFILES holds the per-style numbers; styles without a profile use 'default' (zoom + tilt only).
 // ===========================================================================
 const ART_PROFILES={
+  'ukiyo-e':null,   // (alias below)
   'ancient-japan':{zoom:2.3,tilt:.36,yaw:.06,parallax:40,thick:7,light:.22,shadow:.5,shade:1,relief:1},   // ukiyo-e / old-document map
-  bohemian:{zoom:2.0,tilt:.26,yaw:.04,parallax:0,thick:5,light:.12,shadow:0},            // illuminated manuscript
+  bohemian:{zoom:2.0,tilt:.28,yaw:.045,parallax:30,thick:5,light:.14,shadow:.4,shade:.9,relief:1},   // illuminated manuscript
   default:{zoom:1.8,tilt:.2,yaw:0,parallax:0,thick:4,light:0,shadow:0}
 };
-const FOCUS_MS={in:1900,hold:7500,out:1500};   // slow enough to read; any resume/click ends it early
-const eventFocus={phase:'idle',since:0,t0:0,e:0,where:null,zoom:1,seed:0};
-const focusEnabled=()=>{try{return new URLSearchParams(location.search).get('focus')!=='off'&&localStorage.getItem('dispatch-event-focus')!=='off';}catch(e){return true;}};
+// Tester-adjustable (Settings → 事件鏡頭), kept in localStorage. relief = how much the ground undulates, motion = tilt / drift /
+// zoom amount, time = how long it plays (percent of the default).
+const FOCUS_PREF_KEY='dispatch-event-focus-prefs',focusPrefs={on:true,relief:100,motion:100,time:100};
+try{Object.assign(focusPrefs,JSON.parse(localStorage.getItem(FOCUS_PREF_KEY)||'{}'));}catch(e){}
+const saveFocusPrefs=()=>{try{localStorage.setItem(FOCUS_PREF_KEY,JSON.stringify(focusPrefs));}catch(e){}};
+const FOCUS_MS={get in(){return 1900*focusPrefs.time/100;},get hold(){return 7500*focusPrefs.time/100;},get out(){return 1500*focusPrefs.time/100;}};   // slow enough to read; any resume/click ends it early
+const eventFocus={phase:'idle',since:0,t0:0,e:0,where:null,zoom:1,seed:0,pending:null,pendingAt:0,preview:false};
+const focusEnabled=()=>{try{return focusPrefs.on&&new URLSearchParams(location.search).get('focus')!=='off'&&localStorage.getItem('dispatch-event-focus')!=='off';}catch(e){return focusPrefs.on;}};
 function artProfile(){
   const key=activeScenario?.style==='bohemian'?'bohemian':styleId;
-  return ART_PROFILES[key]||ART_PROFILES.default;
+  const b=ART_PROFILES[key]||ART_PROFILES.default,m=focusPrefs.motion/100,r=focusPrefs.relief/100;
+  return {...b,zoom:1+(b.zoom-1)*m,tilt:b.tilt*m,yaw:b.yaw*m,parallax:b.parallax*m,thick:b.thick*(.5+.5*m),relief:r,shade:(b.shade||0)*r};
 }
 const easeInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const focusEase=()=>easeInOut(eventFocus.e||0);
 const woodThickness=()=>{const p=artProfile();return (p.thick*.45)*(1+.9*focusEase());};
-function eventFocusStart(entry) {
-  if(!focusEnabled()||!entry||!entry.where||!game||game.reveal||game.over)return;
+// Settings wiring (the sheet markup sits above this script).
+for(const [key,id] of [['relief','ef-relief'],['motion','ef-motion'],['time','ef-time']]){
+  const input=document.getElementById(id),out=document.getElementById(id+'-v');if(!input)continue;
+  const show=()=>{out.textContent=' '+focusPrefs[key]+'%';};input.value=focusPrefs[key];show();
+  input.addEventListener('input',()=>{focusPrefs[key]=Number(input.value);show();saveFocusPrefs();});
+}
+{const on=document.getElementById('ef-on');if(on){on.checked=!!focusPrefs.on;on.addEventListener('change',()=>{focusPrefs.on=on.checked;saveFocusPrefs();});}}
+{const btn=document.getElementById('ef-preview');if(btn)btn.addEventListener('click',()=>{
+  document.getElementById('sheet-close')?.click();
+  const own=Object.values(game.own[0]).find(r=>!r.scout&&r.n>0),where=own?{x:own.x,y:own.y}:{x:bases[0].x,y:bases[0].y};   // a position HQ already knows
+  game.paused=true;simulationRemainder=0;
+  eventFocusStart({where,observedAt:game.time,time:game.time},{force:true,preview:true});
+});}
+// The in-battle AVG / side-game panel (#karin-avg) means the player is somewhere else: wait until they are back on the map.
+const avgOpen=()=>{const el=document.getElementById('karin-avg');return !!el&&!el.hidden;};
+function eventFocusStart(entry,opts={}) {
+  if(!opts.force&&!focusEnabled())return;
+  if(!entry||!entry.where||!game||game.reveal||game.over)return;
   // Deliberately plays even with the system's reduced-motion setting on (tester request); opt out with ?focus=off.
   if(!view.clip||!view.clip.w)return;
+  if(avgOpen()){Object.assign(eventFocus,{pending:entry,pendingAt:0});return;}   // plays once the panel is closed
   // An old report must not suggest an exact spot: the older the news, the less we close in.
   const age=Math.max(0,game.time-(entry.observedAt??entry.time??game.time)),p=artProfile();
   eventFocus.zoom=1.35+(p.zoom-1.35)*(1-clamp(age/300,0,1));
-  Object.assign(eventFocus,{phase:'in',since:performance.now(),t0:performance.now(),where:{x:entry.where.x,y:entry.where.y},seed:Math.random()*6.28});
+  Object.assign(eventFocus,{pending:null,preview:!!opts.preview,phase:'in',since:performance.now(),t0:performance.now(),where:{x:entry.where.x,y:entry.where.y},seed:Math.random()*6.28});
 }
 function eventFocusRelease(immediate) {
   if(eventFocus.phase==='idle'||eventFocus.phase==='out')return;
-  if(immediate){Object.assign(eventFocus,{phase:'idle',e:0,where:null});return;}
+  if(immediate){Object.assign(eventFocus,{phase:'idle',e:0,where:null,pending:null,preview:false});return;}
   Object.assign(eventFocus,{phase:'out',since:performance.now()-(1-eventFocus.e)*FOCUS_MS.out});
 }
 function eventFocusTick(now) {
-  const f=eventFocus;if(f.phase==='idle')return;
-  if(game.reveal||game.over||!game.paused){Object.assign(f,{phase:'idle',e:0,where:null});return;}
+  const f=eventFocus;
+  if(f.pending){   // waiting for the player to leave the AVG / side game
+    if(!game.paused||game.reveal||game.over){f.pending=null;}
+    else if(!avgOpen()){if(!f.pendingAt)f.pendingAt=now+450;else if(now>=f.pendingAt){const e=f.pending;f.pending=null;eventFocusStart(e);}}
+    else f.pendingAt=0;
+  }
+  if(f.phase==='idle')return;
+  if(game.reveal||game.over||(!game.paused&&!f.preview)||avgOpen()){Object.assign(f,{phase:'idle',e:0,where:null,preview:false});return;}
   const dt=now-f.since;
   if(f.phase==='in'){f.e=clamp(dt/FOCUS_MS.in,0,1);if(dt>=FOCUS_MS.in)Object.assign(f,{phase:'hold',since:now,e:1});}
   else if(f.phase==='hold'){f.e=1;if(dt>=FOCUS_MS.hold)Object.assign(f,{phase:'out',since:now});}
-  else if(f.phase==='out'){f.e=1-clamp(dt/FOCUS_MS.out,0,1);if(dt>=FOCUS_MS.out)Object.assign(f,{phase:'idle',e:0,where:null});}
+  else if(f.phase==='out'){f.e=1-clamp(dt/FOCUS_MS.out,0,1);if(dt>=FOCUS_MS.out)Object.assign(f,{phase:'idle',e:0,where:null,preview:false});}
 }
 // Slow sideways sway while the camera holds: the parallax layers need something to react to.
 const focusSway=()=>{const f=eventFocus;return Math.sin(performance.now()/1700+f.seed)*.8+(f.phase==='in'?-(1-focusEase())*.9:0);};
