@@ -30,9 +30,9 @@
         }
       },
       "images": {
-        "ieyasu": "scenarios/nagakute-ezu-v2/art/ieyasu-brush-portrait.webp",
-        "naomasa": "scenarios/nagakute-ezu-v2/art/naomasa-brush-portrait.webp",
-        "rin": "scenarios/nagakute-ezu-v2/art/karin-brush-portrait.webp",
+        "ieyasu": "scenarios/nagakute/portraits/ieyasu.webp",
+        "naomasa": "scenarios/nagakute/portraits/naomasa.webp",
+        "rin": "../shared/assets/sengoku-adjutant.webp",
         "ezu-pavilion": "scenarios/nagakute-ezu-v2/art/pavilion-survey.webp"
       },
       "scenes": {
@@ -106,7 +106,7 @@
         }
       },
       "images": {
-        "rin": "scenarios/nagakute-ezu-v2/art/karin-brush-portrait.webp",
+        "rin": "../shared/assets/sengoku-adjutant.webp",
         "ezu-pavilion": "scenarios/nagakute-ezu-v2/art/pavilion-survey.webp"
       },
       "scenes": {
@@ -146,7 +146,7 @@
         }
       },
       "images": {
-        "rin": "scenarios/nagakute-ezu-v2/art/karin-brush-portrait.webp",
+        "rin": "../shared/assets/sengoku-adjutant.webp",
         "ezu-pavilion": "scenarios/nagakute-ezu-v2/art/pavilion-survey.webp"
       },
       "scenes": {
@@ -186,7 +186,7 @@
         }
       },
       "images": {
-        "rin": "scenarios/nagakute-ezu-v2/art/karin-brush-portrait.webp",
+        "rin": "../shared/assets/sengoku-adjutant.webp",
         "ezu-pavilion": "scenarios/nagakute-ezu-v2/art/pavilion-survey.webp"
       },
       "scenes": {
@@ -235,7 +235,7 @@
         "mapArtMode": "illustration",
         "adjutant": "nagakute",
         "speed": 3,
-        "portrait": "scenarios/nagakute-ezu-v2/art/karin-brush-portrait.webp",
+        "portrait": "../shared/assets/sengoku-adjutant.webp",
         "initialEnemyIntel": false,
         "showObjective": true,
         "talk": {
