@@ -4,10 +4,10 @@
     "title": "長久手之戰・俯視測繪圖 ver. 2",
     "subtitle": "1584 · 佛ヶ根",
     "summary": "以田界、淡墨與朱記重畫的古測繪版。玩法與原版相同。",
-    "config": "../dot/nagakute-art-v2/campaign.json?v=ezu2c",
+    "config": "../dot/nagakute-art-v2/campaign.json?v=ezu2d",
     "battlefields": {
       "hotokegane": "scenarios/nagakute/battlefield.json"
     },
-    "interludes": "../dot/nagakute-art-v2/interlude.json?v=ezu2c"
+    "interludes": "../dot/nagakute-art-v2/interlude.json?v=ezu2d"
   }
 ]
