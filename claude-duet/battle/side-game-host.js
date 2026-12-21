@@ -62,9 +62,8 @@ function create({isAvailable,isRunning,statusText,returnFocus}){
    if(!plan.ready||launch.hidden)return;
    if(!panel.hidden){hide('close',true);return;}
    const item=plan.current;
-   if(!mounted)mounted=item.mount(surface,{panel,hide:()=>hide('close',true),complete:()=>{
-     hide('complete',true);dispose();plan.finish();running=false;refresh();
-   },backdrop:url=>backdrop(panel,url)});
+   const finish=reason=>{hide(reason,true);dispose();plan.finish();running=false;refresh();};
+   if(!mounted)mounted=item.mount(surface,{panel,hide:()=>hide('close',true),complete:()=>finish('complete'),abandon:()=>finish('abandon'),backdrop:url=>backdrop(panel,url)});
    plan.opened();panel.hidden=false;launch.setAttribute('aria-expanded','true');
    mounted?.resume?.();refresh();panel.focus({preventScroll:true});
  };

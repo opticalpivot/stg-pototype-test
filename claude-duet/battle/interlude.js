@@ -1,13 +1,5 @@
 /* AVG adapter for the shared optional side-game shell. */
 (() => {
- const host=SideGameHost.create({
-   isAvailable:()=>!!activeScenario&&!!campaignFieldOptions.interlude&&!game.over&&!game.reveal&&
-      document.querySelector('#start-card').hidden&&document.querySelector('#sheet').hidden,
-   isRunning:()=>!game.paused,
-   statusText:()=>({paused:game.paused,label:(game.paused?'Ⅱ 戰役已暫停':'▶ 戰役仍在進行')+' · '+clock(game.time)}),
-   returnFocus:()=>document.querySelector('#advance').focus({preventScroll:true})
- });
- let scene=null;
  function mountAvg(scene,chapter,nextStart,shared,surface,api){
    surface.innerHTML='<div class="karin-cast"></div><div class="karin-choices" role="group" aria-label="對話選項" hidden></div><div class="karin-script"><strong class="karin-name"></strong><p aria-hidden="true"></p><span class="karin-reader" role="status"></span><span class="karin-cue" aria-hidden="true"></span><button type="button" data-reread hidden>從頭重讀</button><button id="karin-handoff" type="button" hidden>回戰場</button></div>';
    const q=s=>surface.querySelector(s), cast=q('.karin-cast'),choices=q('.karin-choices'),name=q('.karin-name'),msg=q('p'),reader=q('.karin-reader'),cue=q('.karin-cue'),reread=q('[data-reread]'),handoff=q('#karin-handoff');
@@ -79,6 +71,15 @@
      }
    };
  }
+ if(!document.querySelector('#start-card')){window.BattleAvgMount=mountAvg;return;}
+ const host=SideGameHost.create({
+   isAvailable:()=>!!activeScenario&&!!campaignFieldOptions.interlude&&!game.over&&!game.reveal&&
+      document.querySelector('#start-card').hidden&&document.querySelector('#sheet').hidden,
+   isRunning:()=>!game.paused,
+   statusText:()=>({paused:game.paused,label:(game.paused?'Ⅱ 戰役已暫停':'▶ 戰役仍在進行')+' · '+clock(game.time)}),
+   returnFocus:()=>document.querySelector('#advance').focus({preventScroll:true})
+ });
+ let scene=null;
  function sync(){
    if(scene!==campaignFieldOptions.interlude){
      scene=campaignFieldOptions.interlude;
@@ -88,11 +89,28 @@
      const current=scene, chapters=scene.chapters??[{title:scene.title,start:scene.start,delay:scene.unlockAfter??0}];
      const shared={affinity:50,applied:new Set(),update:()=>{}};
      const lead=scene.characters[scene.lead], meta={title:scene.title,background:scene.background,portrait:lead.image};
-     host.configure(meta,chapters.map((c,i)=>({
+     const entries=chapters.map((c,i)=>({
        title:c.title,delay:c.delay,notify:!!current.chapters||!!c.delay,
        waitLabel:i?'等待下一段：'+c.title:'戰役開始後開放：'+c.title,
        mount:(surface,api)=>mountAvg(current,c,chapters[i+1]?.start,shared,surface,api)
-     })));
+     }));
+     const adapter=campaignFieldOptions.sideGame==='wagon'?window.SudomerWagon:
+       campaignFieldOptions.sideGame==='mist'?window.MistArchery:
+       campaignFieldOptions.adjutant==='nagakute'?window.RiceLanes:null;
+     if(adapter&&current.chapters){
+       const initial=entries[0].delay;
+       entries.push(adapter.entry({background:meta.background,portrait:meta.portrait,isBattleRunning:()=>!game.paused&&!game.over&&!game.reveal}));
+       // Shuffle the deck once per battle; authored nextStart links and wait cadence stay fixed.
+       for(let i=entries.length-1;i>0;i--){
+         const j=Math.floor(Math.random()*(i+1));
+         [entries[i],entries[j]]=[entries[j],entries[i]];
+       }
+       entries.forEach((entry,i)=>{
+         entry.delay=i?10:initial;
+         entry.waitLabel=(i?'等待下一段：':'戰役開始後開放：')+entry.title;
+       });
+     }
+     host.configure(meta,entries);
      if(scene.affection){
        const meters=[host.caption,host.header].map(el=>{
          el.innerHTML='<span class="karin-affection">好感 <meter min="0" max="100" value="50" aria-label="夏凜好感度"></meter></span>';

@@ -229,6 +229,7 @@
       "fieldOptions": {
         "mapArt": "scenarios/nagakute/art/battle-map.webp",
         "mapArtMode": "illustration",
+        "depthArt": {"ground": "scenarios/nagakute/art/depth/ground.webp", "layers": [{"src": "scenarios/nagakute/art/depth/village.webp", "depth": 0.25}, {"src": "scenarios/nagakute/art/depth/forest.webp", "depth": 0.35}, {"src": "scenarios/nagakute/art/depth/hill.webp", "depth": 0.6}]},
         "adjutant": "nagakute",
         "speed": 3,
         "portrait": "../shared/assets/sengoku-adjutant.webp",

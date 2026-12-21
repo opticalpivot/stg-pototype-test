@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#192021"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>本陣軍報 · 戰場引擎</title>
-<link rel="stylesheet" href="interlude.css"><style>
+<link rel="stylesheet" href="interlude.css?v=desk-gap1"><style>
 :root{--ink:#e6dcc6;--gold:#edca86;--line:#72694f;--panel:rgba(24,31,30,.93)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -469,7 +469,7 @@ body[data-desktop="1"][data-board="dialogue"] #adj-text{padding-top:3px;line-hei
 body[data-desktop="1"][data-board="dialogue"] #adjbox:has(#adj-sugg:not([hidden])){grid-template-columns:92px minmax(0,1fr) minmax(132px,27%)}
 body[data-desktop="1"][data-board="dialogue"] #adjbox #adj-sugg{grid-area:1 / 3;align-self:stretch;display:flex;flex-direction:column;flex-wrap:nowrap;gap:5px;overflow:auto;padding-left:9px;border-left:1px solid var(--line);cursor:default}
 body[data-desktop="1"][data-board="dialogue"] #adj-sugg button{flex:none;line-height:1.25;padding:4px 6px}
-body[data-desktop="1"][data-board="dialogue"] #feed #reports{position:absolute;top:var(--report-top);left:calc(-1 * var(--report-offset));width:var(--report-width);height:var(--report-height);right:auto;bottom:auto;padding-top:40px;background:inherit;border:1px solid var(--line);border-radius:4px}
+body[data-desktop="1"][data-board="dialogue"] #feed #reports{position:absolute;top:var(--report-top);left:calc(-1 * var(--report-offset));width:var(--report-width);height:max(0px,var(--report-height) - var(--report-bottom-inset,12px));right:auto;bottom:auto;padding-top:40px;background:inherit;border:1px solid var(--line);border-radius:4px}
 body[data-desktop="1"][data-board="dialogue"] #feed #reports #rep-list{height:100%;padding:0 7px 6px;overflow:auto;justify-content:flex-start}
 body[data-desktop="1"][data-board="dialogue"] #feed #reports .rep{height:auto;flex:0 0 auto;min-height:0;align-items:start;line-height:1.45;padding:5px 5px 6px}
 body[data-desktop="1"][data-board="dialogue"] #feed #reports .rep-b{white-space:pre-line;overflow-wrap:anywhere;line-height:1.45}
@@ -526,6 +526,7 @@ body[data-ui-style="bohemian"] :is(#adj-name,.rep-t){color:#684532;text-shadow:n
 body[data-ui-style="bohemian"] #adj-pt{background-size:cover;background-position:50% 15%;background-color:#b9ad89;border-color:#81684d}
 body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
 </style>
+<link rel="stylesheet" href="wagon/run.css?v=wagon4"><link rel="stylesheet" href="mist-archer/run.css?v=mist4b">
 <body data-replay="">
 <div id="safe-probe"></div>
 <div id="stage">
@@ -592,7 +593,7 @@ body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
 const BATTLE_LIMIT=2700;
 const places={camp:{x:80,y:310,label:'本陣'},'south-west':{x:300,y:460,label:'南側道路西交界點'},'south-east':{x:600,y:460,label:'南側道路東交界點'},'north-west':{x:300,y:160,label:'北側道路西交界點'},'north-east':{x:600,y:160,label:'北側道路東交界點'},village:{x:450,y:390,label:'村莊'},woods:{x:450,y:160,label:'樹林'},'enemy-camp':{x:820,y:310,label:'敵方本陣'}};
 const canvas = document.querySelector('#map');
-const ctx = canvas.getContext('2d');
+let ctx = canvas.getContext('2d');   // draw() swaps in an off-screen context while an event focus is playing
 const $ = selector => document.querySelector(selector);
 const bases = [{x:80,y:310},{x:820,y:310}];
 const forest = {x:450,y:160,r:100};
@@ -725,7 +726,7 @@ function commitPlans() {
 // While paused, orders are only drafted into plans; they are sealed together when time resumes.
 function togglePlay() {
   if(game.over||game.reveal)return;
-  if(game.paused){commitPlans();game.paused=false;game.pauseReason='';feed.pauseId=0;simulationRemainder=0;}
+  if(game.paused){eventFocusRelease(true);commitPlans();game.paused=false;game.pauseReason='';feed.pauseId=0;simulationRemainder=0;}
   else{game.paused=true;simulationRemainder=0;}
   renderSugg();refresh();
 }
@@ -1149,6 +1150,7 @@ function pauseForReport(reason) {
   game.pauseReason=reason;
   simulationRemainder=0;
   if(typeof openUnread==='function')openUnread();   // read the build-up in order, ending on what stopped the clock
+  if(typeof eventFocusStart==='function')eventFocusStart(game.briefings[0]);
   dispatchEvent(new Event('battle-interlude-pause'));
 }
 
@@ -3506,6 +3508,7 @@ function unitAt(sx,sy) {
   return best;
 }
 function mapTap(sx,sy) {
+  if(eventFocus.phase!=='idle'){eventFocusRelease();return;}   // while the event camera plays the map is not clickable
   if(game.over||game.reveal)return;
   const c=view.clip;if(sx<c.x||sx>c.x+c.w||sy<c.y||sy>c.y+c.h)return; // bands and unit column are not map
   const hit=unitAt(sx,sy);
@@ -3622,7 +3625,7 @@ function drawOrderArrow(from,to) {
 // Same numbers as visibleEnemies() for a scout standing at p.
 function scoutRange(p) {return sightRange(true,p);}
 function makeEnv(T) {
-  const env={ctx,px:1/view.scale,k:mapMode==='mini'&&!game.reveal&&!dialogueBoard()?.55:1};env.text=(...a)=>T.text(env,...a);return env;
+  const env={ctx,px:1/view.scale,k:(mapMode==='mini'&&!game.reveal&&!dialogueBoard()?.55:1)*(1+.7*focusEase())};env.text=(...a)=>T.text(env,...a);return env;
 }
 // Name plates follow the same reported positions as the pieces.
 function drawUnitNamePlates(markers, env) {
@@ -3655,8 +3658,11 @@ function drawUnitNamePlates(markers, env) {
     if(!labelPosition)continue;
     const {x,y}=labelPosition;
     placed.push({x,y,w});
+    const thick=woodThickness()*.6;
+    if(thick>0){ctx.fillStyle='#3a2616';ctx.fillRect(x,y+height,w,thick);ctx.fillStyle='#00000030';ctx.fillRect(x+2,y+height+thick,w,2);}
     ctx.fillStyle='#f3e4bd';ctx.strokeStyle=marker.side?'#8b3a31':'#284c5b';ctx.lineWidth=1;
     ctx.fillRect(x,y,w,height);ctx.strokeRect(x+.5,y+.5,w-1,height-1);
+    if(thick>0){ctx.fillStyle='#ffffff55';ctx.fillRect(x+1,y+1,w-2,1);}
     ctx.fillStyle=ctx.strokeStyle;
     ctx.fillText(label,x+w/2,y+height/2+.5,w-6);
   }
@@ -3717,7 +3723,125 @@ function drawScoutMapOrder(T,env,d){
   ctx.restore();
 }
 // The map is painted entirely through the active style's hooks (see THEME_HOOKS).
+// ===========================================================================
+// Event focus (2.5D, Canvas 2D only). When an important telegram stops the clock the map eases in on the
+// place the telegram reported, tilts slightly, lets decorative layers drift (parallax) and then eases back.
+// It is a picture, not a second map: while it plays the map is not clickable, nothing is drawn that the
+// commander does not already know (same markers as the flat map), and the target is the telegram's own
+// reported position (entry.where), never a unit's real position.
+// ART_PROFILES holds the per-style numbers; styles without a profile use 'default' (zoom + tilt only).
+// ===========================================================================
+const ART_PROFILES={
+  'ancient-japan':{zoom:2.1,tilt:.22,yaw:.035,parallax:16,thick:4,light:.16},   // ukiyo-e / old-document map
+  bohemian:{zoom:1.9,tilt:.15,yaw:.02,parallax:0,thick:3,light:.08},            // illuminated manuscript
+  default:{zoom:1.8,tilt:.12,yaw:0,parallax:0,thick:3,light:0}
+};
+const FOCUS_MS={in:900,hold:3600,out:800};
+const eventFocus={phase:'idle',since:0,e:0,where:null,zoom:1,seed:0};
+const focusEnabled=()=>{try{return new URLSearchParams(location.search).get('focus')!=='off'&&localStorage.getItem('dispatch-event-focus')!=='off';}catch(e){return true;}};
+function artProfile(){
+  const key=activeScenario?.style==='bohemian'?'bohemian':styleId;
+  return ART_PROFILES[key]||ART_PROFILES.default;
+}
+const easeInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const focusEase=()=>easeInOut(eventFocus.e||0);
+const woodThickness=()=>{const p=artProfile();return (p.thick*.45)*(1+.9*focusEase());};
+function eventFocusStart(entry) {
+  if(!focusEnabled()||!entry||!entry.where||!game||game.reveal||game.over)return;
+  if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!view.clip||!view.clip.w)return;
+  // An old report must not suggest an exact spot: the older the news, the less we close in.
+  const age=Math.max(0,game.time-(entry.observedAt??entry.time??game.time)),p=artProfile();
+  eventFocus.zoom=1.35+(p.zoom-1.35)*(1-clamp(age/300,0,1));
+  Object.assign(eventFocus,{phase:'in',since:performance.now(),where:{x:entry.where.x,y:entry.where.y},seed:Math.random()*6.28});
+}
+function eventFocusRelease(immediate) {
+  if(eventFocus.phase==='idle'||eventFocus.phase==='out')return;
+  if(immediate){Object.assign(eventFocus,{phase:'idle',e:0,where:null});return;}
+  Object.assign(eventFocus,{phase:'out',since:performance.now()-(1-eventFocus.e)*FOCUS_MS.out});
+}
+function eventFocusTick(now) {
+  const f=eventFocus;if(f.phase==='idle')return;
+  if(game.reveal||game.over||!game.paused){Object.assign(f,{phase:'idle',e:0,where:null});return;}
+  const dt=now-f.since;
+  if(f.phase==='in'){f.e=clamp(dt/FOCUS_MS.in,0,1);if(dt>=FOCUS_MS.in)Object.assign(f,{phase:'hold',since:now,e:1});}
+  else if(f.phase==='hold'){f.e=1;if(dt>=FOCUS_MS.hold)Object.assign(f,{phase:'out',since:now});}
+  else if(f.phase==='out'){f.e=1-clamp(dt/FOCUS_MS.out,0,1);if(dt>=FOCUS_MS.out)Object.assign(f,{phase:'idle',e:0,where:null});}
+}
+// Slow sideways sway while the camera holds: the parallax layers need something to react to.
+const focusSway=()=>{const f=eventFocus;return Math.sin(performance.now()/1100+f.seed)*.55+(f.phase==='in'?-(1-focusEase())*.6:0);};
+// Wooden thickness under every piece: the piece is drawn again with a hard dark shadow at 1..t pixels below
+// it (no blur), which stacks into a solid side face; the caller then draws the piece itself on top.
+function drawMarkerSlab(T,env,r) {
+  const t=woodThickness();
+  if(!r||r.scout||t<1)return;
+  ctx.save();ctx.shadowColor='#2b1a0e';ctx.shadowBlur=0;ctx.shadowOffsetX=0;
+  for(let i=Math.ceil(t);i>=1;i-=2){ctx.shadowOffsetY=i*view.dpr;T.marker(env,r,{reveal:false,selected:false});}
+  ctx.restore();
+}
+// Depth art: a ground plate with the hills / forest / village cut out, plus those cut-outs as layers.
+let bohemianDepth=null;
+function loadDepthArt(spec) {
+  if(!spec||!Array.isArray(spec.layers))return null;
+  const load=src=>{const img=new Image();img.src=src;return img;};
+  return {ground:load(spec.ground),layers:spec.layers.map(l=>({depth:l.depth,img:load(l.src)}))};
+}
+const depthReady=()=>!!bohemianDepth&&[bohemianDepth.ground,...bohemianDepth.layers.map(l=>l.img)].every(i=>i.complete&&i.naturalWidth>0);
+function drawTerrainArt(c,flat) {
+  const e=focusEase(),p=artProfile();
+  if(e<=0.001||!p.parallax||!depthReady()){c.drawImage(flat,0,0,900,620);return;}
+  const px=1/view.scale,sway=focusSway();
+  c.drawImage(bohemianDepth.ground,0,0,900,620);
+  for(const l of bohemianDepth.layers){
+    const dx=(sway*p.parallax*l.depth)*e*px,dy=(-p.parallax*.55*l.depth)*e*px;
+    c.drawImage(l.img,dx,dy,900,620);
+  }
+}
+let focusBuf=null,focusBufCtx=null;
 function draw() {
+  if(!game||!view.w)return;
+  const f=eventFocus;
+  if(f.phase==='idle'||!f.where||!view.clip){drawScene();return;}
+  const e=focusEase(),p=artProfile(),clip=view.clip,dpr=view.dpr;
+  if(!focusBuf){focusBuf=document.createElement('canvas');focusBufCtx=focusBuf.getContext('2d');}
+  if(focusBuf.width!==Math.round(view.w*dpr)||focusBuf.height!==Math.round(view.h*dpr)){focusBuf.width=Math.round(view.w*dpr);focusBuf.height=Math.round(view.h*dpr);}
+  // Perspective: rows near the top are farther away (narrower). tau is the tilt; row scale s(t)=1-tau(1-t).
+  const tau=p.tilt*e,rowScale=t=>1-tau*(1-t),cum=t=>t-tau*(t-t*t/2);   // cum = integral of s
+  const total=cum(1);let lo=0,hi=1;for(let i=0;i<24;i++){const m=(lo+hi)/2;if(cum(m)/total<.5)lo=m;else hi=m;}
+  const tCenter=(lo+hi)/2;
+  const saved={scale:view.scale,ox:view.ox,oy:view.oy};
+  const base=toScreen(f.where),z=1+(f.zoom-1)*e,S=saved.scale*z;
+  const goal={x:clip.x+clip.w/2,y:clip.y+clip.h*tCenter};
+  let ox=base.x+(goal.x-base.x)*e-f.where.x*S,oy=base.y+(goal.y-base.y)*e-f.where.y*S;
+  const fit=(o,size,lo0,len)=>size>=len?clamp(o,lo0+len-size,lo0):o;
+  ox=fit(ox,900*S,clip.x,clip.w);oy=fit(oy,620*S,clip.y,clip.h);
+  view.scale=S;view.ox=ox;view.oy=oy;
+  const real=ctx;ctx=focusBufCtx;
+  try{drawScene();}finally{ctx=real;view.scale=saved.scale;view.ox=saved.ox;view.oy=saved.oy;}
+  // Composite the flat picture back through the perspective strips.
+  const T=theme();
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=T.frame;ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.beginPath();ctx.rect(clip.x,clip.y,clip.w,clip.h);ctx.clip();
+  ctx.fillStyle=T.frame;ctx.fillRect(clip.x,clip.y,clip.w,clip.h);
+  const strips=Math.max(24,Math.ceil(clip.h/2)),yaw=p.yaw*e*(f.where.x<450?1:-1);
+  for(let i=0;i<strips;i++){
+    const t0=i/strips,t1=(i+1)/strips,s=rowScale((t0+t1)/2);
+    const dy0=clip.y+clip.h*cum(t0)/total,dy1=clip.y+clip.h*cum(t1)/total,dw=clip.w*s;
+    const dx=clip.x+(clip.w-dw)/2+yaw*clip.w*(.5-(t0+t1)/2);
+    ctx.drawImage(focusBuf,clip.x*dpr,(clip.y+clip.h*t0)*dpr,clip.w*dpr,Math.max(1,clip.h/strips*dpr),dx,dy0,dw,Math.max(.5,dy1-dy0)+.6);
+  }
+  if(e>0){   // far edge fades into the table; a warm light drifts with the sway
+    const g=ctx.createLinearGradient(0,clip.y,0,clip.y+clip.h*.5);g.addColorStop(0,'rgba(20,12,4,'+(.35*e)+')');g.addColorStop(1,'rgba(20,12,4,0)');
+    ctx.fillStyle=g;ctx.fillRect(clip.x,clip.y,clip.w,clip.h*.5);
+    if(p.light){const lx=clip.x+clip.w*(.5+.3*focusSway());const rg=ctx.createRadialGradient(lx,clip.y+clip.h*.4,10,lx,clip.y+clip.h*.4,clip.w*.6);
+      rg.addColorStop(0,'rgba(255,236,190,'+(p.light*e)+')');rg.addColorStop(1,'rgba(255,236,190,0)');ctx.fillStyle=rg;ctx.fillRect(clip.x,clip.y,clip.w,clip.h);}
+    const v=ctx.createRadialGradient(clip.x+clip.w/2,clip.y+clip.h/2,clip.h*.35,clip.x+clip.w/2,clip.y+clip.h/2,clip.w*.62);
+    v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(10,6,2,'+(.38*e)+')');ctx.fillStyle=v;ctx.fillRect(clip.x,clip.y,clip.w,clip.h);
+  }
+  ctx.restore();
+}
+function drawScene() {
   if(!game||!view.w)return;
   const T=theme(),env=makeEnv(T);
   ctx.setTransform(view.dpr,0,0,view.dpr,0,0);ctx.fillStyle=T.frame;ctx.fillRect(0,0,view.w,view.h);
@@ -3752,6 +3876,7 @@ function draw() {
     ctx.globalAlpha=UNCERTAIN_ALPHA[lv];
     const size=markerSize(r,game.reveal);
     ctx.save();ctx.translate(r.x,r.y);ctx.scale(size,size);ctx.translate(-r.x,-r.y);
+    drawMarkerSlab(T,env,r);
     T.marker(env,r,{reveal:game.reveal,selected:!game.reveal&&!r.side&&r.id===selected});
     ctx.restore();
     ctx.globalAlpha=1;
@@ -3771,7 +3896,7 @@ function updateLandmarkTooltip(event) {
   const tip=$('#landmark-tooltip');
   const {x,y}=canvasPoint(event), clip=view.clip;
   let nearest=null, radius=24;
-  if(game&&clip&&$('#sheet').hidden&&$('#start-card').hidden&&
+  if(game&&clip&&eventFocus.phase==='idle'&&$('#sheet').hidden&&$('#start-card').hidden&&
     x>=clip.x&&x<=clip.x+clip.w&&y>=clip.y&&y<=clip.y+clip.h){
     for(const point of Object.values(places)){
       const screen=toScreen(point), distance=Math.hypot(screen.x-x,screen.y-y);
@@ -3860,6 +3985,7 @@ function frame(t) {
     while(simulationRemainder>=.1&&!game.over&&!game.paused){simulationRemainder-=.1;step(.1);}
   }else simulationRemainder=0;
   tickSpeech(elapsed);
+  eventFocusTick(t);
   updateContinueReminder(t);
   if(dirty&&(t-lastRefresh>=120||game.paused||game.over)){dirty=false;lastRefresh=t;refresh();}   // ~8 DOM refreshes a second while time runs
   draw();requestAnimationFrame(frame);
@@ -3920,7 +4046,7 @@ layout=function(){
     const speech=Math.min(205,Math.max(154,Math.round(h*.26)));
     const hasInterlude=!!campaignFieldOptions.interlude;
     const speechInset=hasInterlude?34:0;
-    const reportsH=h-top-pad-(hasInterlude?144:0);
+    const reportsH=h-top;
     const speechY=h-speech-pad,mapH=Math.max(40,speechY-top-pad);
     const scale=Math.min(width/900,mapH/620),mw=900*scale,mh=620*scale;
     const ox=center+(width-mw)/2,oy=top+(mapH-mh)/2;
@@ -4198,6 +4324,7 @@ function loadScenarioArtwork(options={}){
  bohemianPaper=imageFor(options.mapArt,img=>bohemianPaper===img);
  bohemianSprites=imageFor(options.mapSprites,img=>bohemianSprites===img);
  bohemianHand=imageFor(options.moveHand,img=>bohemianHand===img);
+ bohemianDepth=loadDepthArt(options.depthArt);
  scenarioTerrainCache.map=null;
 }
 // Whole-map artwork renders in place of terrain tiles; object and unit layers keep their real positions.
@@ -4210,7 +4337,7 @@ for(const id of illustratedMapStyles)MAPSTYLE.register({id:id+'-illustration',ex
 const hasMapIllustration=()=>campaignFieldOptions.mapArtMode==='illustration'&&bohemianPaper?.complete&&bohemianPaper.naturalWidth>0;
 const originalTheme=theme;theme=function(){const t=originalTheme();if(!activeScenario)return t;const paper=activeScenario.style==='bohemian'?{frame:'#454935',outside:'#b0aa86'}:styleId==='ancient-japan'&&document.body.dataset.uiStyle==='ukiyo-e'?{frame:'#243b47',outside:'#cbb888'}:null;return{...t,...paper,terrain(env){const m=activeScenario,mapStyle=m.style==='bohemian'?'bohemian':styleId==='ancient-japan'&&m.style==='ukiyo-e'?'ukiyo-e':styleId==='ancient-japan'?'ancient-japan':'basic',cache=scenarioTerrainCache;
 if(cache.map!==m||cache.style!==mapStyle){const image=document.createElement('canvas');image.width=1800;image.height=1240;const c=image.getContext('2d');c.scale(1800/(m.cols*m.cell),1240/(m.rows*m.cell));MAPSTYLE.render(c,m,hasMapIllustration()?mapStyle+'-illustration':mapStyle,{cell:m.cell});cache.map=m;cache.style=mapStyle;cache.canvas=image;}
-env.ctx.drawImage(cache.canvas,0,0,900,620);
+drawTerrainArt(env.ctx,cache.canvas);
   const c=env.ctx;
   for(const rule of m.scenario.victory){
     if(!['capture','protect'].includes(rule.type))continue;
@@ -4274,5 +4401,8 @@ window.DispatchBattle = {
 // END SCENARIO ADAPTER
 layout();init();setAdjutant(adjutantId,false);layout();showStart();requestAnimationFrame(frame);
 </script>
-<script src="side-game-host.js"></script>
-<script src="interlude.js"></script></html>
+<script src="side-game-host.js?v=rice1"></script>
+<script src="rice-lanes.js?v=rice-hold1"></script>
+<script src="wagon/run.js?v=wagon-clock1"></script>
+<script src="mist-archer/run.js?v=mist4b"></script>
+<script src="interlude.js?v=mist4b"></script></html>

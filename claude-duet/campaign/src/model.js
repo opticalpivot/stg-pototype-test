@@ -30,6 +30,8 @@ function validate(c){
         (field.talk.personality!==undefined&&(typeof field.talk.personality!=='string'||!field.talk.personality.trim()))))||
       (field.adjutantName!==undefined&&(typeof field.adjutantName!=='string'||field.adjutantName.length>48||!field.adjutantName.endsWith(' (夏凜)')))||
       (field.mapArt!==undefined&&(typeof field.mapArt!=='string'||!/^scenarios\/[a-z0-9/-]+\.webp$/i.test(field.mapArt)))||
+      (field.depthArt!==undefined&&(!plain(field.depthArt)||!assetPath(field.depthArt.ground)||!Array.isArray(field.depthArt.layers)||field.depthArt.layers.length>6||
+        field.depthArt.layers.some(l=>!plain(l)||!assetPath(l.src)||!Number.isFinite(l.depth)||l.depth<0||l.depth>1)))||
       (['mapSprites','moveHand'].some(key=>field[key]!==undefined&&!assetPath(field[key])))||
       (field.moveHandAnchor!==undefined&&(!Array.isArray(field.moveHandAnchor)||field.moveHandAnchor.length!==2||field.moveHandAnchor.some(x=>!Number.isFinite(x)||x<0||x>1)))||
       (field.adjutant!==undefined&&!['female','male','nagakute'].includes(field.adjutant))||

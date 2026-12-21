@@ -30,7 +30,7 @@ function renderStage(){
   frame.id='battle-frame';
   frame.title='戰場：'+map.name;
   frame.style.visibility='hidden';
-  frame.src='../battle/index.html';
+  frame.src='../battle/index.html?v=focus1';
   readyTimer=setTimeout(()=>{if(currentEpoch===epoch)showError('戰場載入逾時，請重新開始。');},15000);
   frame.addEventListener('load',()=>{
    if(currentEpoch!==epoch)return;
@@ -46,7 +46,7 @@ function renderStage(){
      $('#replay-dialog').showModal();
     });
     battle.addEventListener('dispatch-battle-replay-complete',()=>{if(currentEpoch===epoch)continueStory();});
-    const fieldOptions={...stage.fieldOptions};
+    const fieldOptions={...stage.fieldOptions,sideGame:stage.battlefield==='sudomer'?'wagon':stage.battlefield==='hachimanbara'?'mist':undefined};
     const scene=campaign.config.interludes?.scenes[stage.id];
     if(scene){
      const url=p=>new URL(p,location.href).href;
@@ -55,6 +55,7 @@ function renderStage(){
       nodes:Object.fromEntries(Object.entries(scene.nodes).map(([id,n])=>[id,n.background?{...n,background:url(n.background)}:n]))};
     }
     for(const key of ['portrait','mapArt','mapSprites','moveHand'])if(fieldOptions[key])fieldOptions[key]=new URL(fieldOptions[key],location.href).href;
+    if(fieldOptions.depthArt){const u=p=>new URL(p,location.href).href;fieldOptions.depthArt={ground:u(fieldOptions.depthArt.ground),layers:fieldOptions.depthArt.layers.map(l=>({...l,src:u(l.src)}))};}
     battle.DispatchBattle.start(map,fieldOptions);
     frame.style.visibility='';
     $('#phase').textContent='戰鬥';
@@ -118,8 +119,10 @@ async function showScenarios() {
  heading.textContent='選擇戰役劇本';
  const list=document.createElement('div');
  list.className='scenario-list';
+ const lab=document.createElement('a');
+ lab.href='sidegames/?v=wagon-clock1';lab.textContent='小遊戲測試台（戰中小遊戲／AVG）';
  const previewLabel=document.createElement('span');previewLabel.className='scenario-preview-label';previewLabel.textContent='（功能開發測試用）';heading.append(' ',previewLabel);
- menu.append(heading,list);
+ menu.append(heading,lab,list);
  $('#content').append(menu);
  heading.focus();
  try {
