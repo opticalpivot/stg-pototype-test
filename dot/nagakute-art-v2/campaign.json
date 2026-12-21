@@ -30,9 +30,9 @@
         }
       },
       "images": {
-        "ieyasu": "scenarios/nagakute-ezu-v2/art/ieyasu.webp",
-        "naomasa": "scenarios/nagakute-ezu-v2/art/naomasa.webp",
-        "rin": "scenarios/nagakute-ezu-v2/art/karin.webp",
+        "ieyasu": "scenarios/nagakute-ezu-v2/art/ieyasu-rough.webp",
+        "naomasa": "scenarios/nagakute-ezu-v2/art/naomasa-rough.webp",
+        "rin": "scenarios/nagakute-ezu-v2/art/karin-rough.webp",
         "ezu-pavilion": "scenarios/nagakute-ezu-v2/art/pavilion.webp"
       },
       "scenes": {
@@ -106,7 +106,7 @@
         }
       },
       "images": {
-        "rin": "scenarios/nagakute-ezu-v2/art/karin.webp",
+        "rin": "scenarios/nagakute-ezu-v2/art/karin-rough.webp",
         "ezu-pavilion": "scenarios/nagakute-ezu-v2/art/pavilion.webp"
       },
       "scenes": {
@@ -146,7 +146,7 @@
         }
       },
       "images": {
-        "rin": "scenarios/nagakute-ezu-v2/art/karin.webp",
+        "rin": "scenarios/nagakute-ezu-v2/art/karin-rough.webp",
         "ezu-pavilion": "scenarios/nagakute-ezu-v2/art/pavilion.webp"
       },
       "scenes": {
@@ -186,7 +186,7 @@
         }
       },
       "images": {
-        "rin": "scenarios/nagakute-ezu-v2/art/karin.webp",
+        "rin": "scenarios/nagakute-ezu-v2/art/karin-rough.webp",
         "ezu-pavilion": "scenarios/nagakute-ezu-v2/art/pavilion.webp"
       },
       "scenes": {
@@ -231,11 +231,11 @@
         "draw": "draw"
       },
       "fieldOptions": {
-        "mapArt": "scenarios/nagakute-ezu-v2/art/map.webp",
+        "mapArt": "scenarios/nagakute-ezu-v2/art/map-rough.webp",
         "mapArtMode": "illustration",
         "adjutant": "nagakute",
         "speed": 3,
-        "portrait": "scenarios/nagakute-ezu-v2/art/karin.webp",
+        "portrait": "scenarios/nagakute-ezu-v2/art/karin-rough.webp",
         "initialEnemyIntel": false,
         "showObjective": true,
         "talk": {
