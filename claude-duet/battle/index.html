@@ -3732,12 +3732,12 @@ function drawScoutMapOrder(T,env,d){
 // ART_PROFILES holds the per-style numbers; styles without a profile use 'default' (zoom + tilt only).
 // ===========================================================================
 const ART_PROFILES={
-  'ancient-japan':{zoom:2.1,tilt:.22,yaw:.035,parallax:16,thick:4,light:.16},   // ukiyo-e / old-document map
-  bohemian:{zoom:1.9,tilt:.15,yaw:.02,parallax:0,thick:3,light:.08},            // illuminated manuscript
-  default:{zoom:1.8,tilt:.12,yaw:0,parallax:0,thick:3,light:0}
+  'ancient-japan':{zoom:2.3,tilt:.36,yaw:.06,parallax:40,thick:7,light:.22,shadow:.5},   // ukiyo-e / old-document map
+  bohemian:{zoom:2.0,tilt:.26,yaw:.04,parallax:0,thick:5,light:.12,shadow:0},            // illuminated manuscript
+  default:{zoom:1.8,tilt:.2,yaw:0,parallax:0,thick:4,light:0,shadow:0}
 };
-const FOCUS_MS={in:900,hold:3600,out:800};
-const eventFocus={phase:'idle',since:0,e:0,where:null,zoom:1,seed:0};
+const FOCUS_MS={in:1900,hold:7500,out:1500};   // slow enough to read; any resume/click ends it early
+const eventFocus={phase:'idle',since:0,t0:0,e:0,where:null,zoom:1,seed:0};
 const focusEnabled=()=>{try{return new URLSearchParams(location.search).get('focus')!=='off'&&localStorage.getItem('dispatch-event-focus')!=='off';}catch(e){return true;}};
 function artProfile(){
   const key=activeScenario?.style==='bohemian'?'bohemian':styleId;
@@ -3753,7 +3753,7 @@ function eventFocusStart(entry) {
   // An old report must not suggest an exact spot: the older the news, the less we close in.
   const age=Math.max(0,game.time-(entry.observedAt??entry.time??game.time)),p=artProfile();
   eventFocus.zoom=1.35+(p.zoom-1.35)*(1-clamp(age/300,0,1));
-  Object.assign(eventFocus,{phase:'in',since:performance.now(),where:{x:entry.where.x,y:entry.where.y},seed:Math.random()*6.28});
+  Object.assign(eventFocus,{phase:'in',since:performance.now(),t0:performance.now(),where:{x:entry.where.x,y:entry.where.y},seed:Math.random()*6.28});
 }
 function eventFocusRelease(immediate) {
   if(eventFocus.phase==='idle'||eventFocus.phase==='out')return;
@@ -3769,7 +3769,7 @@ function eventFocusTick(now) {
   else if(f.phase==='out'){f.e=1-clamp(dt/FOCUS_MS.out,0,1);if(dt>=FOCUS_MS.out)Object.assign(f,{phase:'idle',e:0,where:null});}
 }
 // Slow sideways sway while the camera holds: the parallax layers need something to react to.
-const focusSway=()=>{const f=eventFocus;return Math.sin(performance.now()/1100+f.seed)*.55+(f.phase==='in'?-(1-focusEase())*.6:0);};
+const focusSway=()=>{const f=eventFocus;return Math.sin(performance.now()/1700+f.seed)*.8+(f.phase==='in'?-(1-focusEase())*.9:0);};
 // Wooden thickness under every piece: the piece is drawn again with a hard dark shadow at 1..t pixels below
 // it (no blur), which stacks into a solid side face; the caller then draws the piece itself on top.
 function drawMarkerSlab(T,env,r) {
@@ -3794,7 +3794,11 @@ function drawTerrainArt(c,flat) {
   c.drawImage(bohemianDepth.ground,0,0,900,620);
   for(const l of bohemianDepth.layers){
     const dx=(sway*p.parallax*l.depth)*e*px,dy=(-p.parallax*.55*l.depth)*e*px;
+    if(p.shadow){c.save();   // paper-cutout look: each layer casts a soft shadow on the plate below it
+      c.shadowColor='rgba(45,28,10,'+(p.shadow*e)+')';c.shadowBlur=(3+8*l.depth)*view.dpr*e;
+      c.shadowOffsetX=(5+sway*5)*l.depth*view.dpr*e;c.shadowOffsetY=(9*l.depth+2)*view.dpr*e;}
     c.drawImage(l.img,dx,dy,900,620);
+    if(p.shadow)c.restore();
   }
 }
 let focusBuf=null,focusBufCtx=null;
@@ -3810,7 +3814,7 @@ function draw() {
   const total=cum(1);let lo=0,hi=1;for(let i=0;i<24;i++){const m=(lo+hi)/2;if(cum(m)/total<.5)lo=m;else hi=m;}
   const tCenter=(lo+hi)/2;
   const saved={scale:view.scale,ox:view.ox,oy:view.oy};
-  const base=toScreen(f.where),z=1+(f.zoom-1)*e,S=saved.scale*z;
+  const base=toScreen(f.where),push=1+.07*clamp((performance.now()-f.t0)/FOCUS_MS.hold,0,1),z=(1+(f.zoom-1)*e)*(1+(push-1)*e),S=saved.scale*z;   // slow push-in while it holds
   const goal={x:clip.x+clip.w/2,y:clip.y+clip.h*tCenter};
   let ox=base.x+(goal.x-base.x)*e-f.where.x*S,oy=base.y+(goal.y-base.y)*e-f.where.y*S;
   const fit=(o,size,lo0,len)=>size>=len?clamp(o,lo0+len-size,lo0):o;
