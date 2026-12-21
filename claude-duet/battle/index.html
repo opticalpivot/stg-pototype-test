@@ -3748,7 +3748,7 @@ const focusEase=()=>easeInOut(eventFocus.e||0);
 const woodThickness=()=>{const p=artProfile();return (p.thick*.45)*(1+.9*focusEase());};
 function eventFocusStart(entry) {
   if(!focusEnabled()||!entry||!entry.where||!game||game.reveal||game.over)return;
-  if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  // Deliberately plays even with the system's reduced-motion setting on (tester request); opt out with ?focus=off.
   if(!view.clip||!view.clip.w)return;
   // An old report must not suggest an exact spot: the older the news, the less we close in.
   const age=Math.max(0,game.time-(entry.observedAt??entry.time??game.time)),p=artProfile();
