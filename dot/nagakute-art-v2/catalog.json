@@ -1,0 +1,13 @@
+[
+  {
+    "id": "nagakute-art-v2",
+    "title": "長久手之戰・古繪圖 ver. 2",
+    "subtitle": "1584 · 佛ヶ根",
+    "summary": "同一場戰役，換上古繪圖的礦物色、墨線和折痕和紙。",
+    "config": "../dot/nagakute-art-v2/campaign.json",
+    "battlefields": {
+      "hotokegane": "scenarios/nagakute/battlefield.json"
+    },
+    "interludes": "../dot/nagakute-art-v2/interlude.json"
+  }
+]

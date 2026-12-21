@@ -1,0 +1,25 @@
+/* Isolated to the Nagakute ezu preview. Do not paint the replay overlay itself. */
+body[data-ezu]{--ezu-paper:#f0e9d3;--ezu-line:#64654c;--ezu-ink:#262c23;--ezu-moss:#3c594c;--ezu-rust:#893c2d;--ezu-texture:url("../../campaign/scenarios/nagakute-ezu-v2/art/paper.webp");--panel:#ede6cf;--gold:#893c2d;background:#3b4b43;color:var(--ezu-ink);font-family:"Noto Serif TC","Songti TC",serif}
+body[data-ezu] :is(header,dialog,#feed,#reports,#sheet,#cmdbar,#rail,#dlg,#strip,#bubble,#end-card,#replay-top,#replay-side,#replay-events,.avg-box,.avg-card,.avg-panel,.avg-map-cap,.finish),
+body[data-ezu] #karin-avg .karin-script{background:var(--ezu-paper) var(--ezu-texture) center/cover!important;color:var(--ezu-ink)!important;border-color:var(--ezu-line)!important;text-shadow:none!important}
+body[data-ezu] :is(.avg-text,.avg-text.narr,.avg-prompt,#adj-name,#adj-text,#dlg-text,.rep-t,#reports::before,#stage-name,.karin-name,.karin-cue){color:var(--ezu-ink)!important;text-shadow:none!important}
+body[data-ezu] :is(button,.file-button,.chip,#clock,#pause-pill,#phase,.avg-btn,.avg-choice){background:#ede5cf!important;color:#242e25!important;border:1px solid var(--ezu-line)!important;border-radius:2px;text-shadow:none!important;box-shadow:0 1px 2px #28291555!important}
+body[data-ezu] :is(button.primary,button.active,#start-replay,.avg-name,#pause-pill[data-phase="running"],#rep-toggle){background:var(--ezu-moss)!important;color:#fff7e4!important;border-color:#303e32!important}
+body[data-ezu] :is(#pause-pill[data-phase="paused"],#karin-launch .karin-caption,#karin-avg .karin-affection){background:#41392b!important;color:#fff5de!important;border-color:#8b7257!important}
+body[data-ezu] .chip .cm{color:inherit!important;opacity:1}
+body[data-ezu] .rep{background:#f7f1df!important;color:#222a22!important;border-left-color:#3c594c!important}
+body[data-ezu] .rep.urgent{border-left-color:var(--ezu-rust)!important}
+body[data-ezu] .avg .avg-ch img{border:0!important;box-shadow:none!important;filter:drop-shadow(0 2px 2px #182b2050)}
+body[data-ezu] #karin-avg{border-color:#788263}
+body[data-ezu] #karin-avg :is(.karin-speech,.rice-fiction){color:#3f493a}
+body[data-ezu] #karin-avg .rice-board{background:#e0dcc1 var(--ezu-texture) center/cover}
+body[data-ezu] #karin-avg .rice-table{background-image:url("../../campaign/scenarios/nagakute-ezu-v2/art/rice-table.webp")}
+body[data-ezu] #karin-avg .rice-cook .rice-karin{background-image:url("../../campaign/scenarios/nagakute-ezu-v2/art/rice-karin.webp")}
+body[data-ezu] #karin-avg .rice-cook .rice-karin-throw{background-image:url("../../campaign/scenarios/nagakute-ezu-v2/art/rice-throw.webp")}
+body[data-ezu] #karin-avg .rice-soldier{background-image:url("../../campaign/scenarios/nagakute-ezu-v2/art/rice-soldier.webp")}
+body[data-ezu] #karin-avg .rice-hit .rice-return{background-image:url("../../campaign/scenarios/nagakute-ezu-v2/art/rice-return.webp")}
+body[data-ezu] #karin-avg :is(.rice-cook i,.rice-sprite){image-rendering:auto}
+body[data-ezu] #karin-avg .rice-lane{background:linear-gradient(0deg,#cab98088,#e2cca222);border-color:#6b6a4e}
+body[data-ezu] button:focus-visible{outline:3px solid #9b4033!important}
+body[data-ezu] #karin-avg [data-status]{color:#fff5db!important;text-shadow:none!important}
+body[data-ezu] :is(#replay-time,#replay-scouts){color:#263128!important;text-shadow:none!important}
