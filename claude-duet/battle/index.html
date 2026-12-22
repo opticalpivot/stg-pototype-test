@@ -4458,11 +4458,13 @@ const originalIssue=issue;issue=function(u,target,task,routeMode){if(!u)return f
 let bohemianPaper=null,bohemianSprites=null,bohemianHand=null,scenarioBattleIcons=null;
 // Map pieces (optional, fieldOptions.pieces): a 1024×1024 atlas of 4×4 cells. Bodies are drawn pointing north and turn
 // with the heading, and the brushed name on a unit turns with its body. 0 ally unit, 1 enemy unit, 2 ally HQ, 3 enemy HQ, 4 landmark, 5 objective,
-// 6 ally scout, 7 enemy scout, 8– ally emblems (p1…), 12– enemy emblems (e1…).
+// 6 ally scout, 7 enemy scout, 8– ally emblems (p1…), 12– enemy emblems (e1…). An atlas taller than it is wide also
+// carries, from cell 16, one marker per 'place' object (in map order) with its name written on it.
 let scenarioPieces=null;
 const piecesReady=()=>!!scenarioPieces?.complete&&scenarioPieces.naturalWidth>0;
 function drawPiece(c,index,x,y,size,deg=0){
   const s=scenarioPieces.naturalWidth/4;
+  // 4 columns of square cells, however many rows
   c.save();c.translate(x,y);if(deg)c.rotate(deg*Math.PI/180);c.drawImage(scenarioPieces,(index%4)*s,Math.floor(index/4)*s,s,s,-size/2,-size/2,size,size);c.restore();
 }
 // Heading in degrees (0 = north, clockwise). Own units face the destination the commander gave (draft plan, else last sealed
@@ -4512,9 +4514,11 @@ function drawScoutCoin(env,id,point,alpha=1){
 function drawPieceObjects(env,m){
   const c=env.ctx,u=env.px*env.k;
   const goals=new Set(m.scenario.victory.filter(rule=>['capture','protect'].includes(rule.type)).map(rule=>rule.target));
+  const named=scenarioPieces.naturalHeight>scenarioPieces.naturalWidth;let place=0;
   for(const object of m.objects){
     const {x,y}=SCENARIO.world(m,object),base=object.type==='base0'?2:object.type==='base1'?3:null;
     const goal=goals.has(object.id),size=(base!==null?44:goal?42:28)*u;
+    if(named&&base===null){drawPiece(c,16+place++,x,y,(goal?64:54)*u);continue;}   // the name is on the marker itself
     drawPiece(c,base??(goal?5:4),x,y,size);
     if(!object.name||(env.k<1&&!goal))continue;   // the phone minimap only keeps the objective's name
     const font=Math.max(8,10*env.k)*env.px;c.save();c.font='700 '+font+'px "Noto Serif TC",serif';c.textAlign='center';c.textBaseline='middle';
