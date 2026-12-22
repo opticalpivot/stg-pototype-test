@@ -67,7 +67,7 @@
   ],
   "scenario": {
     "version": 1,
-    "timeLimit": 900,
+    "timeLimit": 1200,
     "timeout": "draw",
     "victoryMode": "any",
     "defeatMode": "any",
@@ -77,7 +77,7 @@
         "side": 0,
         "n": 170,
         "x": 5,
-        "y": 11,
+        "y": 10,
         "name": "林緣一隊"
       },
       {
@@ -118,7 +118,7 @@
         "type": "capture",
         "side": 0,
         "target": "clearing",
-        "seconds": 180
+        "seconds": 240
       }
     ],
     "defeat": [
@@ -126,7 +126,7 @@
         "type": "capture",
         "side": 1,
         "target": "clearing",
-        "seconds": 180
+        "seconds": 240
       },
       {
         "type": "eliminate_all",
