@@ -67,7 +67,7 @@
   ],
   "scenario": {
     "version": 1,
-    "timeLimit": 1200,
+    "timeLimit": 1500,
     "timeout": "draw",
     "victoryMode": "any",
     "defeatMode": "any",
@@ -92,9 +92,9 @@
         "id": "e1",
         "side": 1,
         "n": 120,
-        "x": 25,
-        "y": 11,
-        "name": "臺地一隊"
+        "x": 11,
+        "y": 7,
+        "name": "林間警戒隊"
       },
       {
         "id": "e2",
@@ -118,7 +118,7 @@
         "type": "capture",
         "side": 0,
         "target": "clearing",
-        "seconds": 240
+        "seconds": 360
       }
     ],
     "defeat": [
@@ -126,7 +126,7 @@
         "type": "capture",
         "side": 1,
         "target": "clearing",
-        "seconds": 240
+        "seconds": 360
       },
       {
         "type": "eliminate_all",
