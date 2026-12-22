@@ -4583,5 +4583,5 @@ layout();init();setAdjutant(adjutantId,false);layout();showStart();requestAnimat
 <script src="wagon/run.js?v=wagon-clock1"></script>
 <script src="mist-archer/run.js?v=mist4b"></script>
 <script src="interlude.js?v=mist4b"></script><script>
-(async()=>{const r=await fetch(new URL('battlefield.json?v=4',location.href));if(!r.ok)throw Error('地圖讀取失敗');DispatchBattle.start(await r.json());document.title='博南帕克（功能開發測試用）';})().catch(e=>document.querySelector('#start-scenario-error').textContent=e.message);
+(async()=>{const r=await fetch(new URL('battlefield.json?v=4',location.href));if(!r.ok)throw Error('地圖讀取失敗');DispatchBattle.start(await r.json());delete document.body.dataset.campaign;document.title='博南帕克（功能開發測試用）';})().catch(e=>document.querySelector('#start-scenario-error').textContent=e.message);
 </script></html>
