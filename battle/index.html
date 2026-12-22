@@ -19,7 +19,7 @@ button.active{background:#77582b;border-color:#c0a069}
 /* Top-left: time. Tapping the pill pauses / resumes. */
 #clock{position:absolute;left:calc(var(--sl) + 8px);right:calc(var(--sr) + 62px);top:4px;display:flex;gap:6px;z-index:3;pointer-events:none}
 #clock>button{pointer-events:auto;flex:0 0 auto}
-#pause-pill{min-width:112px;font-variant-numeric:tabular-nums;font-weight:700;box-shadow:0 2px 8px #0006}
+#pause-pill{box-sizing:border-box;width:128px;padding:0 4px;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700;box-shadow:0 2px 8px #0006}
 #pause-pill[data-phase=paused]{background:#5b4225;color:#ffe0a1;border-color:#b58d52}
 #pause-pill[data-phase=running]{background:#244a3d;color:#c6f2d1;border-color:#5f9c82}
 #pause-pill[data-phase=ended],#pause-pill[data-phase=replay]{background:#3d3a45;color:#e2dcec}
@@ -31,7 +31,7 @@ button.active{background:#77582b;border-color:#c0a069}
 #advance[data-reminder]::after{
   content:"時間已暫停";display:block;font-size:10px;line-height:1.1;letter-spacing:0;
 }
-#gear{position:absolute;right:calc(var(--sr) + 8px);top:4px;width:44px;padding:0;font-size:20px;z-index:3;box-shadow:0 2px 8px #0006}
+#gear{position:absolute;right:calc(var(--sr) + 8px);top:5px;height:40px;width:44px;padding:0;font-size:20px;z-index:3;box-shadow:0 2px 8px #0006}
 
 /* Short guidance, never blocking. */
 #hint{flex:1;min-width:0;height:40px;display:flex;align-items:center;justify-content:center;gap:8px;pointer-events:none}
@@ -40,6 +40,9 @@ button.active{background:#77582b;border-color:#c0a069}
 #hint-text:empty{display:none}
 #toast{position:absolute;left:50%;top:52px;transform:translate(-50%,-6px);max-width:44%;text-align:center;font-size:13px;padding:6px 12px;border-radius:14px;background:rgba(237,202,134,.96);color:#33280f;font-weight:600;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:6;line-height:1.3}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+#mission-status{font-variant-numeric:tabular-nums}
+body:not([data-desktop="1"]) #mission-status{box-sizing:border-box;width:100%;flex:none;padding:3px 8px;font-size:11.5px;font-weight:700;line-height:1.3;border-bottom:1px solid #9a7b45;background:#f1d894;color:#422919}
+body:not([data-desktop="1"]) #toast{top:auto;bottom:128px;left:auto;right:12px;transform:none;max-width:290px}
 
 /* Right rail: one tap to pick a unit. */
 #rail{position:absolute;right:calc(var(--sr) + 6px);top:58px;bottom:calc(var(--sb) + 8px);width:68px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;z-index:3;scrollbar-width:none;padding-bottom:2px}
@@ -230,7 +233,17 @@ body[data-style=wargame] #rotate{background:#23281d;font-family:inherit}
 #cmdbar .row{display:flex;gap:6px}body:not([data-desktop="1"]) #cmdbar .row:has([data-task="蹲點"]){gap:4px}body:not([data-desktop="1"]) #cmdbar .row:has([data-task="蹲點"]) button{padding-inline:5px}
 .route-cap{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .route-caption{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.route-cap .route-toggle{min-width:max-content;min-height:24px;padding:1px 6px;font-size:11px}
+.route-cap .route-toggle{display:flex;flex:none;gap:2px;min-width:max-content;min-height:28px;padding:2px}
+.route-toggle .ri{display:flex;align-items:center;justify-content:center;width:30px;min-height:22px;border-radius:3px;opacity:.45}
+.route-toggle .ri.on{opacity:1;background:#3f5648;color:#fff4d6}
+.route-caption{min-width:0}
+/* phone: one row of order buttons, so the line above (target + route switch) stays visible */
+body:not([data-desktop="1"]) #cmdbar{padding:3px 6px;gap:2px}
+body:not([data-desktop="1"]) #cmdbar .route-cap{flex:none}
+body:not([data-desktop="1"]) #cmdbar .route-cap .route-toggle{min-height:28px;padding:1px}
+body:not([data-desktop="1"]) #cmdbar .row{flex:none;flex-wrap:nowrap;gap:4px}
+body:not([data-desktop="1"]) #cmdbar .row button{min-height:34px;padding:0 6px;letter-spacing:0;font-size:13px}
+.route-toggle svg{width:24px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .chip.scout .cn::before{content:'◈';margin-right:.2em}
 #cmdbar .row button{min-height:34px;padding:0 10px;white-space:nowrap;flex:0 0 auto}#cmdbar .row button.x{min-width:38px;padding:0}
 #mini-expand{position:absolute;z-index:4;padding:0;font-size:18px;min-height:0;border-radius:2px}
@@ -312,9 +325,7 @@ body[data-style=wargame] #start-card button.pick .sub{color:#5a5648}
 #adj-text{flex:1;min-height:0;overflow-y:auto;font-size:14.5px;line-height:1.45;white-space:pre-line;overscroll-behavior:contain}
 #adj-text mark.speech-report{background:#f4dea0;color:#332515;font-weight:650;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 .18em;border-radius:2px}
 #adj-text mark.speech-urgent{background:#783a2c;color:#fff3d6;font-weight:750}
-#adj-sugg{grid-column:1 / 3;display:flex;flex-wrap:wrap;gap:6px}
-#adj-sugg button{min-height:32px;padding:0 8px;font-size:13px;white-space:nowrap}
-@media (max-height:360px){#adj-text{font-size:13.5px}#rep-list{height:53px}#adj-sugg button{min-height:30px;font-size:12.5px}}
+@media (max-height:360px){#adj-text{font-size:13.5px}#rep-list{height:53px}}
 body[data-style=wargame] #adj-pt{border:2px solid #7a1e1a;color:#a8322d;background:#efe6cb;transform:rotate(-4deg);font-weight:700}
 body[data-style=wargame] #adj-pt.scout{border-color:#2f5f8a;color:#2f5f8a}
 body[data-style=wargame] #reports{border-bottom-color:#23221c}
@@ -341,7 +352,6 @@ body[data-desktop="1"] #feed[data-hist="1"] .rep{height:auto;white-space:normal;
 body[data-desktop="1"] #adjbox{padding:18px 14px;grid-template-columns:52px minmax(0,1fr);gap:12px;grid-template-rows:minmax(0,1fr) auto}
 body[data-desktop="1"] #adj-pt{width:48px;height:48px}body[data-desktop="1"] #adj-name{font-size:15px;margin-bottom:12px}
 body[data-desktop="1"] #adj-text{font-size:17px;line-height:1.85;max-width:44em}
-body[data-desktop="1"] #adj-sugg{align-self:end;gap:8px}body[data-desktop="1"] #adj-sugg button{min-height:38px;font-size:14px;white-space:normal}
 body[data-desktop="1"] #rail{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding:3px 3px 6px}
 body[data-desktop="1"] .chip{width:76px;min-width:76px;height:50px;min-height:50px;flex:0 0 76px}
 body[data-desktop="1"] #cmdbar{padding:10px 12px;gap:7px;overflow:auto}body[data-desktop="1"] #cmdbar .cap{font-size:14px}
@@ -351,7 +361,7 @@ body[data-desktop="1"] #bubble::after{display:none}body[data-desktop="1"] #bubbl
 body[data-desktop="1"] #bubble button{min-height:36px;padding:0 10px}
 body[data-desktop="1"] #mini-expand{display:none!important}
 body[data-desktop="1"] #sheet{width:390px}
-body[data-desktop="1"] #toast{top:12px;left:auto;right:18px;transform:none;max-width:460px}
+body[data-desktop="1"] #toast{top:70px;left:50%;right:auto;max-width:460px}
 body[data-desktop="1"] #toast.show{transform:none}
 #desktop-help{display:none}body[data-desktop="1"] #desktop-help{display:block;position:absolute;z-index:3;font-size:12px;line-height:1.5;opacity:.78;pointer-events:none}
 button:focus-visible{outline:3px solid #f5c74c;outline-offset:4px}
@@ -401,9 +411,8 @@ body[data-style=ancient-japan] #adj-pt.px{box-shadow:0 0 0 3px #c4a569,0 0 0 5px
 body[data-style=ancient-japan][data-desktop="1"] #adjbox{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(150px,42%) minmax(0,1fr) auto;padding:16px 22px;gap:16px}
 body[data-style=ancient-japan][data-desktop="1"] #adj-pt.px{grid-row:1;justify-self:center;width:min(100%,230px);height:100%;max-height:310px;background-size:cover}
 body[data-style=ancient-japan][data-desktop="1"] #adj-main{grid-row:2}
-body[data-style=ancient-japan][data-desktop="1"] #adj-sugg{grid-row:3;grid-column:1}
 body[data-style=ancient-japan] #sheet{border-left:7px solid #58402a}
-@media(max-height:650px){body[data-style=ancient-japan][data-desktop="1"] #adjbox{grid-template-columns:90px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:12px;gap:12px}body[data-style=ancient-japan][data-desktop="1"] #adj-main{grid-row:1}body[data-style=ancient-japan][data-desktop="1"] #adj-pt.px{width:90px;height:125px}body[data-style=ancient-japan][data-desktop="1"] #adj-sugg{grid-row:2;grid-column:1/3}}
+@media(max-height:650px){body[data-style=ancient-japan][data-desktop="1"] #adjbox{grid-template-columns:90px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:12px;gap:12px}body[data-style=ancient-japan][data-desktop="1"] #adj-main{grid-row:1}body[data-style=ancient-japan][data-desktop="1"] #adj-pt.px{width:90px;height:125px}}
 
 
 /* Worn manuscript pass: paper fibers, water damage, dry ink, rubbed edges. */
@@ -440,21 +449,19 @@ body[data-style=ancient-japan] #end-text{color:#582c20;background:#f3e5beef;padd
 /* Command desk with an AVG-style speech panel below the map. */
 #command-dock{position:absolute;z-index:4;display:flex;flex-direction:column;gap:8px;overflow:auto;padding:3px;scrollbar-width:thin}
 #command-dock > :is(#desktop-tools,#rail,#cmdbar){position:static;flex:none;width:100%}
-#command-dock #desktop-tools{position:sticky;top:0;display:grid;grid-template-columns:1fr auto auto;gap:5px;padding:3px;background:var(--command-backdrop,#192021)}
+#command-dock #desktop-tools{position:sticky;top:0;display:grid;grid-template-columns:1fr auto;gap:5px;padding:3px;background:var(--command-backdrop,#192021)}
 body[data-style="ancient-japan"]{--command-backdrop:#33291f}
 body[data-ui-style="ukiyo-e"]{--command-backdrop:#243b47}
 #command-dock #advance{grid-column:1;font-weight:700}
 #command-dock #desktop-tools #advance{grid-column:1/-1;grid-row:1}
-#command-dock #desktop-tools #auto-scout{grid-column:1/-1;grid-row:2;min-height:34px}
-#command-dock #desktop-tools #board-layout{grid-column:1;grid-row:3;min-height:30px;font-size:12px}
-#command-dock #desktop-tools #await{grid-column:2;grid-row:3}#command-dock #desktop-tools #gear{grid-column:3;grid-row:3}
-#command-dock #desktop-tools #gear{width:34px}
+#command-dock #desktop-tools #auto-scout{grid-column:1;grid-row:2;box-sizing:border-box;height:40px;min-height:40px;margin:0;align-self:center}
+#command-dock #desktop-tools #gear{grid-column:2;grid-row:2;box-sizing:border-box;width:40px;height:40px;min-height:40px;margin:0;align-self:center}
 #command-dock #cmdbar{height:auto;min-width:0;overflow:visible}
 #command-dock #cmdbar .cap{flex:none;white-space:normal;overflow:visible;overflow-wrap:anywhere}
 #command-dock #cmdbar .route-caption{white-space:normal;overflow-wrap:anywhere}
 #command-dock #cmdbar .row{flex:none;flex-wrap:wrap;gap:4px}
 #command-dock #cmdbar .row button{padding-inline:6px}
-body[data-desktop="1"][data-board="dialogue"] :is(#desktop-shortcuts,#desktop-help,#mapmode,#precise){display:none}
+body[data-desktop="1"][data-board="dialogue"] :is(#desktop-shortcuts,#desktop-help,#mapmode,#precise){display:none!important}
 body[data-desktop="1"][data-board="dialogue"] #rail{overflow-x:hidden;overflow-y:auto}
 body[data-desktop="1"][data-board="dialogue"] .chip{flex-basis:39px;min-height:39px;width:100%;padding-inline:7px}
 body[data-desktop="1"][data-board="dialogue"] .chip .cn{white-space:normal;line-height:1.25;font-size:13px}
@@ -466,9 +473,6 @@ body[data-desktop="1"][data-board="dialogue"] #adj-pt.px{width:90px;height:86px;
 body[data-desktop="1"][data-board="dialogue"] #adj-main{grid-area:1 / 2}
 body[data-desktop="1"][data-board="dialogue"] #adj-name{margin-bottom:4px}
 body[data-desktop="1"][data-board="dialogue"] #adj-text{padding-top:3px;line-height:1.55;max-width:none}
-body[data-desktop="1"][data-board="dialogue"] #adjbox:has(#adj-sugg:not([hidden])){grid-template-columns:92px minmax(0,1fr) minmax(132px,27%)}
-body[data-desktop="1"][data-board="dialogue"] #adjbox #adj-sugg{grid-area:1 / 3;align-self:stretch;display:flex;flex-direction:column;flex-wrap:nowrap;gap:5px;overflow:auto;padding-left:9px;border-left:1px solid var(--line);cursor:default}
-body[data-desktop="1"][data-board="dialogue"] #adj-sugg button{flex:none;line-height:1.25;padding:4px 6px}
 body[data-desktop="1"][data-board="dialogue"] #feed #reports{position:absolute;top:var(--report-top);left:calc(-1 * var(--report-offset));width:var(--report-width);height:max(0px,var(--report-height) - var(--report-bottom-inset,12px));right:auto;bottom:auto;padding-top:40px;background:inherit;border:1px solid var(--line);border-radius:4px}
 body[data-desktop="1"][data-board="dialogue"] #feed #reports #rep-list{height:100%;padding:0 7px 6px;overflow:auto;justify-content:flex-start}
 body[data-desktop="1"][data-board="dialogue"] #feed #reports .rep{height:auto;flex:0 0 auto;min-height:0;align-items:start;line-height:1.45;padding:5px 5px 6px}
@@ -504,11 +508,11 @@ body[data-style="ancient-japan"][data-ui-style="ukiyo-e"] .rep{background:#f0e4c
 body[data-style="ancient-japan"][data-ui-style="ukiyo-e"] .rep.urgent{border-left-color:#893e2d}
 body[data-style="ancient-japan"][data-ui-style="ukiyo-e"] #adj-pt.px{filter:none}
 
-body[data-board="dialogue"] #clock > #mission-status{flex:0 1 auto;min-width:0;max-width:62%;margin-left:auto;padding:4px 10px;border:1px solid #c8a256;border-radius:3px;background:#f1d894;color:#422919;font-weight:700;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+body[data-board="dialogue"] #clock > #mission-status{box-sizing:border-box;flex:0 0 min(640px,58%);margin-left:auto;font-variant-numeric:tabular-nums;padding:4px 10px;border:1px solid #c8a256;border-radius:3px;background:#f1d894;color:#422919;font-weight:700;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
 body[data-board="dialogue"] #clock > #mission-status::before{content:"勝利條件";margin-right:.6em;color:#793421}
 
 #scenario-summary{white-space:pre-line;line-height:1.7}
-body[data-campaign] :is(#end-card,#restart,#load-scenario,#reset-scenario,#reveal,#replay-exit){display:none!important}
+body[data-campaign] :is(#end-card,#restart,#load-scenario,#reset-scenario,#reveal,#replay-exit,#sec-custom,#sec-split,#sec-match){display:none!important}
 /* Sudomer ink and tempera. The replay stage must remain transparent. */
 body[data-ui-style="bohemian"]{--command-backdrop:#454935;--boh-ink:#352c22;--boh-rule:#766147;--boh-vellum:url("../campaign/scenarios/sudomer-1420/art/panel-vellum.webp");font-family:"Noto Serif TC",Georgia,serif;background:#454935;color:var(--boh-ink)}
 body[data-ui-style="bohemian"] :is(#rail,#reports,#feed,#adjbox,#sheet,#clock,#command-dock,#log,#bubble,#ledger,#start-card,#replay-top,#replay-events){background:#e9dfc5 var(--boh-vellum) center/100% 100%;color:var(--boh-ink);border-color:#917b56;box-shadow:none}
@@ -533,9 +537,9 @@ body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
 <canvas id="map" aria-label="軍議地圖"></canvas>
 <div id="landmark-tooltip" role="tooltip" hidden></div>
 
-<div id="clock"><button id="pause-pill" type="button"></button><button id="advance" class="primary" type="button"></button><button id="auto-scout" type="button" aria-pressed="false"></button><button id="await" type="button" aria-label="等候下一封軍報">⏭ 等報</button><button id="mapmode" type="button">⤢ 大地圖</button><div id="hint" role="status"><span id="hint-text"></span><button id="reform" type="button" hidden>♻ 整隊（保留80%）</button><button id="end-chip" type="button" hidden>⚑ 戰事結束・開啟結果</button></div></div>
+<div id="clock"><button id="pause-pill" type="button"></button><button id="advance" class="primary" type="button"></button><button id="auto-scout" type="button" aria-pressed="false"></button><button id="mapmode" type="button" hidden>✕ 返回</button><div id="hint" role="status"><span id="hint-text"></span><button id="reform" type="button" hidden>♻ 整隊（保留80%）</button><button id="end-chip" type="button" hidden>⚑ 戰事結束・開啟結果</button></div></div>
 
-<div id="desktop-tools"><button id="board-layout" type="button" aria-pressed="false">地圖下方對話</button><small id="desktop-shortcuts">1–7 選隊 · Enter 排入 · Space 推進／暫停 · Esc 取消</small></div><div id="desktop-help">1–7 選部隊 · Enter 排入前往／循環偵查 · Space 繼續／暫停 · Esc 取消 · 右鍵取消草案</div>
+<div id="desktop-tools"><small id="desktop-shortcuts">1–7 選隊 · Enter 排入 · Space 推進／暫停 · Esc 取消</small></div><div id="desktop-help">1–7 選部隊 · Enter 排入前往／循環偵查 · Space 繼續／暫停 · Esc 取消 · 右鍵取消草案</div>
 <div id="toast" role="status" aria-live="polite"></div>
 <button id="gear" type="button" aria-label="設定">⚙</button>
 <div id="rail" role="group" aria-label="選擇部隊或探子"></div>
@@ -544,11 +548,10 @@ body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
 <section id="feed" aria-label="戰報與副官">
   <div id="mission-status" hidden></div>
   <div id="reports" role="log" aria-live="polite" aria-label="戰報"><div id="rep-list"></div><button id="rep-toggle" type="button" aria-label="戰報履歷" aria-controls="rep-list" aria-expanded="false">☰ 履歷</button></div>
-  <div id="adjbox" aria-live="polite" aria-label="副官"><div id="adj-pt" class="card-pt" aria-hidden="true"></div><div id="adj-main"><div id="adj-name"></div><div id="adj-text"></div></div><div id="adj-sugg" hidden></div></div>
+  <div id="adjbox" aria-live="polite" aria-label="副官"><div id="adj-pt" class="card-pt" aria-hidden="true"></div><div id="adj-main"><div id="adj-name"></div><div id="adj-text"></div></div></div>
 </section>
 <div id="cmdbar" hidden></div>
 <aside id="command-dock" aria-label="戰場指令" hidden></aside>
-<button id="mini-expand" type="button" aria-label="放大地圖">⤢</button>
 
 <section id="end-card" hidden><button id="end-min" type="button" aria-label="最小化戰事結果" style="position:absolute;right:6px;top:6px;min-height:34px;width:40px;padding:0">－</button><p id="end-text"></p><div class="row"><button id="end-replay" class="primary" type="button">戰後報告</button><button id="end-restart" type="button">重新開局</button></div></section>
 <section id="replay-bar" hidden aria-label="戰後回放">
@@ -562,14 +565,11 @@ body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
   <div><h3>部隊數（1000 人平均分配）</h3><div class="row" id="start-units"><button class="pick" data-units="2" type="button">2 隊<span class="sub">每隊 500 人</span></button><button class="pick" data-units="3" type="button">3 隊<span class="sub">每隊約 333 人</span></button><button class="pick" data-units="4" type="button">4 隊<span class="sub">每隊 250 人</span></button></div></div>
   <div><h3>副官</h3><div class="row" id="start-adj"><button class="pick" data-adj-id="female" type="button">夏凜<span class="sub">女・傲嬌</span></button><button class="pick" data-adj-id="male" type="button">嚴崢<span class="sub">男・嚴肅</span></button></div></div>
   <p id="start-scenario-error" role="alert"></p><button id="start-load-scenario" type="button">匯入地圖編輯器戰場 JSON</button><button id="go" class="primary" type="button">出擊</button>
-  <small>外觀、副官可隨時在設定（⚙）裡更換。</small>
 </section>
 <div id="sheet-back" hidden></div>
 <aside id="sheet" hidden aria-label="設定">
   <h2>設定 <button id="sheet-close" type="button" aria-label="關閉設定" style="width:44px;padding:0">✕</button></h2>
   <p style="margin:-6px 0 0">開啟設定時，時間會自動暫停；關閉後恢復。</p>
-  <div><h3>圖像風格</h3><div class="seg" id="styles"><button data-style-id="retro">Retro 點陣</button><button data-style-id="wargame">基本</button><button data-style-id="ancient-japan">古圖軍議</button></div></div>
-  <div><h3>副官</h3><div class="seg" id="adjs"><button data-adj-id="female">夏凜（傲嬌）</button><button data-adj-id="male">嚴崢（嚴肅）</button></div><small>只換說話的口吻，之後的新電報才會改變。</small></div>
   <div><h3>時間倍率</h3><div class="seg" id="speeds"><button data-speed="1">×1</button><button data-speed="3">×3</button><button data-speed="6">×6</button><button data-speed="12">×12</button><button data-speed="24">×24</button></div><small>時間自己流動；重大事件（新敵情、開始接戰、潰逃、潰兵返營、抵達）會自動暫停。</small></div>
 
   <div><h3>敵方反應速度</h3><input id="enemy-reaction" type="range" min="0" max="10" step="1" value="5" aria-label="敵方反應速度" style="width:100%"><output id="enemy-reaction-value"></output><small>10最快；0收到消息後多等60秒再判斷。傳令與回報仍需時間，設定立即生效。</small></div>
@@ -581,12 +581,12 @@ body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
     <label>播放時長 <output id="ef-time-v"></output><input id="ef-time" type="range" min="50" max="250" step="10" style="width:100%"></label>
     <button id="ef-preview" type="button" style="width:100%;margin-top:6px">關閉設定並預覽一次</button>
     <small>起伏 0 ＝ 平面地面；動態與時長 100% ＝ 預設。設定存在這個瀏覽器。有劇情或小遊戲面板開著時，事件鏡頭會等你回到地圖才播。</small></div>
-  <div><h3>自訂戰場</h3><p id="scenario-error" role="alert"></p><p id="scenario-summary">預設戰場</p><button id="load-scenario">匯入戰場 JSON</button><button id="reset-scenario">回到預設戰場</button></div>
-  <div><h3>開局整編</h3><button id="split" type="button" style="width:100%">把目前選取的部隊分成兩隊</button><small id="split-note">只能在開局、經過時間 00:00 且時間尚未流動前使用。</small></div>
-  <div><h3>戰局</h3><button id="restart" type="button" style="width:100%">重新開局</button><button id="reveal" type="button" style="width:100%;margin-top:6px" disabled>戰後報告（會戰結束後）</button></div>
-  <details><summary>軍令簿 · 尚未確認的事</summary><div id="order-ledger"></div></details>
-  <details><summary>完整收發紀錄</summary><div id="log" role="log"></div></details>
-  <details><summary>操作與圖例</summary>
+  <div id="sec-custom"><h3>自訂戰場</h3><p id="scenario-error" role="alert"></p><p id="scenario-summary" hidden>預設戰場</p><button id="load-scenario">匯入戰場 JSON</button><button id="reset-scenario">回到預設戰場</button></div>
+  <div id="sec-split"><h3>開局整編</h3><button id="split" type="button" style="width:100%">把目前選取的部隊分成兩隊</button><small id="split-note" hidden>只能在開局、經過時間 00:00 且時間尚未流動前使用。</small></div>
+  <div id="sec-match"><h3>戰局</h3><button id="restart" type="button" style="width:100%">重新開局</button><button id="reveal" type="button" style="width:100%;margin-top:6px" disabled>戰後報告（會戰結束後）</button></div>
+  <details hidden><summary>軍令簿 · 尚未確認的事</summary><div id="order-ledger"></div></details>
+  <details hidden><summary>完整收發紀錄</summary><div id="log" role="log"></div></details>
+  <details hidden><summary>操作與圖例</summary>
     <p><b>畫面：</b>左邊是電報簿（最新在下），右上是小地圖，右下是部隊名冊。點一封電報，小地圖上會圈出它的地點。時鐘因重大事件停下時，造成停下的那封電報會標 ⏸ 並圈出地點。</p>
     <p><b>下令：</b>①選部隊（名冊，或點小圖上的棋子）→ ②點小地圖：目的地會自動貼近最近的地標並加上方位（例如「村莊南方」「南側道路西交界點東方」）→ ③在電報簿下方選「前往／固守／脫戰」。要精確位置時按「🎯 精確位置」，會放大地圖，點準確的點後按泡泡，完成就自動縮回。</p>
     <p><b>時間：</b>按「▶ 繼續」後時間自己走；新敵情、開始接戰、潰逃、潰兵返營、抵達會自動暫停。暫停時下的命令先排成計畫，按「▶ 繼續」時一起封發；時間在走時立刻封發。</p>
@@ -736,7 +736,7 @@ function togglePlay() {
   if(game.over||game.reveal)return;
   if(game.paused){eventFocusRelease(true);commitPlans();game.paused=false;game.pauseReason='';feed.pauseId=0;simulationRemainder=0;}
   else{game.paused=true;simulationRemainder=0;}
-  renderSugg();refresh();
+  refresh();
 }
 // A major event stopped the clock: the telegram that caused it is highlighted in the feed and on the map.
 function openUnread() {
@@ -914,7 +914,7 @@ function renderReports() {
 }
 function renderAdj() {
   const e=adjShown,text=$('#adj-text'),pt=$('#adj-pt');
-  if(!e){text.textContent='';$('#adj-name').textContent='';pt.className='card-pt';pt.textContent='';pt.style.backgroundImage='';speech.body=null;renderSugg();return;}
+  if(!e){text.textContent='';$('#adj-name').textContent='';pt.className='card-pt';pt.textContent='';pt.style.backgroundImage='';speech.body=null;return;}
   // The fixed panel is the selected adjutant; a scout report changes the speaker, not her face.
   const face=campaignFieldOptions.portrait&&(adjutantId==='nagakute'||campaignFieldOptions.adjutantName)?{img:campaignFieldOptions.portrait}:theme().portrait(styleId==='ancient-japan'?adjutantId:(e.portrait||e.role),e.glyph);
   pt.className='card-pt'+(e.role==='scout'?' scout':'')+(face.img?' px':'');pt.textContent=face.text||'';pt.style.backgroundImage=face.img?'url('+face.img+')':'';
@@ -923,18 +923,7 @@ function renderAdj() {
   if(e===speech.cur){text.dataset.n=String(Math.floor(speech.chars));speech.body=text;fillSpeechBody(text,e,Math.floor(speech.chars));}
   else{speech.body=null;fillSpeechBody(text,e);}
   text.scrollTop=text.scrollHeight;
-  renderSugg();
 }
-// Suggested orders: only while the clock is stopped for this very telegram and it has been read out.
-function renderSugg() {
-  const box=$('#adj-sugg'),e=adjShown,show=!!e&&!!e.suggest&&!!game&&game.paused&&!game.over&&!game.reveal&&feed.pauseId===e.id&&speech.cur!==e;
-  const key=show?e.id+'|'+e.suggest.map(s=>s.label).join('|'):'';
-  if(box.dataset.key===key)return;
-  box.dataset.key=key;box.replaceChildren();box.hidden=!show;
-  if(!show)return;
-  for(const s of e.suggest){const b=document.createElement('button');b.type='button';b.textContent=s.label;b.onclick=()=>{s.run();};box.append(b);}
-}
-
 // What a report sounds like when a person says it. Built from the delivered
 // snapshot only, so the dialogue can never say more than HQ actually knows.
 function speechFor(own,acceptedOwn,previous,arrival,accepted,contacts,urgent,routingEvents=new Set()) {
@@ -1796,62 +1785,54 @@ function deliver(side,own,contacts) {
     if(entry.suggest.advice&&!entry.compact&&entry.role!=='scout'){entry.lines.push(entry.suggest.advice);entry.text=entry.lines.join('\n');}pauseForReport('副官呈上重要軍報，時間已暫停。可依回報下令，或繼續等待。');}
   refresh();
 }
-// Options the adjutant offers when the clock stops. A pool of fitting ideas is built from the situation, two
-// are drawn at random (weights make the sensible ones likelier) and "wait" is always last; the first one
-// drawn is also the one the adjutant argues for in words. Each button sets plans and lets time run.
+// What the adjutant says about an important stop: one idea, in words only (no order buttons). A pool of
+// fitting ideas is built from the situation and one is drawn at random; weights make sensible ones likelier.
 function suggestionsFor(own,acceptedOwn,previous,arrival,accepted) {
-  const resume=()=>{if(game.paused)togglePlay();else commitPlans();};
-  const go=list=>{for(const [id,t,label,task] of list)plans[id]={target:{x:t.x,y:t.y},label,task};resume();};
   const troops=Object.values(game.own[0]).filter(r=>!r.scout&&!r.routing&&!r.escaped&&r.n>0&&r.task!=='待整隊'&&r.task!=='潰逃');
-  const mine=acceptedOwn&&own&&!own.scout?own:null,num=id=>short(id).replace('第','').replace('隊','');
+  const mine=acceptedOwn&&own&&!own.scout?own:null;
   const others=mine?troops.filter(t=>t.id!==mine.id):troops;
   const idle=others.filter(t=>!t.engaged);
   const nearest=(p,list)=>list.slice().sort((a,b)=>dist(a,p)-dist(b,p))[0];
   const sc=Object.values(game.own[0]).find(r=>r.scout&&scoutStatus(r.id).state==='ready');
   const ahead=p=>{const b=bases[1],d=dist(p,b)||1,k=Math.min(150,d)/d;return{x:p.x+(b.x-p.x)*k,y:p.y+(b.y-p.y)*k};};
   const pool=[];
-  const add=(kind,w,label,run,v={})=>{if(w>0)pool.push({kind,w,label,run,v});};
+  const add=(kind,w,v={})=>{if(w>0)pool.push({kind,w,v});};
   if(mine&&mine.task==='待整隊'&&previous?.task!=='待整隊'){
-    add('regroup',5,'♻ '+num(mine.id)+'隊整隊',()=>{reformUnit(mine.id);resume();},{s:short(mine.id)});
-    add('reformGo',3,'♻ 整隊再戰',()=>{reformUnit(mine.id);go([[mine.id,bases[1],'敵方本陣','移動']]);},{s:short(mine.id)});
+    add('regroup',5,{s:short(mine.id)});
+    add('reformGo',3,{s:short(mine.id)});
   }else if(mine&&arrival){
     const here=whereIs(mine);
-    add('attack',3,'⚔ '+num(mine.id)+'隊突擊敵陣',()=>go([[mine.id,bases[1],'敵方本陣','移動']]),{s:short(mine.id),place:here});
-    add('hold',2,'🛡 '+num(mine.id)+'隊固守',()=>go([[mine.id,mine,here,'固守']]),{s:short(mine.id),place:here});
-    if(sc)add('scout',2,'🔭 '+short(sc.id)+'前出偵察',()=>go([[sc.id,ahead(mine),'前方','觀察']]),{place:here});
-    if(idle.length)add('concentrate',2,'🧭 全軍集結',()=>go(idle.map(t=>[t.id,mine,here,'移動'])),{place:here});
+    add('attack',3,{s:short(mine.id),place:here});
+    add('hold',2,{s:short(mine.id),place:here});
+    if(sc)add('scout',2,{place:here});
+    if(idle.length)add('concentrate',2,{place:here});
   }else if(mine&&mine.routing){
     const helper=nearest(mine,idle);
-    if(helper)add('reinforce',3,'🤝 '+num(helper.id)+'隊接應',()=>go([[helper.id,mine,whereIs(mine),'移動']]),{s:short(mine.id)});
-    if(idle.length)add('retreat',1.5,'↩ 其餘後撤',()=>go(idle.map(t=>[t.id,bases[0],'本陣','脫離戰鬥'])),{s:short(mine.id)});
+    if(helper)add('reinforce',3,{s:short(mine.id)});
+    if(idle.length)add('retreat',1.5,{s:short(mine.id)});
   }else if(mine&&mine.engaged){
     const here=whereIs(mine),helper=nearest(mine,idle);
-    add('retreat',2,'↩ '+num(mine.id)+'隊脫戰',()=>go([[mine.id,bases[0],'本陣','脫離戰鬥']]),{s:short(mine.id)});
-    if(helper)add('reinforce',3,'🤝 '+num(helper.id)+'隊支援',()=>go([[helper.id,mine,here,'移動']]),{s:short(mine.id)});
-    add('hold',2,'🛡 '+num(mine.id)+'隊死守',()=>go([[mine.id,mine,here,'固守']]),{s:short(mine.id),place:here});
+    add('retreat',2,{s:short(mine.id)});
+    if(helper)add('reinforce',3,{s:short(mine.id)});
+    add('hold',2,{s:short(mine.id),place:here});
   }else{
     const c=accepted.find(c=>!c.routing&&c.n>0);
     if(c){
       const t=nearest(c,troops),maxN=Math.max(0,...troops.map(r=>r.n)),strong=r50(c.n)>=maxN*1.3,weak=c.n<maxN*.6,at=whereIs(c);
       if(t){
-        add('attack',weak?4:strong?.7:2.5,'⚔ '+num(t.id)+'隊迎擊',()=>go([[t.id,c,at,'移動']]),{s:short(t.id),e:short(c.id),place:at});
-        add('hold',strong?3:1.5,'🛡 '+num(t.id)+'隊固守',()=>go([[t.id,t,whereIs(t),'固守']]),{s:short(t.id),place:whereIs(t)});
-        add('retreat',strong?3:.3,'↩ '+num(t.id)+'隊後撤',()=>go([[t.id,bases[0],'本陣','脫離戰鬥']]),{s:short(t.id)});
+        add('attack',weak?4:strong?.7:2.5,{s:short(t.id),e:short(c.id),place:at});
+        add('hold',strong?3:1.5,{s:short(t.id),place:whereIs(t)});
+        add('retreat',strong?3:.3,{s:short(t.id)});
       }
-      if(troops.length>1)add('concentrate',2,'🧭 全軍逼近',()=>go(troops.map(r=>[r.id,c,at,'移動'])),{place:at});
-      if(sc)add('scout',2,'🔭 '+short(sc.id)+'確認',()=>go([[sc.id,c,at,'觀察']]),{e:short(c.id),place:at});
+      if(troops.length>1)add('concentrate',2,{place:at});
+      if(sc)add('scout',2,{e:short(c.id),place:at});
     }
   }
-  // draw two distinct kinds, weighted
-  const chosen=[];
-  while(chosen.length<2&&pool.length){
-    const total=pool.reduce((t,p)=>t+p.w,0);let r=adjRand()*total,k=0;
-    for(;k<pool.length-1;k++){r-=pool[k].w;if(r<=0)break;}
-    const kind=pool[k].kind;chosen.push(pool[k]);for(let i=pool.length-1;i>=0;i--)if(pool[i].kind===kind)pool.splice(i,1);
-  }
-  const lead=chosen[0],A=adj(),out=chosen.map(c=>({label:c.label,run:c.run}));
+  // one idea, drawn by weight
+  let total=pool.reduce((t,p)=>t+p.w,0),r=adjRand()*total,k=0;
+  for(;k<pool.length-1;k++){r-=pool[k].w;if(r<=0)break;}
+  const lead=pool[k],A=adj(),out={};
   if(lead&&A.propose)out.advice=adjFill(adjPick(A.propose[lead.kind],'p'+lead.kind),lead.v);
-  out.push({label:'⏳ 原地等候',run:resume});
   return out;
 }
 function finish(msg) {
@@ -3226,8 +3207,7 @@ function refresh() {
     b.title=st.label;b.setAttribute('aria-label',name(id)+'，'+st.label);
   }
   refreshPill();
-  $('#await').disabled=game.over||game.reveal;
-  {const a=$('#auto-scout');a.disabled=game.over||game.reveal;a.setAttribute('aria-pressed',String(!!game.autoScout));a.dataset.mode=game.autoScout?'auto':'manual';a.textContent=game.autoScout?'🤖 全自動斥候：開（點擊改手動）':'✋ 手動斥候（點擊改全自動）';}
+  {const a=$('#auto-scout');a.disabled=game.over||game.reveal;a.setAttribute('aria-pressed',String(!!game.autoScout));a.dataset.mode=game.autoScout?'auto':'manual';a.textContent=game.autoScout?'使用手動斥候':'開啟自動斥候';}
   const planned=Object.keys(plans).length;
   $('#advance').disabled=game.over||game.reveal;$('#advance').textContent=game.paused?'▶ 繼續'+(planned?' ·'+planned:''):'⏸ 暫停';$('#advance').dataset.state=game.paused?'paused':'running';
   let hint='';
@@ -3248,16 +3228,15 @@ function refresh() {
   $('#split').disabled=game.over||selected.startsWith('ps')||game.time!==0||!known||known.n<100||troops.length>=6;
   $('#reveal').disabled=!game.over;
   $('#reveal').textContent=game.reveal?'回到情報圖':game.over?'戰後報告':'戰後報告（會戰結束後）';
-  renderBubble();renderCmdbar();renderSugg();
+  renderBubble();renderCmdbar();
   const mini=mapMode==='mini'&&!game.reveal;
-  $('#feed').hidden=!mini&&!dialogueBoard();$('#mini-expand').hidden=!mini;document.body.dataset.view=game.reveal?'big':mapMode;
-  $('#mapmode').hidden=game.reveal;refreshModeButton();
+  $('#feed').hidden=!mini&&!dialogueBoard();document.body.dataset.view=game.reveal?'big':mapMode;
+  refreshModeButton();
 }
+// There is no free "big map" switch: the large map only appears for 精確位置, and this button leaves it.
 function refreshModeButton() {
   if(!game)return;
-  const b=$('#mapmode'),u=unreadCount();
-  b.textContent=mapMode==='big'?'⤡ 縮回'+(u?' ·'+u:''):'⤢ 大地圖';
-  b.setAttribute('aria-label',mapMode==='big'?'縮回小圖':'放大地圖');
+  const b=$('#mapmode');b.hidden=game.reveal||mapMode!=='big';b.setAttribute('aria-label','返回小圖');
 }
 function setMapMode(m) {
   $('#landmark-tooltip').hidden=true;
@@ -3275,7 +3254,9 @@ function renderRouteCaption(cap, label, showToggle) {
   caption.textContent=label;
   button.className='route-toggle';
   button.type='button';
-  button.textContent=direct?'直線路徑':'最佳路徑';
+  // left: best route (winding arrow), right: straight line; the lit side is the current choice
+  button.innerHTML='<span class="ri'+(direct?'':' on')+'"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M2 12C5 2 9 2 11 8s6 7 10-2"/><path d="M16.5 5.5L21.3 5.7 21.5 10.5"/></svg></span><span class="ri'+(direct?' on':'')+'"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M2 8H21"/><path d="M16.5 3.5L21.5 8 16.5 12.5"/></svg></span>';
+  button.title=direct?'直線前進':'最佳路徑';
   button.setAttribute('aria-label','直線路徑');
   button.setAttribute('aria-pressed',String(direct));
   button.onclick=event=>{
@@ -3450,8 +3431,8 @@ function setStyle(id,persist=true) {
   for(const b of document.querySelectorAll('[data-style-id]'))b.classList.toggle('active',b.dataset.styleId===id);
   if(game){layout();refresh();renderFeed();draw();}
 }
+// The look follows the scenario; a style saved on this device by an older version is ignored.
 function initialStyle() {
-  try{const id=localStorage.getItem('dispatch-i6-style');if(THEMES[id])return id;}catch(e){}
   return 'ancient-japan';
 }
 
@@ -3477,7 +3458,7 @@ function layout() {
     scale=Math.min((availW-evW-16)/900,availH/620);
     const mw=900*scale,mh=620*scale,mx=sl+evW+16+(availW-evW-16-mw)/2,my=top+(availH-mh)/2;
     ox=mx;oy=my;clip={x:mx,y:my,w:mw,h:mh};
-    for(const id of ['#feed','#cmdbar','#mini-expand'])applyBox($(id),null);
+    for(const id of ['#feed','#cmdbar'])applyBox($(id),null);
     applyBox(rail,null);rail.style.flexDirection='';rail.style.flexWrap='';
     applyBox($('#replay-events'),{left:sl+8,top:top+6,width:evW,height:Math.min(150,availH)});
   }else if(big){
@@ -3487,7 +3468,7 @@ function layout() {
     ox=sl+(availW-850*scale)/2-30*scale;oy=top+(availH-390*scale)/2-115*scale;
     if(theme().pixelSnap){ox=Math.round(ox*dpr)/dpr;oy=Math.round(oy*dpr)/dpr;}
     clip={x:sl,y:top,w:availW,h:availH};
-    for(const id of ['#feed','#cmdbar','#mini-expand'])applyBox($(id),null);
+    for(const id of ['#feed','#cmdbar'])applyBox($(id),null);
     applyBox(rail,null);rail.style.flexDirection='';rail.style.flexWrap='';applyBox($('#replay-events'),null);
   }else{
     const chipH=small?42:46,gap=6,n=Math.max(1,rail.children.length||5),R=clamp(Math.round((w-sl-sr)*.4),220,340);
@@ -3499,7 +3480,6 @@ function layout() {
     applyBox($('#feed'),{left:feedX,top:mapY,width:feedW,height:feedH});
     applyBox($('#cmdbar'),{left:feedX,top:mapY+feedH+gap,width:feedW,height:cmdH});
     applyBox(rail,{left:colX,top:mapY+mapH+gap,width:R,height:rosterH});rail.style.flexDirection='row';rail.style.flexWrap='wrap';
-    applyBox($('#mini-expand'),{left:mapX+mapW-40,top:mapY+2,width:38,height:38});
     applyBox($('#replay-events'),null);
   }
   Object.assign(view,{w,h,dpr,scale,sr,clip,ox,oy});
@@ -4046,15 +4026,6 @@ canvas.addEventListener('click',event=>{
   mapTap(x,y);
 });
 $('#advance').onclick=togglePlay;$('#auto-scout').onclick=toggleAutoScout;
-$('#await').onclick=()=>{
-  if(game.over||game.reveal)return;
-  commitPlans();
-  const version=game.reportVersion,start=game.time;game.paused=false;game.pauseReason='';
-  while(!game.over&&game.reportVersion===version&&game.time-start<180){game.paused=false;step(.1);}
-  game.paused=true;simulationRemainder=0;
-  if(!game.over&&!game.pauseReason)game.pauseReason=game.reportVersion===version?'等候三分鐘，仍無新軍報。沒有消息不能當作平安。':'新軍報送達。';
-  openUnread();refresh();draw();
-};
 for(const b of document.querySelectorAll('[data-style-id]'))b.onclick=()=>setStyle(b.dataset.styleId);
 $('#rep-toggle').onclick=()=>{histOpen=!histOpen;renderReports();};
 $('#adjbox').onclick=e=>{if(e.target.closest('button'))return;if(speech.cur){speechFinishCurrent();speechNext();renderFeed();}};   // tap to skip the typing
@@ -4073,7 +4044,7 @@ $('#split').onclick=()=>{
   game.units.push(v);game.own[0][u.id]=snapshot(u);game.own[0][v.id]=snapshot(v);game.startN[u.id]=u.n;game.startN[v.id]=v.n;
   log('開局整編完成，總兵力不變。',{toast:'整編完成：新增一支部隊（總兵力不變）'});recordHistory();refresh();draw();
 };
-$('#mapmode').onclick=()=>setMapMode(mapMode==='mini'?'big':'mini');$('#mini-expand').onclick=()=>setMapMode('big');
+$('#mapmode').onclick=()=>setMapMode('mini');
 $('#replay-exit').onclick=toggleReplay;
 $('#replay-seek').oninput=e=>seekReplay(e.target.value);
 $('#replay-start').onclick=()=>seekReplay(0);
@@ -4120,18 +4091,10 @@ const mobileLayout=layout,mobileBubble=renderBubble,mobileRefresh=refresh;
 canvas.setAttribute('tabindex','0');
 canvas.setAttribute('aria-label','軍議地圖，點選目標後可按 Enter 排入計畫');
 function isDesktop(){return ($('#stage').clientWidth||844)>=1000;}
-let dialogueLayout=true;
-try{dialogueLayout=localStorage.getItem('dispatch-battle-layout-v2')!=='original';}catch(e){}
-function dialogueBoard(){return dialogueLayout&&isDesktop()&&!game?.reveal;}
-$('#board-layout').onclick=()=>{
-  dialogueLayout=!dialogueLayout;
-  try{localStorage.setItem('dispatch-battle-layout-v2',dialogueLayout?'dialogue':'original');}catch(e){}
-  $('#landmark-tooltip').hidden=true;
-  layout();refresh();renderFeed();
-};
+function dialogueBoard(){return isDesktop()&&!game?.reveal;}
 function arrangeDesktopTools(desktop){
   const parent=desktop?$('#desktop-tools'):$('#clock');
-  for(const id of ['advance','auto-scout','await','mapmode'])if($('#'+id).parentElement!==parent)parent.append($('#'+id));
+  for(const id of ['advance','auto-scout','mapmode'])if($('#'+id).parentElement!==parent)parent.append($('#'+id));
   const gearParent=desktop?$('#desktop-tools'):$('#stage');
   if($('#gear').parentElement!==gearParent)gearParent.append($('#gear'));
   if(desktop&&$('#desktop-shortcuts').parentElement!==parent)parent.append($('#desktop-shortcuts'));
@@ -4158,8 +4121,6 @@ layout=function(){
   const dialogue=dialogueBoard();
   arrangeCommandDock(dialogue);
   document.body.dataset.board=dialogue?'dialogue':'original';
-  $('#board-layout').textContent=dialogue?'原版配置':'地圖下方對話';
-  $('#board-layout').setAttribute('aria-pressed',String(dialogueLayout));
   if(!desktop){
     for(const id of ['#replay-top','#replay-side','#desktop-help','#desktop-tools'])applyBox($(id),null);
     mobileLayout();return;
@@ -4297,7 +4258,6 @@ document.body.dataset.style=styleId=initialStyle();
 for(const b of document.querySelectorAll('[data-style-id]'))b.classList.toggle('active',b.dataset.styleId===styleId);
 try{const n=Number(localStorage.getItem('dispatch-i6-units'));if([2,3,4].includes(n))pendingUnitCount=n;}catch(e){}
 try{const q=new URLSearchParams(location.search).get('units');if([2,3,4].includes(Number(q)))pendingUnitCount=Number(q);}catch(e){}   // ?units=N: preselected by the AVG front end
-try{const a=localStorage.getItem('dispatch-i6-adj');if(ADJUTANTS[a])adjutantId=a;}catch(e){}
 for(const b of document.querySelectorAll('[data-adj-id]'))b.onclick=()=>{setAdjutant(b.dataset.adjId);};
 for(const b of document.querySelectorAll('[data-units]'))b.onclick=()=>pickUnits(Number(b.dataset.units));
 $('#go').onclick=()=>startGame();
@@ -4607,11 +4567,7 @@ drawTerrainArt(env.ctx,cache.canvas);
 const originalSuggestions=suggestionsFor;suggestionsFor=function(own,acceptedOwn,previous,arrival,accepted){
 if(!activeScenario||own?.engaged||own?.routing||own?.task==='待整隊')return originalSuggestions(own,acceptedOwn,previous,arrival,accepted);
 const m=activeScenario,mission=m.scenario.victory.find(r=>['capture','protect','delay'].includes(r.type)&&r.side===0);if(!mission)return originalSuggestions(own,acceptedOwn,previous,arrival,accepted);
-const obj=mission.target&&m.objects.find(o=>o.id===mission.target),goal=obj?SCENARIO.world(m,obj):bases[0],label=obj?.name||'本陣',task=mission.type==='capture'?'移動':'固守';
-const known=Object.values(game.own[0]).filter(u=>!u.scout&&u.n>0&&!u.routing&&!u.escaped&&!u.engaged).sort((a,b)=>dist(a,goal)-dist(b,goal))[0],items=[];
-const seal=()=>{if(game.paused)togglePlay();else commitPlans();};
-if(known)items.push({label:(task==='固守'?'🛡 守住':'⚑ 進取')+label,run(){plans[known.id]={target:{...goal},label,task};seal();}});
-items.push({label:'繼續等報',run(){if(game.paused)togglePlay();}});items.advice='目前任務：'+SCENARIO.describe(m,mission)+'。';return items;
+return {advice:'目前任務：'+SCENARIO.describe(m,mission)+'。'};
 };
 const originalRefresh=refresh;refresh=function(){originalRefresh();if(activeScenario){$('#split').disabled=true;$('#split-note').textContent='自訂戰場使用設定檔部署；請在地圖編輯器調整部隊。';}};
 function scenarioBriefing(){const own=game.units.filter(u=>u.side===0&&!u.scout),enemy=game.units.filter(u=>u.side===1&&!u.scout);const total=list=>list.reduce((t,u)=>t+u.n,0);const report='戰場：'+activeScenario.name+'\n我軍 '+own.length+' 隊，共 '+total(own)+' 人；敵軍 '+enemy.length+' 隊，共 '+total(enemy)+' 人。';return makeEntry({kind:'開局探報',title:'戰場任務',important:true,observedAt:0,report,lines:campaignFieldOptions.adjutant==='nagakute'?['先派斥候去看看前面。等他們回來，再決定怎麼走。']:[report,'勝利（'+(activeScenario.scenario.victoryMode==='all'?'全部':'任一')+'）：'+activeScenario.scenario.victory.map(r=>SCENARIO.describe(activeScenario,r)).join('；'),'失敗（'+(activeScenario.scenario.defeatMode==='all'?'全部':'任一')+'）：'+activeScenario.scenario.defeat.map(r=>SCENARIO.describe(activeScenario,r)).join('；')],meta:'經過 00:00'});}
