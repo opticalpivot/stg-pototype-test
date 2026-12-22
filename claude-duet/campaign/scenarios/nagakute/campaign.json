@@ -349,7 +349,7 @@
       "fieldOptions": {
         "mapArt": "scenarios/nagakute/art/survey-map.webp",
         "mapArtMode": "illustration",
-        "pieces": "scenarios/nagakute/art/pieces.webp",
+        "pieces": "scenarios/nagakute/art/pieces-worn.webp",
         "depthArt": {
           "ground": "scenarios/nagakute/art/depth/ground.webp",
           "height": "scenarios/nagakute/art/depth/height.webp",

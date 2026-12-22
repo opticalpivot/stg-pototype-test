@@ -4457,7 +4457,7 @@ const originalIssue=issue;issue=function(u,target,task,routeMode){if(!u)return f
 // The scenario grid remains authoritative. AI artwork is only a decorative ground layer.
 let bohemianPaper=null,bohemianSprites=null,bohemianHand=null,scenarioBattleIcons=null;
 // Map pieces (optional, fieldOptions.pieces): a 1024×1024 atlas of 4×4 cells. Bodies are drawn pointing north and turn
-// with the heading; emblem discs stay upright. 0 ally unit, 1 enemy unit, 2 ally HQ, 3 enemy HQ, 4 landmark, 5 objective,
+// with the heading, and the brushed name on a unit turns with its body. 0 ally unit, 1 enemy unit, 2 ally HQ, 3 enemy HQ, 4 landmark, 5 objective,
 // 6 ally scout, 7 enemy scout, 8– ally emblems (p1…), 12– enemy emblems (e1…).
 let scenarioPieces=null;
 const piecesReady=()=>!!scenarioPieces?.complete&&scenarioPieces.naturalWidth>0;
@@ -4491,13 +4491,21 @@ function pieceMarker(env,r,o){
   else{
     drawPiece(c,r.side?1:0,r.x,r.y,d,deg);
     const n=Number(r.id.slice(1))-1,a=deg*Math.PI/180;
-    if(n>=0&&n<3)drawPiece(c,(r.side?12:8)+n,r.x-Math.sin(a)*d*.045,r.y+Math.cos(a)*d*.045,d*1.12);
+    if(n>=0&&n<3)drawPiece(c,(r.side?12:8)+n,r.x-Math.sin(a)*d*.045,r.y+Math.cos(a)*d*.045,d,deg);   // brushed on the wood, so it turns too
   }
   if(r.routing){c.strokeStyle='#2a1406';c.lineWidth=2.5*u;c.beginPath();c.moveTo(r.x-d*.34,r.y+d*.2);c.lineTo(r.x-d*.08,r.y+d*.02);c.lineTo(r.x-d*.02,r.y+d*.14);c.lineTo(r.x+d*.34,r.y-d*.22);c.stroke();}
   if(r.engaged){c.strokeStyle='#c01d18';c.lineWidth=3*u;c.beginPath();c.moveTo(r.x-d*.5,r.y-d*.3);c.lineTo(r.x-d*.34,r.y-d*.42);c.lineTo(r.x-d*.36,r.y-d*.24);c.lineTo(r.x-d*.18,r.y-d*.36);c.stroke();}
   env.text(info.num,r.x+d*.46,r.y-d*.36,Math.max(9,11*k),r.side?'#8b2a1c':'#1f4258',true);
   if(o.reveal)drawReplayStrength(env,r,d/2);
   if(info.time&&k>=.8)env.text(info.time.replace(':',''),r.x,r.y+d*.52+9*px,9,'#56392d');
+  c.restore();
+}
+// A scout order is shown as the coin itself lying on the destination: no diamond badge and no sight circle.
+function drawScoutCoin(env,id,point,alpha=1){
+  const c=env.ctx,u=env.px*env.k,d=34*u,from=game.own[0][id]||bases[0];
+  const deg=Math.hypot(point.x-from.x,point.y-from.y)>12?Math.atan2(point.x-from.x,from.y-point.y)*180/Math.PI:0;
+  c.save();c.globalAlpha*=alpha;drawPiece(c,6,point.x,point.y,d,deg);
+  env.text(String(Number(id.slice(2))+1),point.x+d*.46,point.y-d*.36,Math.max(9,11*env.k),'#1f4258',true);
   c.restore();
 }
 // HQ, landmarks and objective stones, with wooden name tags.
@@ -4601,7 +4609,7 @@ for(const id of illustratedMapStyles)MAPSTYLE.register({id:id+'-illustration',ex
  decor: id==='bohemian'?MAPSTYLE.hook(id,'decor'):()=>{}
 });
 const hasMapIllustration=()=>campaignFieldOptions.mapArtMode==='illustration'&&bohemianPaper?.complete&&bohemianPaper.naturalWidth>0;
-const originalTheme=theme;theme=function(){const t=originalTheme();if(!activeScenario)return t;const paper=activeScenario.style==='bohemian'?{frame:'#454935',outside:'#b0aa86'}:styleId==='ancient-japan'&&document.body.dataset.uiStyle==='ukiyo-e'?{frame:'#243b47',outside:'#cbb888'}:null;return{...t,...paper,...(document.body.dataset.campaignTheme==='bonampak'?{frame:'#285952',outside:'#984b34'}:{}),marker(env,r,o){if(piecesReady())pieceMarker(env,r,o);else if(battleIconsReady())illustratedMarker(env,r,o);else t.marker(env,r,o);},arrow(env,a,b){if(!piecesReady())t.arrow(env,a,b);},plan(env,from,to,badge){t.plan(env,piecesReady()?null:from,to,badge);},terrain(env){const m=activeScenario,mapStyle=m.style==='bohemian'?'bohemian':styleId==='ancient-japan'&&m.style==='ukiyo-e'?'ukiyo-e':styleId==='ancient-japan'?'ancient-japan':'basic',cache=scenarioTerrainCache;
+const originalTheme=theme;theme=function(){const t=originalTheme();if(!activeScenario)return t;const paper=activeScenario.style==='bohemian'?{frame:'#454935',outside:'#b0aa86'}:styleId==='ancient-japan'&&document.body.dataset.uiStyle==='ukiyo-e'?{frame:'#243b47',outside:'#cbb888'}:null;return{...t,...paper,...(document.body.dataset.campaignTheme==='bonampak'?{frame:'#285952',outside:'#984b34'}:{}),marker(env,r,o){if(piecesReady())pieceMarker(env,r,o);else if(battleIconsReady())illustratedMarker(env,r,o);else t.marker(env,r,o);},arrow(env,a,b){if(!piecesReady())t.arrow(env,a,b);},plan(env,from,to,badge){if(piecesReady()&&badge.scout)drawScoutCoin(env,'ps'+(Number(badge.num)-1),to);else t.plan(env,piecesReady()?null:from,to,badge);},ghost(env,d,badge){if(piecesReady()&&badge.scout)drawScoutCoin(env,d.unitId,d.target,.75);else t.ghost(env,d,badge);},draft(env,p){if(piecesReady()&&selected.startsWith('ps'))drawScoutCoin(env,selected,p);else t.draft(env,p);},range(env,p,radius){if(!piecesReady())t.range(env,p,radius);},terrain(env){const m=activeScenario,mapStyle=m.style==='bohemian'?'bohemian':styleId==='ancient-japan'&&m.style==='ukiyo-e'?'ukiyo-e':styleId==='ancient-japan'?'ancient-japan':'basic',cache=scenarioTerrainCache;
 if(cache.map!==m||cache.style!==mapStyle){const image=document.createElement('canvas');image.width=1800;image.height=1240;const c=image.getContext('2d');c.scale(1800/(m.cols*m.cell),1240/(m.rows*m.cell));MAPSTYLE.render(c,m,hasMapIllustration()?mapStyle+'-illustration':mapStyle,{cell:m.cell,objects:!battleIconsReady()&&!piecesReady()});cache.map=m;cache.style=mapStyle;cache.canvas=image;}
 drawTerrainArt(env.ctx,cache.canvas);
   const c=env.ctx;
