@@ -3866,25 +3866,34 @@ function drawReliefGround(c,ground,hf,p,e,sway,px) {
   }
   if(!((p.shade>0)||(p.spec>0))||e<=0.01)return;
   const w=hf.w,h=hf.h;if(!shadeCanvas){shadeCanvas=document.createElement('canvas');shadeCanvas.width=w;shadeCanvas.height=h;shadeCanvas.az=NaN;}
-  if(p.spec>0&&(!specCanvas||specCanvas.width!==w)){specCanvas=document.createElement('canvas');specCanvas.width=w;specCanvas.height=h;specCanvas.az=NaN;}
+  if(p.spec>0&&(!specCanvas||specCanvas.width!==w)){specCanvas=document.createElement('canvas');specCanvas.width=w;specCanvas.height=h;specCanvas.vx=NaN;specCanvas.vy=NaN;}
   const az=-2.35+sway*.5;
-  if(!(Math.abs(az-shadeCanvas.az)<.045)||(p.spec>0&&!(Math.abs(az-specCanvas.az)<.045))){   // relight only when the light has moved enough to see (keeps frames cheap)
-  shadeCanvas.az=az;if(specCanvas)specCanvas.az=az;
-  const g=shadeCanvas.getContext('2d'),img=g.createImageData(w,h),sp=p.spec>0?new Uint8ClampedArray(w*h*4):null,lx=Math.cos(az)*.7,ly=Math.sin(az)*.7,lz=.62,k=p.relief_k||9;
+  if(!(Math.abs(az-shadeCanvas.az)<.045)){   // relight only when the light has moved enough to see (keeps frames cheap)
+  shadeCanvas.az=az;
+  const g=shadeCanvas.getContext('2d'),img=g.createImageData(w,h),lx=Math.cos(az)*.7,ly=Math.sin(az)*.7,lz=.62,k=p.relief_k||9;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const x0=Math.max(0,x-1),x1=Math.min(w-1,x+1),y0=Math.max(0,y-1),y1=Math.min(h-1,y+1);
     const gx=(hf.f[y*w+x1]-hf.f[y*w+x0])*k,gy=(hf.f[y1*w+x]-hf.f[y0*w+x])*k,inv=1/Math.sqrt(gx*gx+gy*gy+1);
     const lit=(-gx*lx-gy*ly+lz)*inv-lz;                   // 0 on flat ground, + facing the light, - facing away
     const v=Math.max(0,Math.min(255,128+lit*230)),o=(y*w+x)*4;img.data[o]=img.data[o+1]=img.data[o+2]=v;img.data[o+3]=255;
-    if(sp){   // glossy highlight (mosaic / lacquer / plaster): Blinn half-vector between light and a viewer tilted toward the south
-      const hx=lx,hy=ly+.35,hz=lz+.8,hl=1/Math.hypot(hx,hy,hz),nd=(-gx*hx-gy*hy+hz)*hl*inv,q=Math.pow(Math.max(0,nd),28);
-      sp[o]=255;sp[o+1]=244;sp[o+2]=214;sp[o+3]=Math.min(255,q*255*(p.specGain||1.6));}
   }
   g.putImageData(img,0,0);
-  if(sp)specCanvas.getContext('2d').putImageData(new ImageData(sp,w,h),0,0);
   }
   c.save();c.globalCompositeOperation='soft-light';c.globalAlpha=Math.min(1,p.shade*e);c.imageSmoothingEnabled=true;if(p.shade>0)c.drawImage(shadeCanvas,0,0,900,620);c.restore();
-  if(p.spec>0&&specCanvas){c.save();c.globalAlpha=Math.min(1,p.spec*e);c.imageSmoothingEnabled=true;c.drawImage(specCanvas,0,0,900,620);c.restore();}
+  if(p.spec>0&&specCanvas){
+    const vx=sway*.5,vy=.35+p.tilt*e*.8;   // viewer direction follows the camera sway / tilt, so the glint slides across the ground as the camera moves
+    if(!(Math.abs(vx-specCanvas.vx)<.012)||!(Math.abs(vy-specCanvas.vy)<.012)){
+      specCanvas.vx=vx;specCanvas.vy=vy;
+      if(!hf.nx){const n=hf.w*hf.h,K=p.relief_k||9;hf.nx=new Float32Array(n);hf.ny=new Float32Array(n);
+        for(let y=0;y<hf.h;y++)for(let x=0;x<hf.w;x++){const x0=Math.max(0,x-1),x1=Math.min(hf.w-1,x+1),y0=Math.max(0,y-1),y1=Math.min(hf.h-1,y+1);
+          hf.nx[y*hf.w+x]=(hf.f[y*hf.w+x1]-hf.f[y*hf.w+x0])*K;hf.ny[y*hf.w+x]=(hf.f[y1*hf.w+x]-hf.f[y0*hf.w+x])*K;}}
+      const W=hf.w,H=hf.h,g2=specCanvas.getContext('2d'),sp=g2.createImageData(W,H),d=sp.data,L=Math.cos(az)*.7,M=Math.sin(az)*.7,Z=.62;
+      const hx=L+vx,hy=M+vy,hz=Z+.8,hl=1/Math.hypot(hx,hy,hz),gain=p.specGain||1.6;
+      for(let i=0;i<W*H;i++){const gx=hf.nx[i],gy=hf.ny[i],nd=(-gx*hx-gy*hy+hz)*hl/Math.sqrt(gx*gx+gy*gy+1),q=Math.pow(Math.max(0,nd),28),o=i*4;
+        d[o]=255;d[o+1]=244;d[o+2]=214;d[o+3]=Math.min(255,q*255*gain);}
+      g2.putImageData(sp,0,0);
+    }
+    c.save();c.globalAlpha=Math.min(1,p.spec*e);c.imageSmoothingEnabled=true;c.drawImage(specCanvas,0,0,900,620);c.restore();}
 }
 let focusBuf=null,focusBufCtx=null;
 function draw() {
