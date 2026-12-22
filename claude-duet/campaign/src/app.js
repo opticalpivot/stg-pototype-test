@@ -13,7 +13,7 @@ function validateBundle(config){
 }
 function showError(message){$('#error').textContent=message;$('#error').hidden=false;$('#dismiss-error').hidden=false;}
 function cleanup(){clearTimeout(readyTimer);if(avgPlayer){avgPlayer.destroy();avgPlayer=null;}if(gameFrame){gameFrame.remove();gameFrame=null;}$('#content').replaceChildren();$('#skip').hidden=true;$('#replay-dialog').close();}
-function openCampaign(config){const errors=validateBundle(config);if(errors.length){showError(errors.join('\n'));return false;}cleanup();epoch++;campaign=new CampaignModel.Campaign(config);if(config.theme)document.body.dataset.campaignTheme=config.theme;else delete document.body.dataset.campaignTheme;$('#error').hidden=true;$('#dismiss-error').hidden=true;$('#title').textContent=campaign.config.title;document.title=campaign.config.title;$('#export').hidden=false;$('#restart').hidden=false;$('#scenarios').hidden=false;lastResult=null;renderStage();return true;}
+function openCampaign(config){const errors=validateBundle(config);if(errors.length){showError(errors.join('\n'));return false;}cleanup();epoch++;campaign=new CampaignModel.Campaign(config);if(config.theme)document.body.dataset.campaignTheme=config.theme;else delete document.body.dataset.campaignTheme;$('#error').hidden=true;$('#dismiss-error').hidden=true;$('#title').textContent=campaign.config.title;document.title=campaign.config.title;lastResult=null;renderStage();return true;}
 function renderStage(){
  cleanup();const stage=campaign.stage,currentEpoch=++epoch;$('#stage-name').textContent=stage.id;
  $('#skip').hidden=true;$('#replay-dialog').close();
@@ -30,7 +30,7 @@ function renderStage(){
   frame.id='battle-frame';
   frame.title='戰場：'+map.name;
   frame.style.visibility='hidden';
-  frame.src='../battle/index.html?v=pom1';
+  frame.src='../battle/index.html?v=simple1';
   readyTimer=setTimeout(()=>{if(currentEpoch===epoch)showError('戰場載入逾時，請重新開始。');},15000);
   frame.addEventListener('load',()=>{
    if(currentEpoch!==epoch)return;
@@ -73,8 +73,9 @@ function renderStage(){
  }else{
   campaign.finished=true;document.body.dataset.phase='end';$('#phase').textContent='流程完成';
   const box=document.createElement('section');box.className='finish';const heading=document.createElement('h1');heading.textContent=stage.text||'故事告一段落';
-  const text=document.createElement('p');text.textContent='你已完成這段故事、會戰與戰場重現。可重新開始，或載入另一份流程設定。';
-  const button=document.createElement('button');button.textContent='重新體驗';button.onclick=()=>openCampaign(campaign.config);box.append(heading,text,button);$('#content').append(box);
+  const text=document.createElement('p');text.textContent='你已完成這段故事、會戰與戰場重現。';
+  const button=document.createElement('button');button.textContent='重新體驗';button.onclick=()=>openCampaign(campaign.config);
+  const menu=document.createElement('button');menu.textContent='回劇本選單';menu.onclick=()=>showScenarios();box.append(heading,text,button,menu);$('#content').append(box);
  }
 }
 $('#replay-dialog').addEventListener('cancel',e=>e.preventDefault());
@@ -92,11 +93,7 @@ function continueStory(){
  renderStage();
 }
 $('#skip').onclick=continueStory;
-$('#restart').onclick=()=>{if(campaign&&confirm('重新開始目前的整段流程？戰鬥進度將清除。'))openCampaign(campaign.config);};
-$('#load').onchange=async event=>{const file=event.target.files[0];event.target.value='';if(!file)return;try{openCampaign(JSON.parse(await file.text()));}catch(e){showError('設定檔載入失敗：'+e.message);}};
-$('#export').onclick=()=>{if(!campaign)return;const url=URL.createObjectURL(new Blob([JSON.stringify(campaign.config,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='campaign.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 $('#dismiss-error').onclick=()=>{$('#error').hidden=true;$('#dismiss-error').hidden=true;};
-$('.file-button').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#load').click();}});
 window.CampaignApp={openCampaign,validateBundle,get state(){return campaign;},get player(){return avgPlayer;}};
 async function readJSON(url) {
  const response=await fetch(url);
@@ -117,7 +114,6 @@ async function showScenarios() {
  $('#stage-name').textContent='';
  $('#error').hidden=true;
  $('#dismiss-error').hidden=true;
- for(const selector of ['#export','#restart','#scenarios'])$(selector).hidden=true;
 
  const menu=document.createElement('section');
  menu.className='scenario-menu';
@@ -161,7 +157,7 @@ async function loadScenario(item,list,menuEpoch,selected) {
    item.interludes ? readJSON(item.interludes) : undefined
   ]);
   if(menuEpoch!==epoch)return;
-  if(new URLSearchParams(location.search).get('text')==='local'){   // 文本編輯器的本機草稿
+  if(new URLSearchParams(location.search).get('text')==='local'){   // 文本編輯器的本機草稿（editors/text）
    try{
     const draft=JSON.parse(localStorage.getItem('stg-text-draft:'+item.id)||'null');
     if(draft?.config){
@@ -185,7 +181,4 @@ async function loadScenario(item,list,menuEpoch,selected) {
  }
 }
 
-$('#scenarios').onclick=()=>{
- if(confirm('回到劇本選單？目前進度將清除。'))showScenarios();
-};
 showScenarios();
