@@ -3801,7 +3801,7 @@ const focusSway=()=>{const f=eventFocus;return Math.sin(performance.now()/1700+f
 // it (no blur), which stacks into a solid side face; the caller then draws the piece itself on top.
 function drawMarkerSlab(T,env,r) {
   const t=woodThickness();
-  if(!r||r.scout||t<1)return;
+  if(!r||r.scout||t<1||piecesReady())return;   // pieces carry their own side face and shadow
   ctx.save();ctx.shadowColor='#2b1a0e';ctx.shadowBlur=0;ctx.shadowOffsetX=0;
   for(let i=Math.ceil(t);i>=1;i-=2){ctx.shadowOffsetY=i*view.dpr;T.marker(env,r,{reveal:false,selected:false});}
   ctx.restore();
@@ -4452,6 +4452,86 @@ const originalRoadOrder=issueRoadOrder;issueRoadOrder=function(u,goal,task,known
 const originalIssue=issue;issue=function(u,target,task,routeMode){if(!u)return false;if(activeScenario){const known=game.own[u.side][u.id];const direct=u.side===0&&!u.scout&&['移動','固守'].includes(task)&&routeMode==='direct';const reachable=direct?SCENARIO.directPassable(activeScenario,known||u,target):SCENARIO.route(activeScenario,known||u,target);if(!reachable){if(u.side===0)toast(direct?'直線路徑受阻，請改用最佳路徑':'目標在水域或沒有可通行路線');return false;}}return originalIssue(u,target,task,routeMode);};
 // The scenario grid remains authoritative. AI artwork is only a decorative ground layer.
 let bohemianPaper=null,bohemianSprites=null,bohemianHand=null,scenarioBattleIcons=null;
+// Map pieces (optional, fieldOptions.pieces): a 1024×1024 atlas of 4×4 cells. Bodies are drawn pointing north and turn
+// with the heading, and the brushed name on a unit turns with its body. 0 ally unit, 1 enemy unit, 2 ally HQ, 3 enemy HQ, 4 landmark, 5 objective,
+// 6 ally scout, 7 enemy scout, 8– ally emblems (p1…), 12– enemy emblems (e1…). An atlas taller than it is wide also
+// carries, from cell 16, one marker per 'place' object (in map order) with its name written on it.
+let scenarioPieces=null;
+const piecesReady=()=>!!scenarioPieces?.complete&&scenarioPieces.naturalWidth>0;
+function drawPiece(c,index,x,y,size,deg=0){
+  const s=scenarioPieces.naturalWidth/4;
+  // 4 columns of square cells, however many rows
+  c.save();c.translate(x,y);if(deg)c.rotate(deg*Math.PI/180);c.drawImage(scenarioPieces,(index%4)*s,Math.floor(index/4)*s,s,s,-size/2,-size/2,size,size);c.restore();
+}
+// Own scouts use cell 6; an atlas may paint cells 11 and 15 for scouts 2 and 3 (e.g. dice showing the number).
+const painted=new Map();
+function cellPainted(index){
+  const key=scenarioPieces.src+'#'+index;
+  if(!painted.has(key)){const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d'),s=scenarioPieces.naturalWidth/4;
+    g.drawImage(scenarioPieces,(index%4)*s,Math.floor(index/4)*s,s,s,0,0,8,8);painted.set(key,g.getImageData(0,0,8,8).data.some((v,i)=>i%4===3&&v>0));}
+  return painted.get(key);
+}
+function scoutCell(id){const extra=[6,11,15][Number(id.slice(2))];return extra&&cellPainted(extra)?extra:6;}
+// Heading in degrees (0 = north, clockwise). Own units face the destination the commander gave (draft plan, else last sealed
+// order). Enemies face the way their *reported* position last moved, never their real target.
+let pieceHeadings=new Map(),pieceHeadingGame=null;
+function pieceHeading(r,reveal){
+  if(pieceHeadingGame!==game){pieceHeadingGame=game;pieceHeadings=new Map();}
+  const key=(reveal?'r:':'')+r.id;let memory=pieceHeadings.get(key);
+  if(!memory){const base=bases[r.side?0:1];memory={x:r.x,y:r.y,deg:Math.atan2(base.x-r.x,r.y-base.y)*180/Math.PI};pieceHeadings.set(key,memory);}
+  const face=(from,to)=>Math.atan2(to.x-from.x,from.y-to.y)*180/Math.PI;
+  if(Math.hypot(r.x-memory.x,r.y-memory.y)>2){memory.deg=face(memory,r);memory.x=r.x;memory.y=r.y;}
+  let target=null;
+  if(reveal)target=r.target;
+  else if(!r.side){
+    target=plans[r.id]?.target;
+    if(!target)for(let i=game.dispatches.length-1;i>=0;i--){const d=game.dispatches[i];if(d.unitId===r.id&&!['已取代','無法執行'].includes(d.status)){target=d.target;break;}}
+  }
+  if(target&&Math.hypot(target.x-r.x,target.y-r.y)>12)memory.deg=face(r,target);
+  return memory.deg;
+}
+function pieceMarker(env,r,o){
+  const {ctx:c,px,k}=env,info=markerInfo(r,o.reveal),u=px*k,d=(r.scout?34:48)*u,deg=pieceHeading(r,o.reveal);
+  c.save();
+  if(o.selected){c.strokeStyle='#e8b62a';c.lineWidth=3*u;c.beginPath();c.arc(r.x,r.y,d*.56,0,Math.PI*2);c.stroke();}
+  if(r.scout)drawPiece(c,r.side?7:scoutCell(r.id),r.x,r.y,d,deg);
+  else{
+    drawPiece(c,r.side?1:0,r.x,r.y,d,deg);
+    const n=Number(r.id.slice(1))-1,a=deg*Math.PI/180;
+    if(n>=0&&n<3)drawPiece(c,(r.side?12:8)+n,r.x-Math.sin(a)*d*.045,r.y+Math.cos(a)*d*.045,d,deg);   // brushed on the wood, so it turns too
+  }
+  if(r.routing){c.strokeStyle='#2a1406';c.lineWidth=2.5*u;c.beginPath();c.moveTo(r.x-d*.34,r.y+d*.2);c.lineTo(r.x-d*.08,r.y+d*.02);c.lineTo(r.x-d*.02,r.y+d*.14);c.lineTo(r.x+d*.34,r.y-d*.22);c.stroke();}
+  if(r.engaged){c.strokeStyle='#c01d18';c.lineWidth=3*u;c.beginPath();c.moveTo(r.x-d*.5,r.y-d*.3);c.lineTo(r.x-d*.34,r.y-d*.42);c.lineTo(r.x-d*.36,r.y-d*.24);c.lineTo(r.x-d*.18,r.y-d*.36);c.stroke();}
+  env.text(info.num,r.x+d*.46,r.y-d*.36,Math.max(9,11*k),r.side?'#8b2a1c':'#1f4258',true);
+  if(o.reveal)drawReplayStrength(env,r,d/2);
+  if(info.time&&k>=.8)env.text(info.time.replace(':',''),r.x,r.y+d*.52+9*px,9,'#56392d');
+  c.restore();
+}
+// A scout order is shown as the coin itself lying on the destination: no diamond badge and no sight circle.
+function drawScoutCoin(env,id,point,alpha=1){
+  const c=env.ctx,u=env.px*env.k,d=34*u,from=game.own[0][id]||bases[0];
+  const deg=Math.hypot(point.x-from.x,point.y-from.y)>12?Math.atan2(point.x-from.x,from.y-point.y)*180/Math.PI:0;
+  c.save();c.globalAlpha*=alpha;drawPiece(c,scoutCell(id),point.x,point.y,d,deg);
+  env.text(String(Number(id.slice(2))+1),point.x+d*.46,point.y-d*.36,Math.max(9,11*env.k),'#1f4258',true);
+  c.restore();
+}
+// HQ, landmarks and objective stones, with wooden name tags.
+function drawPieceObjects(env,m){
+  const c=env.ctx,u=env.px*env.k;
+  const goals=new Set(m.scenario.victory.filter(rule=>['capture','protect'].includes(rule.type)).map(rule=>rule.target));
+  const named=scenarioPieces.naturalHeight>scenarioPieces.naturalWidth;let place=0;
+  for(const object of m.objects){
+    const {x,y}=SCENARIO.world(m,object),base=object.type==='base0'?2:object.type==='base1'?3:null;
+    const goal=goals.has(object.id),size=(base!==null?44:goal?42:28)*u;
+    if(named&&base===null){drawPiece(c,16+place++,x,y,(goal?64:54)*u);continue;}   // the name is on the marker itself
+    drawPiece(c,base??(goal?5:4),x,y,size);
+    if(!object.name||(env.k<1&&!goal))continue;   // the phone minimap only keeps the objective's name
+    const font=Math.max(8,10*env.k)*env.px;c.save();c.font='700 '+font+'px "Noto Serif TC",serif';c.textAlign='center';c.textBaseline='middle';
+    const w=c.measureText(object.name).width+7*env.px,h=font+4*env.px,ty=y+size*.42+h/2;
+    c.fillStyle='rgba(217,183,126,.92)';c.fillRect(x-w/2,ty-h/2,w,h);c.strokeStyle='#6a4520';c.lineWidth=env.px;c.strokeRect(x-w/2,ty-h/2,w,h);
+    c.fillStyle='#3a2a16';c.fillText(object.name,x,ty);c.restore();
+  }
+}
 const battleIconsReady=()=>!!scenarioBattleIcons?.complete&&scenarioBattleIcons.naturalWidth>0;
 // Optional 3×2 illustrated icon atlas. Centered on the existing logical positions; no live intelligence is added.
 function battleIcon(env,index,x,y,w,h){
@@ -4526,6 +4606,7 @@ function loadScenarioArtwork(options={}){
  bohemianSprites=imageFor(options.mapSprites,img=>bohemianSprites===img);
  bohemianHand=imageFor(options.moveHand,img=>bohemianHand===img);
  scenarioBattleIcons=imageFor(options.battleIcons,img=>scenarioBattleIcons===img);
+ scenarioPieces=imageFor(options.pieces,img=>scenarioPieces===img);
  bohemianDepth=loadDepthArt(options.depthArt);
  scenarioTerrainCache.map=null;
 }
@@ -4537,11 +4618,12 @@ for(const id of illustratedMapStyles)MAPSTYLE.register({id:id+'-illustration',ex
  decor: id==='bohemian'?MAPSTYLE.hook(id,'decor'):()=>{}
 });
 const hasMapIllustration=()=>campaignFieldOptions.mapArtMode==='illustration'&&bohemianPaper?.complete&&bohemianPaper.naturalWidth>0;
-const originalTheme=theme;theme=function(){const t=originalTheme();if(!activeScenario)return t;const paper=activeScenario.style==='bohemian'?{frame:'#454935',outside:'#b0aa86'}:styleId==='ancient-japan'&&document.body.dataset.uiStyle==='ukiyo-e'?{frame:'#243b47',outside:'#cbb888'}:null;return{...t,...paper,...(document.body.dataset.campaignTheme==='bonampak'?{frame:'#285952',outside:'#984b34'}:{}),marker(env,r,o){if(battleIconsReady())illustratedMarker(env,r,o);else t.marker(env,r,o);},terrain(env){const m=activeScenario,mapStyle=m.style==='bohemian'?'bohemian':styleId==='ancient-japan'&&m.style==='ukiyo-e'?'ukiyo-e':styleId==='ancient-japan'?'ancient-japan':'basic',cache=scenarioTerrainCache;
-if(cache.map!==m||cache.style!==mapStyle){const image=document.createElement('canvas');image.width=1800;image.height=1240;const c=image.getContext('2d');c.scale(1800/(m.cols*m.cell),1240/(m.rows*m.cell));MAPSTYLE.render(c,m,hasMapIllustration()?mapStyle+'-illustration':mapStyle,{cell:m.cell,objects:!battleIconsReady()});cache.map=m;cache.style=mapStyle;cache.canvas=image;}
+const originalTheme=theme;theme=function(){const t=originalTheme();if(!activeScenario)return t;const paper=activeScenario.style==='bohemian'?{frame:'#454935',outside:'#b0aa86'}:styleId==='ancient-japan'&&document.body.dataset.uiStyle==='ukiyo-e'?{frame:'#243b47',outside:'#cbb888'}:null;return{...t,...paper,...(document.body.dataset.campaignTheme==='bonampak'?{frame:'#285952',outside:'#984b34'}:{}),marker(env,r,o){if(piecesReady())pieceMarker(env,r,o);else if(battleIconsReady())illustratedMarker(env,r,o);else t.marker(env,r,o);},arrow(env,a,b){if(!piecesReady())t.arrow(env,a,b);},plan(env,from,to,badge){if(piecesReady()&&badge.scout)drawScoutCoin(env,'ps'+(Number(badge.num)-1),to);else t.plan(env,piecesReady()?null:from,to,badge);},ghost(env,d,badge){if(piecesReady()&&badge.scout)drawScoutCoin(env,d.unitId,d.target,.75);else t.ghost(env,d,badge);},draft(env,p){if(piecesReady()&&selected.startsWith('ps'))drawScoutCoin(env,selected,p);else t.draft(env,p);},range(env,p,radius){if(!piecesReady())t.range(env,p,radius);},terrain(env){const m=activeScenario,mapStyle=m.style==='bohemian'?'bohemian':styleId==='ancient-japan'&&m.style==='ukiyo-e'?'ukiyo-e':styleId==='ancient-japan'?'ancient-japan':'basic',cache=scenarioTerrainCache;
+if(cache.map!==m||cache.style!==mapStyle){const image=document.createElement('canvas');image.width=1800;image.height=1240;const c=image.getContext('2d');c.scale(1800/(m.cols*m.cell),1240/(m.rows*m.cell));MAPSTYLE.render(c,m,hasMapIllustration()?mapStyle+'-illustration':mapStyle,{cell:m.cell,objects:!battleIconsReady()&&!piecesReady()});cache.map=m;cache.style=mapStyle;cache.canvas=image;}
 drawTerrainArt(env.ctx,cache.canvas);
   const c=env.ctx;
-  if(battleIconsReady())for(const object of m.objects){
+  if(piecesReady())drawPieceObjects(env,m);
+  else if(battleIconsReady())for(const object of m.objects){
     const {x,y}=SCENARIO.world(m,object),d=(object.type==='place'?29:40)*env.px*env.k;
     battleIcon(env,object.type==='base0'?3:object.type==='base1'?4:5,x,y,d,d);
   }
@@ -4558,6 +4640,7 @@ drawTerrainArt(env.ctx,cache.canvas);
       c.beginPath();c.arc(x,y,SCENARIO.captureRadius(object),0,Math.PI*2);c.stroke();
       c.setLineDash([]);
     }
+    if(piecesReady()){c.restore();continue;}   // the objective stone already marks the goal
     c.strokeStyle='#fff2cf';c.lineWidth=2*env.px*env.k;
     c.beginPath();
     if(battleIconsReady()){c.arc(x,y,1.5*r,0,Math.PI*2);c.strokeStyle='#f5e0ad';c.stroke();c.lineWidth=1.1*env.px*env.k;c.strokeStyle=c.fillStyle;c.stroke();}

@@ -422,7 +422,8 @@
             "灰泥色的底，是畫出來的，不是真的灰泥。畫出來的灰泥，比真的好維護。"
           ]
         },
-        "battleIcons": "scenarios/bonampak/art/battle-icons.webp"
+        "battleIcons": "scenarios/bonampak/art/battle-icons.webp",
+        "pieces": "scenarios/bonampak/art/pieces.webp"
       }
     },
     {
