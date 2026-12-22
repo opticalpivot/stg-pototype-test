@@ -746,7 +746,7 @@
           0.0717,
           0.0677
         ],
-        "depthArt": {"ground": "scenarios/sudomer-1420/art/depth/ground.webp", "height": "scenarios/sudomer-1420/art/depth/height.webp", "layers": [{"src": "scenarios/sudomer-1420/art/depth/village.webp", "depth": 0.25}, {"src": "scenarios/sudomer-1420/art/depth/forest.webp", "depth": 0.35}]},
+        "depthArt": {"gloss": "bohemian", "ground": "scenarios/sudomer-1420/art/depth/ground.webp", "height": "scenarios/sudomer-1420/art/depth/height.webp", "layers": [{"src": "scenarios/sudomer-1420/art/depth/village.webp", "depth": 0.25}, {"src": "scenarios/sudomer-1420/art/depth/forest.webp", "depth": 0.35}]},
         "mapArtMode": "illustration"
       }
     },
