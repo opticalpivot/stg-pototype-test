@@ -4467,6 +4467,15 @@ function drawPiece(c,index,x,y,size,deg=0){
   // 4 columns of square cells, however many rows
   c.save();c.translate(x,y);if(deg)c.rotate(deg*Math.PI/180);c.drawImage(scenarioPieces,(index%4)*s,Math.floor(index/4)*s,s,s,-size/2,-size/2,size,size);c.restore();
 }
+// Own scouts use cell 6; an atlas may paint cells 11 and 15 for scouts 2 and 3 (e.g. dice showing the number).
+const painted=new Map();
+function cellPainted(index){
+  const key=scenarioPieces.src+'#'+index;
+  if(!painted.has(key)){const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d'),s=scenarioPieces.naturalWidth/4;
+    g.drawImage(scenarioPieces,(index%4)*s,Math.floor(index/4)*s,s,s,0,0,8,8);painted.set(key,g.getImageData(0,0,8,8).data.some((v,i)=>i%4===3&&v>0));}
+  return painted.get(key);
+}
+function scoutCell(id){const extra=[6,11,15][Number(id.slice(2))];return extra&&cellPainted(extra)?extra:6;}
 // Heading in degrees (0 = north, clockwise). Own units face the destination the commander gave (draft plan, else last sealed
 // order). Enemies face the way their *reported* position last moved, never their real target.
 let pieceHeadings=new Map(),pieceHeadingGame=null;
@@ -4489,7 +4498,7 @@ function pieceMarker(env,r,o){
   const {ctx:c,px,k}=env,info=markerInfo(r,o.reveal),u=px*k,d=(r.scout?34:48)*u,deg=pieceHeading(r,o.reveal);
   c.save();
   if(o.selected){c.strokeStyle='#e8b62a';c.lineWidth=3*u;c.beginPath();c.arc(r.x,r.y,d*.56,0,Math.PI*2);c.stroke();}
-  if(r.scout)drawPiece(c,r.side?7:6,r.x,r.y,d,deg);
+  if(r.scout)drawPiece(c,r.side?7:scoutCell(r.id),r.x,r.y,d,deg);
   else{
     drawPiece(c,r.side?1:0,r.x,r.y,d,deg);
     const n=Number(r.id.slice(1))-1,a=deg*Math.PI/180;
@@ -4506,7 +4515,7 @@ function pieceMarker(env,r,o){
 function drawScoutCoin(env,id,point,alpha=1){
   const c=env.ctx,u=env.px*env.k,d=34*u,from=game.own[0][id]||bases[0];
   const deg=Math.hypot(point.x-from.x,point.y-from.y)>12?Math.atan2(point.x-from.x,from.y-point.y)*180/Math.PI:0;
-  c.save();c.globalAlpha*=alpha;drawPiece(c,6,point.x,point.y,d,deg);
+  c.save();c.globalAlpha*=alpha;drawPiece(c,scoutCell(id),point.x,point.y,d,deg);
   env.text(String(Number(id.slice(2))+1),point.x+d*.46,point.y-d*.36,Math.max(9,11*env.k),'#1f4258',true);
   c.restore();
 }
