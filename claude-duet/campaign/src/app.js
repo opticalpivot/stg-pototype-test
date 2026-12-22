@@ -155,12 +155,23 @@ async function loadScenario(item,list,menuEpoch,selected) {
  cards.forEach(card=>{card.disabled=true;});
  $('#phase').textContent='讀取劇本';
  try {
-  const [config,maps,interludes]=await Promise.all([
+  let [config,maps,interludes]=await Promise.all([
    readJSON(item.config),
    Promise.all(Object.entries(item.battlefields).map(async ([id,url])=>[id,await readJSON(url)])),
    item.interludes ? readJSON(item.interludes) : undefined
   ]);
   if(menuEpoch!==epoch)return;
+  if(new URLSearchParams(location.search).get('text')==='local'){   // 文本編輯器的本機草稿
+   try{
+    const draft=JSON.parse(localStorage.getItem('stg-text-draft:'+item.id)||'null');
+    if(draft?.config){
+     config=draft.config;if(draft.interludes)interludes=draft.interludes;
+     const badge=document.createElement('div');badge.textContent='使用本機文本草稿（'+(draft.savedAt||'')+'）';
+     badge.style.cssText='position:fixed;right:8px;bottom:8px;z-index:50;background:#8b352c;color:#fff;padding:4px 10px;border-radius:6px;font-size:12px';
+     badge.id='text-draft-badge';document.getElementById('text-draft-badge')?.remove();document.body.append(badge);
+    }
+   }catch(error){console.warn('本機文本草稿讀取失敗',error);}
+  }
   config.battlefields={...config.battlefields,...Object.fromEntries(maps)};
   if(interludes!==undefined)config.interludes=interludes;
   openCampaign(config);

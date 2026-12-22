@@ -4,11 +4,11 @@
     "title": "長久手之戰",
     "subtitle": "1584 · 佛ヶ根",
     "summary": "由御旗山麓出發，先查明林後動向，再決定從哪條路奪取佛ヶ根。",
-    "config": "scenarios/nagakute/campaign.json?v=nag-survey1",
+    "config": "scenarios/nagakute/campaign.json?v=nag-text1",
     "battlefields": {
       "hotokegane": "scenarios/nagakute/battlefield.json"
     },
-    "interludes": "scenarios/nagakute/interlude.json?v=nag-survey1"
+    "interludes": "scenarios/nagakute/interlude.json?v=nag-text1"
   },
   {
     "id": "nagakute-2x",
@@ -19,7 +19,7 @@
     "battlefields": {
       "hotokegane": "scenarios/nagakute/battlefield-2x.json"
     },
-    "interludes": "scenarios/nagakute/interlude.json?v=avg9"
+    "interludes": "scenarios/nagakute/interlude.json?v=nag-text1"
   },
   {
     "id": "kawanakajima",

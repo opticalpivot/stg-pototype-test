@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>劇本文本編輯器</title>
+<style>
+:root{--bg:#f4ecd8;--ink:#2b2418;--line:#c9b98f;--card:#fffaf0;--accent:#8b352c;--ok:#2f6b4f;--muted:#6f6550}
+@media(prefers-color-scheme:dark){:root{--bg:#1f1b14;--ink:#eadfc4;--line:#4b4230;--card:#2a251b;--accent:#e08a7a;--ok:#7fc29c;--muted:#a89c80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"Noto Sans TC",sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header h1{font-size:17px;margin:0 8px 0 0}
+select,button,a.btn,input[type=text]{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px;text-decoration:none;cursor:pointer}
+button.primary,a.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+#status{margin-left:auto;color:var(--muted);font-size:13px}
+nav{display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+main{padding:12px 16px 60px;max-width:900px;margin:auto}
+h2{font-size:16px;margin:22px 0 6px;border-left:4px solid var(--accent);padding-left:8px}
+h3{font-size:14px;margin:16px 0 4px;color:var(--muted)}
+.item{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}
+.item label{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+textarea{width:100%;min-height:56px;resize:vertical;font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.choice{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px}
+.choice input{flex:1}
+.choice .d{color:var(--muted);white-space:nowrap}
+.row{display:flex;gap:6px;margin-top:4px}
+.note{color:var(--muted);font-size:13px}
+.empty{color:var(--muted);padding:20px}
+@media(max-width:560px){header{padding:8px 10px}main{padding:8px 10px 60px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>劇本文本編輯器</h1>
+  <select id="scenario" aria-label="選擇劇本"></select>
+  <button id="save" type="button">存到本機</button>
+  <button id="export-config" type="button">匯出戰役 JSON</button>
+  <button id="export-interlude" type="button">匯出戰中 AVG JSON</button>
+  <button id="import" type="button">匯入 JSON</button>
+  <button id="reset" type="button">還原成原稿</button>
+  <a id="play" class="btn primary" href="#" target="_blank" rel="noopener">▶ 用草稿試玩</a>
+  <span id="status" role="status"></span>
+</header>
+<nav id="tabs" role="tablist">
+  <button role="tab" data-tab="story" type="button">戰役故事（開場與結局）</button>
+  <button role="tab" data-tab="talk" type="button">戰中雜談</button>
+  <button role="tab" data-tab="avg" type="button">戰中 AVG</button>
+</nav>
+<main id="main"><p class="empty">載入中…</p></main>
+<input id="file" type="file" accept=".json,application/json" multiple hidden>
+<script>
+// 文本編輯器：只改文字，不改劇本結構。草稿存在瀏覽器本機（localStorage），不需要後端。
+// 草稿網址參數：campaign/index.html?text=local 會改用這裡存的草稿。
+const BASE=location.pathname.includes('/editors/')?'../../campaign/':'../campaign/';
+const KEY=id=>'stg-text-draft:'+id;
+const $=s=>document.querySelector(s);
+const TALK_LABEL={briefing:'情境與人物雜談',knowledge:'時空背景故事',asides:'美術風格與旁白'};
+let catalog=[],cur=null,state=null,tab='story',saveTimer=0;
+
+function setStatus(t){$('#status').textContent=t;}
+function stamp(){const d=new Date();return d.toLocaleTimeString('zh-TW',{hour12:false});}
+async function getJSON(url){const r=await fetch(url);if(!r.ok)throw Error(url+'：HTTP '+r.status);return r.json();}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+
+async function load(id){
+  cur=catalog.find(c=>c.id===id);
+  setStatus('讀取中…');
+  const [config,interludes]=await Promise.all([
+    getJSON(BASE+cur.config.split('?')[0]),
+    cur.interludes?getJSON(BASE+cur.interludes.split('?')[0]):Promise.resolve(null)]);
+  state={orig:{config:clone(config),interludes:interludes&&clone(interludes)},config,interludes};
+  let draftNote='';
+  try{
+    const d=JSON.parse(localStorage.getItem(KEY(id))||'null');
+    if(d?.config){state.config=d.config;state.interludes=d.interludes??state.interludes;draftNote='，已載入本機草稿（'+(d.savedAt||'')+'）';}
+  }catch(e){}
+  $('#play').href=BASE+'index.html?text=local';
+  setStatus('已載入原稿'+draftNote);
+  render();
+}
+function persist(){
+  try{
+    localStorage.setItem(KEY(cur.id),JSON.stringify({config:state.config,interludes:state.interludes,savedAt:stamp()}));
+    setStatus('已存到本機 '+stamp());
+  }catch(e){setStatus('無法寫入本機儲存空間：'+e.message);}
+}
+function touch(){setStatus('編輯中…');clearTimeout(saveTimer);saveTimer=setTimeout(persist,500);}
+
+function el(tag,props={},...kids){
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(props)){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v);}
+  for(const k of kids)e.append(k);
+  return e;
+}
+function area(value,onchange,label){
+  const t=el('textarea');t.value=value;
+  t.oninput=()=>{onchange(t.value);t.style.height='auto';t.style.height=Math.max(56,t.scrollHeight+2)+'px';touch();};
+  const box=el('div',{class:'item'});
+  if(label)box.append(el('label',{},label));
+  box.append(t);
+  requestAnimationFrame(()=>{t.style.height=Math.max(56,t.scrollHeight+2)+'px';});
+  return {box,t};
+}
+
+function renderStory(m){
+  const stories=state.config.stories||{};
+  for(const [sid,story] of Object.entries(stories)){
+    m.append(el('h2',{},'故事：'+(story.title||sid)+'（'+sid+'）'));
+    const ti=el('input',{type:'text'});ti.value=story.title||'';ti.oninput=()=>{story.title=ti.value;touch();};
+    m.append(el('div',{class:'item'},el('label',{},'標題'),ti));
+    for(const [sceneId,scene] of Object.entries(story.scenes||{})){
+      scene.steps.forEach(step=>{
+        if(step.t!=='say')return;
+        const who=story.characters?.[step.who]?.name||step.who;
+        m.append(area(step.text,v=>{step.text=v;},who).box);
+      });
+    }
+  }
+  if(!Object.keys(stories).length)m.append(el('p',{class:'empty'},'這個劇本沒有戰役故事。'));
+}
+function renderTalk(m){
+  let any=false;
+  for(const stage of state.config.stages||[]){
+    const talk=stage.fieldOptions?.talk;if(!talk)continue;any=true;
+    m.append(el('h2',{},'戰鬥：'+stage.id));
+    m.append(el('p',{class:'note'},'每句是獨立的一段雜談，戰中隨機抽出，輪內不重複；每句要能單獨讀懂。'));
+    for(const key of ['briefing','knowledge','asides']){
+      const list=talk[key];if(!Array.isArray(list))continue;
+      m.append(el('h3',{},(TALK_LABEL[key]||key)+'（'+list.length+' 句）'));
+      list.forEach((line,i)=>{
+        const {box}=area(line,v=>{list[i]=v;},'#'+(i+1));
+        const row=el('div',{class:'row'});
+        row.append(el('button',{type:'button',onclick:()=>{if(list.length<=1){alert('至少要保留一句。');return;}list.splice(i,1);touch();render();}},'刪除這句'));
+        box.append(row);m.append(box);
+      });
+      m.append(el('button',{type:'button',onclick:()=>{list.push('');touch();render();}},'＋ 新增一句'));
+    }
+    if(typeof talk.personality==='string')m.append(area(talk.personality,v=>{talk.personality=v;},'角色個性說明').box);
+  }
+  if(!any)m.append(el('p',{class:'empty'},'這個劇本沒有戰中雜談設定。'));
+}
+function renderAVG(m){
+  const scenes=state.interludes?.scenes;
+  if(!scenes){m.append(el('p',{class:'empty'},'這個劇本沒有戰中 AVG。'));return;}
+  for(const [sid,scene] of Object.entries(scenes)){
+    m.append(el('h2',{},'戰中 AVG：'+(scene.title||sid)));
+    m.append(el('p',{class:'note'},'選項的好感度加減（＋1／0／−1）屬於結構，這裡不能改；其他文字都可以改。'));
+    const order=(chapter)=>{const seen=[],q=[chapter.start];
+      while(q.length){const id=q.shift();if(seen.includes(id)||!scene.nodes[id])continue;seen.push(id);const n=scene.nodes[id];
+        if(n.choices)n.choices.forEach(c=>q.push(c.to));else if(n.next)q.push(n.next);}
+      return seen;};
+    const chapters=scene.chapters||[{title:scene.title,start:scene.start}];
+    chapters.forEach((chapter,ci)=>{
+      m.append(el('h3',{},'第 '+(ci+1)+' 段'));
+      const ti=el('input',{type:'text'});ti.value=chapter.title||'';ti.oninput=()=>{chapter.title=ti.value;touch();};
+      m.append(el('div',{class:'item'},el('label',{},'段落標題'),ti));
+      order(chapter).forEach((id,k)=>{
+        const n=scene.nodes[id];
+        const {box}=area(n.text,v=>{n.text=v;},(k+1)+'．'+id+(n.choices?'（選項點）':''));
+        (n.choices||[]).forEach(c=>{
+          const inp=el('input',{type:'text'});inp.value=c.label;inp.oninput=()=>{c.label=inp.value;touch();};
+          box.append(el('div',{class:'choice'},el('span',{},'選項'),inp,el('span',{class:'d'},'好感 '+(c.affectionDelta>0?'+':'')+c.affectionDelta+' → '+c.to)));
+        });
+        m.append(box);
+      });
+    });
+  }
+}
+function render(){
+  for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-selected',String(b.dataset.tab===tab));
+  const m=$('#main');m.replaceChildren();
+  if(!state)return;
+  ({story:renderStory,talk:renderTalk,avg:renderAVG})[tab](m);
+}
+function download(name,obj){
+  const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)+'\n'],{type:'application/json'})),download:name});
+  document.body.append(a);a.click();a.remove();
+}
+$('#tabs').onclick=e=>{const t=e.target.closest('button');if(!t)return;tab=t.dataset.tab;render();};
+$('#scenario').onchange=e=>load(e.target.value);
+$('#save').onclick=()=>{clearTimeout(saveTimer);persist();};
+$('#export-config').onclick=()=>download('campaign.json',state.config);
+$('#export-interlude').onclick=()=>{if(!state.interludes){alert('這個劇本沒有戰中 AVG。');return;}download('interlude.json',state.interludes);};
+$('#reset').onclick=()=>{
+  if(!confirm('把「'+cur.title+'」還原成原稿？本機草稿會被刪除。'))return;
+  try{localStorage.removeItem(KEY(cur.id));}catch(e){}
+  state.config=clone(state.orig.config);state.interludes=state.orig.interludes&&clone(state.orig.interludes);
+  setStatus('已還原成原稿');render();
+};
+$('#import').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{
+  for(const f of e.target.files){
+    try{const j=JSON.parse(await f.text());
+      if(j.format==='dispatch-campaign')state.config=j;else if(j.scenes)state.interludes=j;else throw Error('不是戰役或戰中 AVG 的 JSON');
+    }catch(err){alert(f.name+'：'+err.message);}
+  }
+  e.target.value='';touch();render();
+};
+(async()=>{
+  try{
+    catalog=await getJSON(BASE+'scenarios/catalog.json');
+    const sel=$('#scenario');
+    for(const c of catalog)sel.append(el('option',{value:c.id},c.title));
+    const want=new URLSearchParams(location.search).get('s');
+    if(want&&catalog.some(c=>c.id===want))sel.value=want;
+    await load(sel.value);
+  }catch(err){$('#main').replaceChildren(el('p',{class:'empty'},'載入失敗：'+err.message));}
+})();
+</script>
+</body>
+</html>
