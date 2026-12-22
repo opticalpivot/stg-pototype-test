@@ -3846,7 +3846,7 @@ function drawTerrainArt(c,flat) {
       if(sh){c.save();c.globalAlpha=p.shadow*e;c.drawImage(sh,dx+(5+sway*5)*l.depth*e*px,dy+(9*l.depth+2)*e*px,900,620);c.restore();}
     }
     c.drawImage(l.img,dx,dy,900,620);
-    if(p.spec>0&&e>.01){const sc=layerSpec(l,p,sway,e);if(sc){c.save();c.globalAlpha=Math.min(1,p.spec*e);c.drawImage(sc,dx,dy,900,620);c.restore();}}
+    if(p.spec>0&&e>.01){const sc=layerSpec(l,p,sway,e);if(sc){c.save();c.globalCompositeOperation='overlay';c.globalAlpha=Math.min(1,p.spec*e);c.drawImage(sc,dx,dy,900,620);c.restore();}}
   }
 }
 // Cut-out layers (trees, villages, hills) get only the shared sweeping sheen band (same band as the ground), masked by their own alpha.
@@ -3858,7 +3858,7 @@ function layerSpec(l,p,sway,e) {
   const S=l.sp;if(Math.abs(sway-S.k)<.012)return S.cv;
   S.k=sway;const g=S.cv.getContext('2d'),im=g.createImageData(S.w,S.h),d=im.data;
   for(let i=0;i<S.w*S.h;i++){const o=i*4,al=S.a[i];if(al<.02){d[o+3]=0;continue;}
-    const u=(i%S.w)/S.w+.25*Math.floor(i/S.w)/S.h-(.5+.3*sway),sheen=Math.exp(-u*u/.018)*.45;
+    const u=(i%S.w)/S.w+.25*Math.floor(i/S.w)/S.h-(.5+.3*sway),sheen=Math.exp(-u*u/.008)*.7;
     d[o]=255;d[o+1]=244;d[o+2]=214;d[o+3]=Math.min(255,sheen*al*255);}
   g.putImageData(im,0,0);return S.cv;
 }
@@ -3904,11 +3904,11 @@ function drawReliefGround(c,ground,hf,p,e,sway,px) {
       const W=hf.w,H=hf.h,g2=specCanvas.getContext('2d'),sp=g2.createImageData(W,H),d=sp.data,L=Math.cos(az)*.7,M=Math.sin(az)*.7,Z=.62;
       const hx=L+vx,hy=M+vy,hz=Z+.8,hl=1/Math.hypot(hx,hy,hz),gain=p.specGain||1.6;
       for(let i=0;i<W*H;i++){const gx=hf.nx[i],gy=hf.ny[i],nd=(-gx*hx-gy*hy+hz)*hl/Math.sqrt(gx*gx+gy*gy+1),q=Math.pow(Math.max(0,nd),16),o=i*4;
-        const u=(i%W)/W+.25*Math.floor(i/W)/H-(.5+.3*sway),sheen=Math.exp(-u*u/.018)*(.5+.5*hf.f[i])*.3;   // a soft diagonal band that sweeps sideways with the camera, brighter on high ground
+        const u=(i%W)/W+.25*Math.floor(i/W)/H-(.5+.3*sway),sheen=Math.exp(-u*u/.008)*(.5+.5*hf.f[i])*.6;   // a soft diagonal band that sweeps sideways with the camera, brighter on high ground
         d[o]=255;d[o+1]=244;d[o+2]=214;d[o+3]=Math.min(255,(q*gain+sheen)*255);}
       g2.putImageData(sp,0,0);
     }
-    c.save();c.globalAlpha=Math.min(1,p.spec*e);c.imageSmoothingEnabled=true;c.drawImage(specCanvas,0,0,900,620);c.restore();}
+    c.save();c.globalCompositeOperation='overlay';c.globalAlpha=Math.min(1,p.spec*e);c.imageSmoothingEnabled=true;c.drawImage(specCanvas,0,0,900,620);c.restore();}
 }
 let focusBuf=null,focusBufCtx=null;
 function draw() {
