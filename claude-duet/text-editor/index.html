@@ -65,12 +65,18 @@ function stamp(){const d=new Date();return d.toLocaleTimeString('zh-TW',{hour12:
 async function getJSON(url){const r=await fetch(url);if(!r.ok)throw Error(url+'：HTTP '+r.status);return r.json();}
 function clone(o){return JSON.parse(JSON.stringify(o));}
 
+let loadSeq=0;
 async function load(id){
-  cur=catalog.find(c=>c.id===id);
+  flush();
+  const mine=++loadSeq;
+  cur=null;state=null;
+  const target=catalog.find(c=>c.id===id);
   setStatus('讀取中…');
   const [config,interludes]=await Promise.all([
-    getJSON(BASE+cur.config.split('?')[0]),
-    cur.interludes?getJSON(BASE+cur.interludes.split('?')[0]):Promise.resolve(null)]);
+    getJSON(BASE+target.config.split('?')[0]),
+    target.interludes?getJSON(BASE+target.interludes.split('?')[0]):Promise.resolve(null)]);
+  if(mine!==loadSeq)return;   // 連續切換時，只採用最後一次
+  cur=target;
   state={orig:{config:clone(config),interludes:interludes&&clone(interludes)},config,interludes};
   let draftNote='';
   try{
@@ -82,12 +88,18 @@ async function load(id){
   render();
 }
 function persist(){
+  clearTimeout(saveTimer);saveTimer=0;pendingSave=false;
+  if(!cur||!state)return;
   try{
     localStorage.setItem(KEY(cur.id),JSON.stringify({config:state.config,interludes:state.interludes,savedAt:stamp()}));
     setStatus('已存到本機 '+stamp());
   }catch(e){setStatus('無法寫入本機儲存空間：'+e.message);}
 }
-function touch(){setStatus('編輯中…');clearTimeout(saveTimer);saveTimer=setTimeout(persist,500);}
+let pendingSave=false;
+function touch(){setStatus('編輯中…');pendingSave=true;clearTimeout(saveTimer);saveTimer=setTimeout(persist,500);}
+// 切換劇本、離開頁面前，先把尚未儲存的修改寫進「目前這個劇本」；還原原稿時則取消待存。
+function flush(){if(pendingSave)persist();}
+function cancelPending(){clearTimeout(saveTimer);saveTimer=0;pendingSave=false;}
 
 function el(tag,props={},...kids){
   const e=document.createElement(tag);
@@ -181,11 +193,15 @@ function download(name,obj){
 }
 $('#tabs').onclick=e=>{const t=e.target.closest('button');if(!t)return;tab=t.dataset.tab;render();};
 $('#scenario').onchange=e=>load(e.target.value);
-$('#save').onclick=()=>{clearTimeout(saveTimer);persist();};
-$('#export-config').onclick=()=>download('campaign.json',state.config);
-$('#export-interlude').onclick=()=>{if(!state.interludes){alert('這個劇本沒有戰中 AVG。');return;}download('interlude.json',state.interludes);};
+addEventListener('pagehide',flush);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();});
+$('#save').onclick=()=>{persist();};
+$('#export-config').onclick=()=>state&&download('campaign.json',state.config);
+$('#export-interlude').onclick=()=>{if(!state)return;if(!state.interludes){alert('這個劇本沒有戰中 AVG。');return;}download('interlude.json',state.interludes);};
 $('#reset').onclick=()=>{
+  if(!state||!cur)return;
   if(!confirm('把「'+cur.title+'」還原成原稿？本機草稿會被刪除。'))return;
+  cancelPending();
   try{localStorage.removeItem(KEY(cur.id));}catch(e){}
   state.config=clone(state.orig.config);state.interludes=state.orig.interludes&&clone(state.orig.interludes);
   setStatus('已還原成原稿');render();
