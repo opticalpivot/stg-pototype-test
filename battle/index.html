@@ -2434,7 +2434,8 @@ function evaluate(m,game,dt,state={}){const s=m.scenario,units=game.units.filter
 state.points??=Object.create(null);const needed=new Set([...s.victory,...s.defeat].filter(r=>['capture','protect'].includes(r.type)).map(r=>r.target));
 for(const id of needed){const obj=m.objects.find(o=>o.id===id),p=world(m,obj),q=state.points[id]??={owner:obj.type==='base0'?0:obj.type==='base1'?1:null,progress:[0,0],captured:[0,0],lost:[false,false]};
 const radius=captureRadius(obj);
-const strength=[0,1].map(side=>live.filter(u=>u.side===side&&Math.hypot(u.x-p.x,u.y-p.y)<radius).reduce((t,u)=>t+u.n,0));
+const inside=live.filter(u=>Math.hypot(u.x-p.x,u.y-p.y)<radius), contested=inside.some(u=>u.engaged);
+const strength=[0,1].map(side=>contested?0:inside.filter(u=>u.side===side).reduce((t,u)=>t+u.n,0));
 for(const side of [0,1]){q.progress[side]=strength[side]>0&&strength[side]>strength[1-side]?q.progress[side]+dt:0;
 const limits=[...s.victory,...s.defeat].filter(r=>r.type==='capture'&&r.target===id&&r.side===side).map(r=>r.seconds);const threshold=limits.length?Math.min(...limits):35;
 if(q.progress[side]>=threshold){q.owner=side;q.lost[1-side]=true;q.captured[side]=Math.max(q.captured[side],q.progress[side]);q.captured[1-side]=0;}}}
@@ -4331,7 +4332,40 @@ g.units.push(...[0,1].flatMap(side=>[0,1,2].map(i=>unit((side?'es':'ps')+i,side,
 const originalTerrainFactor=terrainFactor;terrainFactor=function(p){return activeScenario?SCENARIO.speed(activeScenario,p)*.6:originalTerrainFactor(p);};
 const originalSight=sightRange;sightRange=function(scout,p){if(!activeScenario)return originalSight(scout,p);const q=SCENARIO.cell(activeScenario,p),ch=activeScenario.terrain[q.y][q.x];return SIGHT[scout?'scout':'troop'][ch==='f'||ch==='v'?'forest':'open'];};
 const originalVisible=visibleEnemies;visibleEnemies=function(u){const list=originalVisible(u);if(!activeScenario)return list;return list.filter(v=>{const n=Math.ceil(dist(u,v)/10);for(let i=1;i<n;i++){const q=SCENARIO.cell(activeScenario,{x:u.x+(v.x-u.x)*i/n,y:u.y+(v.y-u.y)*i/n});const a=SCENARIO.cell(activeScenario,u),b=SCENARIO.cell(activeScenario,v);if((q.x!==a.x||q.y!==a.y)&&(q.x!==b.x||q.y!==b.y)&&['f','v'].includes(activeScenario.terrain[q.y][q.x]))return false;}return true;});};
-const originalMove=moveUnit;moveUnit=function(u,dt){if(!activeScenario||!u.target||u.n<=0||u.engaged||u.escaped)return originalMove(u,dt);const goal={...u.target},goalCell=SCENARIO.cell(activeScenario,goal),key=goalCell.x+','+goalCell.y;
+// Grid-space traffic: maintain the existing friendly token gap rather than pushing moving
+// tokens apart every frame. When a path is blocked, route around occupied grid cells.
+function gridPeers(u){return activeTroops().filter(v=>v.side===u.side&&v.id!==u.id);}
+function gridStepClear(u,next){
+ if(!SCENARIO.directPassable(activeScenario,u,next))return false;
+ return gridPeers(u).every(v=>{
+  const before=dist(u,v),after=dist(next,v);
+  return after>=TROOP_GAP-.01 || (before<TROOP_GAP && after>before+.00001);
+ });
+}
+function gridDetour(u,goal){
+ const m=activeScenario,peers=gridPeers(u),start=SCENARIO.cell(m,u),w=900/m.cols,h=620/m.rows;
+ const terrain=m.terrain.map((row,y)=>[...row].map((ch,x)=>{
+  if(x===start.x&&y===start.y)return ch;
+  return peers.some(v=>dist(v,SCENARIO.world(m,{x,y}))<TROOP_GAP+Math.min(w,h)*.15)?'~':ch;
+ }).join(''));
+ const masked={...m,terrain},goalBlocked=!SCENARIO.speed(masked,goal);
+ const candidates=goalBlocked?[]:[goal];
+ if(goalBlocked){
+  const gc=SCENARIO.cell(m,goal);
+  for(let y=Math.max(0,gc.y-2);y<=Math.min(m.rows-1,gc.y+2);y++)
+   for(let x=Math.max(0,gc.x-2);x<=Math.min(m.cols-1,gc.x+2);x++){
+    const p=SCENARIO.world(m,{x,y});
+    if(dist(goal,p)<=TROOP_GAP*1.45&&SCENARIO.speed(masked,p))candidates.push(p);
+   }
+  candidates.sort((a,b)=>dist(a,goal)+dist(a,u)*.15-dist(b,goal)-dist(b,u)*.15);
+ }
+ for(const endpoint of candidates){
+  const route=SCENARIO.route(masked,u,endpoint);
+  if(route?.length)return {route,endpoint};
+ }
+ return null;
+}
+const originalMove=moveUnit;function previousGridMove(u,dt){if(!activeScenario||!u.target||u.n<=0||u.engaged||u.escaped)return originalMove(u,dt);const goal={...u.target},goalCell=SCENARIO.cell(activeScenario,goal),key=goalCell.x+','+goalCell.y;
 if(u.directOrder&&u.planGoal&&!u.routing&&['移動','固守'].includes(u.task)&&dist(u.planGoal,goal)<.01){
   const speed=1.5*terrainFactor(u)*troopMoveFactor(u),distance=dist(u,goal);
   const fraction=distance?Math.min(1,speed*dt/distance):0;
@@ -4346,7 +4380,70 @@ while(u.gridRoute.length&&dist(u,u.gridRoute[0])<.01)u.gridRoute.shift();
 if(u.gridRoute.length<=1)return originalMove(u,dt);
 const p=u.gridRoute[0],d=dist(u,p),speed=(u.scout?5:u.withdrawing?3:u.routing?2.3:1.5)*terrainFactor(u)*troopMoveFactor(u),travel=Math.min(d,speed*dt);
 if(d){u.x+=(p.x-u.x)/d*travel;u.y+=(p.y-u.y)/d*travel;}if(travel>=d)u.gridRoute.shift();};
-const originalSeparate=separateTroops;separateTroops=function(dt){if(!activeScenario)return originalSeparate(dt);const positions=game.units.map(u=>({x:u.x,y:u.y}));originalSeparate(dt);game.units.forEach((u,i)=>{if(!SCENARIO.speed(activeScenario,u))Object.assign(u,positions[i]);});};
+
+moveUnit=function(u,dt){
+ if(!activeScenario||!u.target||u.n<=0||u.engaged||u.escaped||u.scout||u.routing||u.withdrawing)return previousGridMove(u,dt);
+ const goal={...u.target},goalCell=SCENARIO.cell(activeScenario,goal),key=goalCell.x+','+goalCell.y;
+ const traffic=true;
+ if(u.directOrder&&u.planGoal&&['移動','固守'].includes(u.task)&&dist(u.planGoal,goal)<.01){
+  const d=dist(u,goal),travel=Math.min(d,1.5*terrainFactor(u)*troopMoveFactor(u)*dt);
+  const next=d?{x:u.x+(goal.x-u.x)*travel/d,y:u.y+(goal.y-u.y)*travel/d}:goal;
+  if(!SCENARIO.directPassable(activeScenario,u,next))return previousGridMove(u,dt);
+  if(gridStepClear(u,next))return previousGridMove(u,dt);
+  // A friendly token blocks the exact direct order; detour using the existing best-path route.
+  u.directOrder=false;u.gridGoal=null;
+ }
+ if(u.gridGoal!==key){u.gridGoal=key;u.gridRoute=null;u.gridTrafficEnd=null;u.gridRetryAt=0;}
+ if(!u.gridRoute){
+  u.gridRoute=SCENARIO.route(activeScenario,u,goal);
+  if(!u.gridRoute){u.target=null;u.task='路線受阻';u.receipt={seq:u.activeOrderSeq,ok:false,reason:'無法找到可通行路線'};sendReport(u,[]);return;}
+ }
+ const endpoint=u.gridTrafficEnd||goal;
+ while(u.gridRoute.length&&dist(u,u.gridRoute[0])<.01)u.gridRoute.shift();
+ const point=u.gridRoute[0]||endpoint,d=dist(u,point),
+ speed=(u.scout?5:u.withdrawing?3:u.routing?2.3:1.5)*terrainFactor(u)*troopMoveFactor(u),
+ travel=Math.min(d,speed*dt),next=d?{x:u.x+(point.x-u.x)*travel/d,y:u.y+(point.y-u.y)*travel/d}:{x:u.x,y:u.y};
+ if(traffic && !gridStepClear(u,next)){
+  if(game.time>=(u.gridRetryAt||0)){
+   u.gridRetryAt=game.time+2;
+   const detour=gridDetour(u,goal);
+   if(detour){u.gridRoute=detour.route;u.gridTrafficEnd=detour.endpoint;}
+  }
+  return;
+ }
+ if(!u.gridTrafficEnd&&u.gridRoute.length<=1&&dist(u,goal)<=speed*dt)return originalMove(u,dt);
+ if(d){u.x=next.x;u.y=next.y;}
+ if(travel>=d&&u.gridRoute.length)u.gridRoute.shift();
+ if(!u.gridRoute.length&&dist(u,endpoint)<.01){
+  if(u.gridTrafficEnd&&dist(endpoint,goal)>.01&&traffic){
+   // Intended point is occupied; settle at a free nearby position, report actual coordinates.
+   u.target=null;u.gridTrafficEnd=null;u.gridRoute=null;u.task='已抵達';
+   u.arrival={seq:u.activeOrderSeq,target:{...goal},at:game.time};sendReport(u,visibleEnemies(u));
+  }else originalMove(u,dt);
+ }
+};
+const originalSeparate=separateTroops;separateTroops=function(dt){
+ if(!activeScenario)return originalSeparate(dt);
+ const troops=activeTroops();
+ for(let i=0;i<troops.length;i++)for(let j=i+1;j<troops.length;j++){
+  const a=troops[i],b=troops[j],d=dist(a,b);
+  if(a.side!==b.side||d>=TROOP_GAP-.01||a.engaged&&b.engaged)continue;
+  const angle=d<.01?(a.id.charCodeAt(1)+b.id.charCodeAt(1))%628/100:Math.atan2(a.y-b.y,a.x-b.x);
+  const amt=Math.min(TROOP_GAP-d,2*SEPARATION_SPEED*dt),wa=a.engaged?0:b.engaged?1:.5;
+  const move=(u,sign,weight)=>{
+   if(!weight)return;
+   const p={x:u.x+sign*Math.cos(angle)*amt*weight,y:u.y+sign*Math.sin(angle)*amt*weight};
+   if(gridStepClear(u,p))Object.assign(u,p);
+  };
+  move(a,1,wa);move(b,-1,1-wa);
+ }
+};
+const originalReform= reformUnit;
+reformUnit=function(id){
+ const u=game.units.find(v=>v.id===id);
+ if(activeScenario&&u&&gridPeers(u).some(v=>dist(u,v)<TROOP_GAP)){if(u.side===0)toast('本陣整隊位置被佔用，請稍候');return false;}
+ return originalReform(id);
+};
 const originalRoadOrder=issueRoadOrder;issueRoadOrder=function(u,goal,task,known){return activeScenario?issue(u,goal,task||'移動'):originalRoadOrder(u,goal,task,known);};
 const originalIssue=issue;issue=function(u,target,task,routeMode){if(!u)return false;if(activeScenario){const known=game.own[u.side][u.id];const direct=u.side===0&&!u.scout&&['移動','固守'].includes(task)&&routeMode==='direct';const reachable=direct?SCENARIO.directPassable(activeScenario,known||u,target):SCENARIO.route(activeScenario,known||u,target);if(!reachable){if(u.side===0)toast(direct?'直線路徑受阻，請改用最佳路徑':'目標在水域或沒有可通行路線');return false;}}return originalIssue(u,target,task,routeMode);};
 // The scenario grid remains authoritative. AI artwork is only a decorative ground layer.

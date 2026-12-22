@@ -66,7 +66,8 @@ function evaluate(m,game,dt,state={}){const s=m.scenario,units=game.units.filter
 state.points??=Object.create(null);const needed=new Set([...s.victory,...s.defeat].filter(r=>['capture','protect'].includes(r.type)).map(r=>r.target));
 for(const id of needed){const obj=m.objects.find(o=>o.id===id),p=world(m,obj),q=state.points[id]??={owner:obj.type==='base0'?0:obj.type==='base1'?1:null,progress:[0,0],captured:[0,0],lost:[false,false]};
 const radius=captureRadius(obj);
-const strength=[0,1].map(side=>live.filter(u=>u.side===side&&Math.hypot(u.x-p.x,u.y-p.y)<radius).reduce((t,u)=>t+u.n,0));
+const inside=live.filter(u=>Math.hypot(u.x-p.x,u.y-p.y)<radius), contested=inside.some(u=>u.engaged);
+const strength=[0,1].map(side=>contested?0:inside.filter(u=>u.side===side).reduce((t,u)=>t+u.n,0));
 for(const side of [0,1]){q.progress[side]=strength[side]>0&&strength[side]>strength[1-side]?q.progress[side]+dt:0;
 const limits=[...s.victory,...s.defeat].filter(r=>r.type==='capture'&&r.target===id&&r.side===side).map(r=>r.seconds);const threshold=limits.length?Math.min(...limits):35;
 if(q.progress[side]>=threshold){q.owner=side;q.lost[1-side]=true;q.captured[side]=Math.max(q.captured[side],q.progress[side]);q.captured[1-side]=0;}}}
