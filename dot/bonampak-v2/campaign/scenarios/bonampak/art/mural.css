@@ -1,0 +1,33 @@
+/* Bonampak painted wall register, v2; scoped to the fourth scenario. */
+body[data-campaign-theme="bonampak"]{
+ --mu-plaster:#f2dbb2;--mu-ink:#2a201a;--mu-rule:#6d3829;--mu-jade:#225850;--mu-red:#803629;--panel:#f2dbb2;--gold:#682e25;
+ --mu-texture:url("paper.webp");background:#3b2d29;color:var(--mu-ink);font-family:"Noto Serif TC",Georgia,serif
+}
+body[data-campaign-theme="bonampak"] :is(header,dialog,#feed,#reports,#sheet,#cmdbar,#rail,#dlg,#strip,#bubble,#end-card,#replay-top,#replay-side,#replay-events,.avg-box,.avg-card,.avg-panel,.avg-map-cap,.finish),
+body[data-campaign-theme="bonampak"] #karin-avg .karin-script{background:var(--mu-plaster) var(--mu-texture) center/cover!important;color:var(--mu-ink)!important;border-color:var(--mu-rule)!important;border-radius:2px!important;text-shadow:none!important}
+body[data-campaign-theme="bonampak"] :is(header,#sheet,#replay-top,.avg-box,.karin-script){border-block-start:5px solid var(--mu-red)!important;border-block-end:3px solid var(--mu-jade)!important}
+body[data-campaign-theme="bonampak"] :is(.avg-text,.avg-text.narr,.avg-prompt,#adj-name,#adj-text,#dlg-text,.rep-t,#reports::before,#stage-name,.karin-name,.karin-cue,#dlg-meta,#dlg-nav,#sheet small,#sheet p,#sheet summary,#sheet h3,#log p,.order-row strong,.empty,#replay-time,#replay-scouts,#end-text,#mission-status,.cap){color:var(--mu-ink)!important;text-shadow:none!important}
+body[data-campaign-theme="bonampak"] :is(button:not(:where(#advance[data-reminder="gold"])),.file-button,.chip,#clock,#pause-pill,#phase,.avg-btn,.avg-choice){background:#edcca1!important;color:#2a201a!important;border:1px solid var(--mu-rule)!important;border-radius:2px;text-shadow:none!important;box-shadow:none!important}
+body[data-campaign-theme="bonampak"] :is(button.primary:not(:where(#advance[data-reminder="gold"])),button.active:not(:where(#advance[data-reminder="gold"])),#start-replay,.avg-name,#pause-pill[data-phase="running"],#rep-toggle){background:var(--mu-jade)!important;color:#fff6e8!important;border-color:#183e37!important}
+body[data-campaign-theme="bonampak"] :is(#phase,.avg-name,#pause-pill[data-phase="paused"]){background:var(--mu-red)!important;color:#fff7e5!important;border-color:#5d281f!important}
+body[data-campaign-theme="bonampak"] :is(#karin-launch .karin-caption,#karin-avg .karin-affection){background:#392921!important;color:#fff3d8!important;border-color:#b07748!important}
+body[data-campaign-theme="bonampak"] .chip .cm{color:inherit!important;opacity:1}
+body[data-campaign-theme="bonampak"] .rep{background:#f9e7c6!important;color:#2a201a!important;border-left-color:var(--mu-jade)!important}
+body[data-campaign-theme="bonampak"] .rep.urgent{border-left-color:var(--mu-red)!important}
+body[data-campaign-theme="bonampak"] .avg .avg-ch img{border:0!important;box-shadow:none!important;filter:none!important}
+body[data-campaign-theme="bonampak"] .avg[data-style="ancient-japan"] .avg-bg{filter:none}
+body[data-campaign-theme="bonampak"] #karin-avg{border:3px solid var(--mu-jade);border-radius:2px}
+body[data-campaign-theme="bonampak"] #karin-avg .karin-speech{color:#2a201a;text-shadow:none}
+body[data-campaign-theme="bonampak"] #karin-avg [data-status]{color:#fff5db!important;text-shadow:none!important}
+body[data-campaign-theme="bonampak"] button:focus-visible{outline:3px solid #803629!important}
+body[data-campaign-theme="bonampak"] :is(#command-dock,#desktop-tools,#adjbox,#mission-status,#landmark-tooltip,#ledger,#hint-text){background:#f2dbb2 var(--mu-texture) center/cover!important;color:#2a201a!important;border-color:#6d3829!important}
+body[data-campaign-theme="bonampak"] #karin-launch{background:#392921 var(--interlude-image,none) center/cover!important;border:2px solid #803629!important}
+body[data-campaign-theme="bonampak"] #karin-launch meter{accent-color:#b75d36}
+body[data-campaign-theme="bonampak"] :is(.avg-choice:hover,.karin-choices button:hover){background:#225850!important;color:#fff7e5!important}
+body[data-campaign-theme="bonampak"] #sheet :is(.order-row.confirmed strong,.order-row strong){color:#225850!important}
+body[data-campaign-theme="bonampak"] #bubble::after{background:#f2dbb2;border-color:#6d3829}
+
+/* Keep the painted figures flat, not lit like modern character sprites. */
+body[data-campaign-theme="bonampak"] #karin-avg .karin-cast img{filter:none!important}
+body[data-campaign-theme="bonampak"] #karin-avg .karin-script{box-shadow:none!important}
+body[data-campaign-theme="bonampak"] :is(header,#sheet,#replay-top,.avg-box,.karin-script){border-block-start:5px double var(--mu-red)!important;border-block-end:3px double var(--mu-jade)!important}

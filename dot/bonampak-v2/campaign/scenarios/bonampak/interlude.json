@@ -1,0 +1,717 @@
+{
+  "version": 1,
+  "scenes": {
+    "battle": {
+      "title": "薄灰泥上的三扇門",
+      "background": "scenarios/bonampak/art/camp.webp",
+      "lead": "karin",
+      "characters": {
+        "karin": {
+          "name": "札記書記 伊希 (夏凜)",
+          "image": "scenarios/bonampak/portraits/karin.webp"
+        }
+      },
+      "start": "rooms-a1",
+      "nodes": {
+        "rooms-a1": {
+          "text": "你剛才有聽到外面那一下嗎？不是回報，是有人試了個鼓音。",
+          "next": "rooms-a2"
+        },
+        "rooms-a2": {
+          "text": "大家本來都在看路口，倒是有幾個人回頭。",
+          "next": "rooms-a3"
+        },
+        "rooms-a3": {
+          "text": "我想到博南帕克的第一間畫室，也有樂師。",
+          "next": "rooms-a4"
+        },
+        "rooms-a4": {
+          "text": "我們一提博南帕克就說「畫著打仗的地方」，結果連第一個房間都跳過了。",
+          "next": "rooms-a5"
+        },
+        "rooms-a5": {
+          "text": "那裡有三間房，各有不同的場面。",
+          "next": "rooms-a6"
+        },
+        "rooms-a6": {
+          "text": "第一間有華麗的衣服、宮廷人物，還有人吹奏、打節拍。",
+          "next": "rooms-a7"
+        },
+        "rooms-a7": {
+          "text": "畫上的人沒有排成名單。有人朝主角看，也有人根本沒看他。",
+          "next": "rooms-a8"
+        },
+        "rooms-a8": {
+          "text": "我以前會先找站得最高的人。快，至少知道從哪裡看起。",
+          "next": "rooms-a9"
+        },
+        "rooms-a9": {
+          "text": "有一次我往邊上看，才注意到有樂師得一直把手舉著。",
+          "next": "rooms-a10"
+        },
+        "rooms-a10": {
+          "text": "畫上看不出他累不累。要是整面牆只能留下一個人，我反而會想留他。",
+          "next": "rooms-a11"
+        },
+        "rooms-a11": {
+          "text": "傳令聽了說，第一個應該畫在入口，免得人走進去不曉得該看哪裡。",
+          "next": "rooms-a12"
+        },
+        "rooms-a12": {
+          "text": "也合理。先讓人看懂，才留得住人。",
+          "next": "rooms-a13"
+        },
+        "rooms-a13": {
+          "text": "就試想一下吧。一扇門，推開只夠你先看一個地方。",
+          "next": "rooms-a14"
+        },
+        "rooms-a14": {
+          "text": "你會先指給同行的人看哪裡？",
+          "choices": [
+            {
+              "label": "指給他看正在演奏的人。",
+              "to": "rooms-ba14x0n1",
+              "affectionDelta": 1
+            },
+            {
+              "label": "先認出主持儀式的人，再看旁邊。",
+              "to": "rooms-ba14x1n1",
+              "affectionDelta": 0
+            },
+            {
+              "label": "看懂最重要的人就夠了。",
+              "to": "rooms-ba14x2n1",
+              "affectionDelta": -1
+            }
+          ]
+        },
+        "rooms-ba14x0n1": {
+          "text": "我也想看那裡。手裡的工作，有時比衣服還容易先看明白。",
+          "next": "rooms-ba14x0n2"
+        },
+        "rooms-ba14x0n2": {
+          "text": "樂師不一定有名字，卻不是景物。看到他，這場事就有了聲音。",
+          "next": "rooms-ba14x0n3"
+        },
+        "rooms-ba14x0n3": {
+          "text": "等等，我不是說他演奏得好。從畫上可聽不出來。",
+          "next": "rooms-ba14x0n4"
+        },
+        "rooms-ba14x0n4": {
+          "text": "我們可以問他在做什麼，不必替他補個悲喜的故事。",
+          "next": "rooms-ba14x0n5"
+        },
+        "rooms-ba14x0n5": {
+          "text": "下次遇到站在邊上等的人，我可能也會先問他在等什麼。",
+          "next": "rooms-c1"
+        },
+        "rooms-ba14x1n1": {
+          "text": "先找大家都朝哪裡看，確實比較快。",
+          "next": "rooms-ba14x1n2"
+        },
+        "rooms-ba14x1n2": {
+          "text": "有了場面的中心，才好看其他人在配合誰。",
+          "next": "rooms-ba14x1n3"
+        },
+        "rooms-ba14x1n3": {
+          "text": "我會提醒同行的人別太快離開。認出主角後，還有很多東西值得停一下。",
+          "next": "rooms-ba14x1n4"
+        },
+        "rooms-ba14x1n4": {
+          "text": "同一面牆，從上往下看跟從邊上往內看，不太一樣。",
+          "next": "rooms-ba14x1n5"
+        },
+        "rooms-ba14x1n5": {
+          "text": "第一眼留給他挑，第二眼再換我來。",
+          "next": "rooms-c1"
+        },
+        "rooms-ba14x2n1": {
+          "text": "如果只剩半刻，這樣做我懂。",
+          "next": "rooms-ba14x2n2"
+        },
+        "rooms-ba14x2n2": {
+          "text": "不過我不太想替別人決定哪裡看了也沒用。",
+          "next": "rooms-ba14x2n3"
+        },
+        "rooms-ba14x2n3": {
+          "text": "傳令也沒站在廣場中間。他不回來，我們剛才那句話就還沒人收到。",
+          "next": "rooms-ba14x2n4"
+        },
+        "rooms-ba14x2n4": {
+          "text": "畫裡不一定記得他的名字，他做的事也不會因此不存在。",
+          "next": "rooms-ba14x2n5"
+        },
+        "rooms-ba14x2n5": {
+          "text": "不用跟我看同一處。離開前再看一眼，也許就改主意了。",
+          "next": "rooms-c1"
+        },
+        "rooms-c1": {
+          "text": "第二間才是大幅的交戰，人都往不同方向擠。",
+          "next": "rooms-c2"
+        },
+        "rooms-c2": {
+          "text": "第一間我會在衣服前停留。第二間卻會注意到畫面下邊的人。",
+          "next": "rooms-c3"
+        },
+        "rooms-c3": {
+          "text": "分開看，和看完第一間再走進第二間，感覺不一樣。",
+          "next": "rooms-c4"
+        },
+        "rooms-c4": {
+          "text": "我不是說宮廷表演就是為了打一場仗。畫上沒這樣交代。",
+          "next": "rooms-c5"
+        },
+        "rooms-c5": {
+          "text": "只是這組牆畫選擇把兩種畫面都留下。這一點，我們看得到。",
+          "next": "rooms-c6"
+        },
+        "rooms-c6": {
+          "text": "第三間也不只是收尾。有階梯、有人聚集、有人正在舞動。",
+          "next": "rooms-c7"
+        },
+        "rooms-c7": {
+          "text": "標成戰前、戰中、戰後，讀起來很順。但事情真的照那樣發生過嗎？我不敢說。",
+          "next": "rooms-c8"
+        },
+        "rooms-c8": {
+          "text": "有些日期從銘文讀得出來。有人物的名字，卻沒寫每個旁觀者的心情。",
+          "next": "rooms-c9"
+        },
+        "rooms-c9": {
+          "text": "如果太想把三間讀成整齊故事，缺掉的幾句，很容易是自己偷偷補的。",
+          "next": "rooms-c10"
+        },
+        "rooms-c10": {
+          "text": "我寫紀錄也會犯這個錯。回頭一順，沒人說過的話竟然接得很自然。",
+          "next": "rooms-c11"
+        },
+        "rooms-c11": {
+          "text": "所以看到的先圈起來，自己的想法另外留一行。",
+          "next": "rooms-c12"
+        },
+        "rooms-c12": {
+          "text": "假設門邊只准寫一句給下一位看，你會留哪一句？",
+          "choices": [
+            {
+              "label": "這組畫不只有交戰，去看看第一間。",
+              "to": "rooms-bc12x0n1",
+              "affectionDelta": 1
+            },
+            {
+              "label": "先記下三間不同，其他問題留著。",
+              "to": "rooms-bc12x1n1",
+              "affectionDelta": 0
+            }
+          ]
+        },
+        "rooms-bc12x0n1": {
+          "text": "好。這句很短，也沒替下一位把話說完。",
+          "next": "rooms-bc12x0n2"
+        },
+        "rooms-bc12x0n2": {
+          "text": "他若先看到深色衣服，而不是樂器，那也很好。",
+          "next": "rooms-bc12x0n3"
+        },
+        "rooms-bc12x0n3": {
+          "text": "提醒他停一停就夠了，不必指定他非得同意我。",
+          "next": "rooms-e1"
+        },
+        "rooms-bc12x1n1": {
+          "text": "這也可以。想不出解答的地方，不必硬補。",
+          "next": "rooms-bc12x1n2"
+        },
+        "rooms-bc12x1n2": {
+          "text": "下次只記得房間不只一間，也已經多看見一點。",
+          "next": "rooms-bc12x1n3"
+        },
+        "rooms-bc12x1n3": {
+          "text": "那我替你把其他問題那格留白。",
+          "next": "rooms-e1"
+        },
+        "rooms-e1": {
+          "text": "外面大概又在等下一班人。鼓聲這次沒有響。",
+          "next": "rooms-e2"
+        },
+        "rooms-e2": {
+          "text": "下一回如果你想，我們再聊牆上被遮住的線。",
+          "next": "rooms-e3"
+        },
+        "rooms-e3": {
+          "text": "你要回去看圖也可以，我不會催你挑哪一邊。"
+        },
+        "plaster-a1": {
+          "text": "桌邊這片小灰泥乾了。我只是把掉在地上的撿起來看。",
+          "next": "plaster-a2"
+        },
+        "plaster-a2": {
+          "text": "遠看灰得很均勻，拿到亮處才注意到些細細的石粉。",
+          "next": "plaster-a3"
+        },
+        "plaster-a3": {
+          "text": "博南帕克的畫也不是找面石牆就直接畫人。",
+          "next": "plaster-a4"
+        },
+        "plaster-a4": {
+          "text": "研究者看過底層：石灰加石粉，先做出能上色的平面。",
+          "next": "plaster-a5"
+        },
+        "plaster-a5": {
+          "text": "我喜歡看藍綠落在赭紅旁邊。進了陰面，兩個顏色就不那麼容易分開。",
+          "next": "plaster-a6"
+        },
+        "plaster-a6": {
+          "text": "但現在看到的色，未必等於畫成那天的色。",
+          "next": "plaster-a7"
+        },
+        "plaster-a7": {
+          "text": "有些地方被鹽留下的白霧遮住，看著是灰白，其實下面或許還有線。",
+          "next": "plaster-a8"
+        },
+        "plaster-a8": {
+          "text": "隔著白霧想像，和確定下面畫了什麼，不是一件事。",
+          "next": "plaster-a9"
+        },
+        "plaster-a9": {
+          "text": "傳令剛用手指畫了條弧線，猜那地方有隻抬起來的手。",
+          "next": "plaster-a10"
+        },
+        "plaster-a10": {
+          "text": "他說，那隻手抬起來才像正在說話。講得很順。",
+          "next": "plaster-a11"
+        },
+        "plaster-a11": {
+          "text": "我問他，是真看到了筆畫，還是這個故事需要那隻手？",
+          "next": "plaster-a12"
+        },
+        "plaster-a12": {
+          "text": "他再看一眼。看得到一小段線；接成手，就不一定了。",
+          "next": "plaster-a13"
+        },
+        "plaster-a13": {
+          "text": "如果有張空紙，要畫份簡圖給朋友，那一段你會怎麼標？",
+          "next": "plaster-a14"
+        },
+        "plaster-a14": {
+          "text": "你幫我挑個記法吧。",
+          "choices": [
+            {
+              "label": "確定的先描，猜的改用虛線。",
+              "to": "plaster-ba14x0n1",
+              "affectionDelta": 1
+            },
+            {
+              "label": "只留看得見的，其餘不畫。",
+              "to": "plaster-ba14x1n1",
+              "affectionDelta": 0
+            },
+            {
+              "label": "直接接成手，這樣好懂。",
+              "to": "plaster-ba14x2n1",
+              "affectionDelta": -1
+            }
+          ]
+        },
+        "plaster-ba14x0n1": {
+          "text": "下個人一眼就能看出我們從哪裡開始猜。",
+          "next": "plaster-ba14x0n2"
+        },
+        "plaster-ba14x0n2": {
+          "text": "虛線不要跟原線一樣深，遠看不分，還是容易搞混。",
+          "next": "plaster-ba14x0n3"
+        },
+        "plaster-ba14x0n3": {
+          "text": "虛線也只是假設，不是說底下非得有這一筆。",
+          "next": "plaster-ba14x0n4"
+        },
+        "plaster-ba14x0n4": {
+          "text": "背面再寫未確定。不然轉手兩三次，記號的意思就跑掉了。",
+          "next": "plaster-ba14x0n5"
+        },
+        "plaster-ba14x0n5": {
+          "text": "你肯留下那點不整齊，我挺喜歡。",
+          "next": "plaster-c1"
+        },
+        "plaster-ba14x1n1": {
+          "text": "這樣不會把我們補的當成別人畫的。",
+          "next": "plaster-ba14x1n2"
+        },
+        "plaster-ba14x1n2": {
+          "text": "但我想做個小註記，免得人以為那裡原本就沒畫。",
+          "next": "plaster-ba14x1n3"
+        },
+        "plaster-ba14x1n3": {
+          "text": "看不清，和沒有，不是同一格。",
+          "next": "plaster-ba14x1n4"
+        },
+        "plaster-ba14x1n4": {
+          "text": "我把字寫在圖外，不擋旁邊的顏色。",
+          "next": "plaster-ba14x1n5"
+        },
+        "plaster-ba14x1n5": {
+          "text": "等換個角度再看，有新線才補。",
+          "next": "plaster-c1"
+        },
+        "plaster-ba14x2n1": {
+          "text": "畫成解說圖確實快，一眼就知道你怎麼想。",
+          "next": "plaster-ba14x2n2"
+        },
+        "plaster-ba14x2n2": {
+          "text": "但和原材料擺在一起時，得把「想像示意」寫得明顯一點。",
+          "next": "plaster-ba14x2n3"
+        },
+        "plaster-ba14x2n3": {
+          "text": "我不太想收到一張圖，看完才發現自己把作者搞錯。",
+          "next": "plaster-ba14x2n4"
+        },
+        "plaster-ba14x2n4": {
+          "text": "你畫的手可以很好看，但是那一筆仍是你的。",
+          "next": "plaster-ba14x2n5"
+        },
+        "plaster-ba14x2n5": {
+          "text": "等一下做兩張吧：一張記錄，一張說明。",
+          "next": "plaster-c1"
+        },
+        "plaster-c1": {
+          "text": "博南帕克有人照相也有人摹畫，修護時能把不同的記錄攤開比較。",
+          "next": "plaster-c2"
+        },
+        "plaster-c2": {
+          "text": "舊照可能保留如今更難看的地方；新觀察也可能看到以前讀漏的細節。",
+          "next": "plaster-c3"
+        },
+        "plaster-c3": {
+          "text": "不見得新的一律好，也不見得舊的一律真。",
+          "next": "plaster-c4"
+        },
+        "plaster-c4": {
+          "text": "同一道線在照片裡可能和陰影疊在一起，摹圖卻能刻意分開。",
+          "next": "plaster-c5"
+        },
+        "plaster-c5": {
+          "text": "摹圖有用，但有摹畫的人做的判斷。一張乾淨的圖，不一定就是原牆。",
+          "next": "plaster-c6"
+        },
+        "plaster-c6": {
+          "text": "修護也不是一次做完。分階段處理後，露出的細節能讓人重看人物。",
+          "next": "plaster-c7"
+        },
+        "plaster-c7": {
+          "text": "發現讀錯不丟臉。要是本來只看到白影，能修正才是好事。",
+          "next": "plaster-c8"
+        },
+        "plaster-c8": {
+          "text": "第一印象看得太快，我也會。",
+          "next": "plaster-c9"
+        },
+        "plaster-c9": {
+          "text": "剛才我說桌邊那塊全乾了。翻過來還是深色，只能說表面乾了。",
+          "next": "plaster-c10"
+        },
+        "plaster-c10": {
+          "text": "話稍長，卻不用讓後面的人來收拾我的省略。",
+          "next": "plaster-c11"
+        },
+        "plaster-c11": {
+          "text": "傳令沒把手畫完，只在旁邊留一個小點。",
+          "next": "plaster-c12"
+        },
+        "plaster-c12": {
+          "text": "如果他叫你回來看第二次，你怎麼答？",
+          "choices": [
+            {
+              "label": "好，我想看看哪一筆是我漏掉的。",
+              "to": "plaster-bc12x0n1",
+              "affectionDelta": 1
+            },
+            {
+              "label": "我先回去，有空再來看。",
+              "to": "plaster-bc12x1n1",
+              "affectionDelta": 0
+            }
+          ]
+        },
+        "plaster-bc12x0n1": {
+          "text": "好啊。別把先前那張藏起來，放在一起才看得出差別。",
+          "next": "plaster-bc12x0n2"
+        },
+        "plaster-bc12x0n2": {
+          "text": "先問這次到底看到新線，還是同一條線在光下看起來不同。",
+          "next": "plaster-bc12x0n3"
+        },
+        "plaster-bc12x0n3": {
+          "text": "最後要改的也許是我那一句，沒關係。",
+          "next": "plaster-e1"
+        },
+        "plaster-bc12x1n1": {
+          "text": "當然。不必每個看不清的地方今天全解決。",
+          "next": "plaster-bc12x1n2"
+        },
+        "plaster-bc12x1n2": {
+          "text": "我把這張壓在杯下，免得跟別張混一起。",
+          "next": "plaster-bc12x1n3"
+        },
+        "plaster-bc12x1n3": {
+          "text": "有新發現，我只告訴你變了哪一處。",
+          "next": "plaster-e1"
+        },
+        "plaster-e1": {
+          "text": "左邊放看到的，右邊放我們想到的。",
+          "next": "plaster-e2"
+        },
+        "plaster-e2": {
+          "text": "回去看圖時，也不用把每個模糊的位置都補成敵人。",
+          "next": "plaster-e3"
+        },
+        "plaster-e3": {
+          "text": "先讓下一封報告把能說的說完吧。"
+        },
+        "steps-a1": {
+          "text": "傳令回來沒先坐下。他繞去入口，確認門還開著。",
+          "next": "steps-a2"
+        },
+        "steps-a2": {
+          "text": "他說不想再聽見有人叫「那邊」。同一座臺地，從兩側都可以說是那邊。",
+          "next": "steps-a3"
+        },
+        "steps-a3": {
+          "text": "我請他指個人人看得到的地方。他指了階梯最下面一級。",
+          "next": "steps-a4"
+        },
+        "steps-a4": {
+          "text": "博南帕克的大廣場和高處建築，也用階梯分出不同高度。",
+          "next": "steps-a5"
+        },
+        "steps-a5": {
+          "text": "站在廣場上，眼睛自然往上。畫裡也會用高低安排人。",
+          "next": "steps-a6"
+        },
+        "steps-a6": {
+          "text": "第三間牆畫有階梯上的人物和舞者，有人得抬眼才看得見。",
+          "next": "steps-a7"
+        },
+        "steps-a7": {
+          "text": "但是畫得高，不等於他比旁人更知道下面發生了什麼。",
+          "next": "steps-a8"
+        },
+        "steps-a8": {
+          "text": "傳令說，他有次上了臺地只看到路轉彎的地方，樹底下還是看不清。",
+          "next": "steps-a9"
+        },
+        "steps-a9": {
+          "text": "我覺得有意思。他高人一截，說得最清楚的卻是哪裡看不見。",
+          "next": "steps-a10"
+        },
+        "steps-a10": {
+          "text": "這不是畫上的一句話。只是我把他講的記了下來。",
+          "next": "steps-a11"
+        },
+        "steps-a11": {
+          "text": "他來問，留在廣場的人怎麼知道他回來了。",
+          "next": "steps-a12"
+        },
+        "steps-a12": {
+          "text": "可以靠他自己喊，或留一個人等。兩種都有人得多做一點。",
+          "next": "steps-a13"
+        },
+        "steps-a13": {
+          "text": "他看著下面空的位置，又問一次：「我回來的時候，誰會在？」",
+          "next": "steps-a14"
+        },
+        "steps-a14": {
+          "text": "如果你在旁邊，你怎麼接？",
+          "choices": [
+            {
+              "label": "我會在這裡；看不清的也照實說。",
+              "to": "steps-ba14x0n1",
+              "affectionDelta": 1
+            },
+            {
+              "label": "約個替班的人，不全交給同一個。",
+              "to": "steps-ba14x1n1",
+              "affectionDelta": 0
+            },
+            {
+              "label": "只是回報，讓他自己找人就好。",
+              "to": "steps-ba14x2n1",
+              "affectionDelta": -1
+            }
+          ]
+        },
+        "steps-ba14x0n1": {
+          "text": "他大概會先問，你是認真的，還是順口說。",
+          "next": "steps-ba14x0n2"
+        },
+        "steps-ba14x0n2": {
+          "text": "真留下來，原先要做的事就得有人接得上。",
+          "next": "steps-ba14x0n3"
+        },
+        "steps-ba14x0n3": {
+          "text": "他回來也許一句像樣話都說不出。先把水放下就好。",
+          "next": "steps-ba14x0n4"
+        },
+        "steps-ba14x0n4": {
+          "text": "我會在紙上寫你的位置。這樣不只他一個人記得。",
+          "next": "steps-ba14x0n5"
+        },
+        "steps-ba14x0n5": {
+          "text": "有人肯等，不表示一定有好消息。只是不必再找一個能說的人。",
+          "next": "steps-c1"
+        },
+        "steps-ba14x1n1": {
+          "text": "這比較穩。有時不是誰不肯，是同時有兩件事要做。",
+          "next": "steps-ba14x1n2"
+        },
+        "steps-ba14x1n2": {
+          "text": "我去問誰要接，讓他們先見一次，別等天暗才互相找。",
+          "next": "steps-ba14x1n3"
+        },
+        "steps-ba14x1n3": {
+          "text": "兩人寫同一個地名，不要一個寫臺地下，一個寫路口。",
+          "next": "steps-ba14x1n4"
+        },
+        "steps-ba14x1n4": {
+          "text": "傳令也能指出一處他確認走得到的地方，不必全照桌上說的。",
+          "next": "steps-ba14x1n5"
+        },
+        "steps-ba14x1n5": {
+          "text": "我替你把交接的空位留出來。",
+          "next": "steps-c1"
+        },
+        "steps-ba14x2n1": {
+          "text": "忙起來是會這樣想。我也有把紙往桌上一放就走的時候。",
+          "next": "steps-ba14x2n2"
+        },
+        "steps-ba14x2n2": {
+          "text": "回來的人要是又要跑一趟，花的是那雙已經走了很多路的腳。",
+          "next": "steps-ba14x2n3"
+        },
+        "steps-ba14x2n3": {
+          "text": "收件人換來換去，最後有人只聽見半句話。",
+          "next": "steps-ba14x2n4"
+        },
+        "steps-ba14x2n4": {
+          "text": "不用親自等。說一聲去找誰，也能少跑很多路。",
+          "next": "steps-ba14x2n5"
+        },
+        "steps-ba14x2n5": {
+          "text": "我可以先去說。下次有這種安排，麻煩也跟我講一聲。",
+          "next": "steps-c1"
+        },
+        "steps-c1": {
+          "text": "我們後來又談到畫上的階梯。站得高的人，比在路上走的人容易被留下來。",
+          "next": "steps-c2"
+        },
+        "steps-c2": {
+          "text": "不奇怪。能出現在大場面裡的，本來不會是每一個人。",
+          "next": "steps-c3"
+        },
+        "steps-c3": {
+          "text": "博南帕克不只留下壁畫，也有門楣和石碑。不同表面上可以找到不同的人和事。",
+          "next": "steps-c4"
+        },
+        "steps-c4": {
+          "text": "解說會辨認昌・穆萬二世，也提到亞什奇蘭。這些是能追查的線索。",
+          "next": "steps-c5"
+        },
+        "steps-c5": {
+          "text": "但這片小徑誰走過、晚到的人能不能被等，不能拿牆上的名字回答。",
+          "next": "steps-c6"
+        },
+        "steps-c6": {
+          "text": "傳令那句話我寫進自己的紙，不寫成博南帕克人都這樣。",
+          "next": "steps-c7"
+        },
+        "steps-c7": {
+          "text": "不是它不重要。是它只發生在這扇門旁。",
+          "next": "steps-c8"
+        },
+        "steps-c8": {
+          "text": "有人在高處站，有人一路走回來。兩邊看到的少不了彼此。",
+          "next": "steps-c9"
+        },
+        "steps-c9": {
+          "text": "等會我也要挪到階梯旁，這裡風大，紙快翻走了。",
+          "next": "steps-c10"
+        },
+        "steps-c10": {
+          "text": "找我時，先看紙被壓在哪裡。我不會離太遠。",
+          "next": "steps-c11"
+        },
+        "steps-c11": {
+          "text": "故事在這裡告一段落。最後一句，要留給自己，還是下一位回來的人？",
+          "next": "steps-c12"
+        },
+        "steps-c12": {
+          "text": "想好再說，不急著一定要有漂亮結尾。",
+          "choices": [
+            {
+              "label": "留給回來的人：可以慢一點，我在聽。",
+              "to": "steps-bc12x0n1",
+              "affectionDelta": 1
+            },
+            {
+              "label": "留給自己：記下我當時不知道什麼。",
+              "to": "steps-bc12x1n1",
+              "affectionDelta": 0
+            }
+          ]
+        },
+        "steps-bc12x0n1": {
+          "text": "這句我想借用。不是所有報告都得一口氣講完。",
+          "next": "steps-bc12x0n2"
+        },
+        "steps-bc12x0n2": {
+          "text": "他先說哪一段確定，我先記哪一段，剩下的可以等。",
+          "next": "steps-bc12x0n3"
+        },
+        "steps-bc12x0n3": {
+          "text": "這間房又安靜了。謝謝你等到這裡。",
+          "next": "steps-e1"
+        },
+        "steps-bc12x1n1": {
+          "text": "這句也值得留。別把現在知道的全算成當時就知道。",
+          "next": "steps-bc12x1n2"
+        },
+        "steps-bc12x1n2": {
+          "text": "回去前先把紙摺一下。重要的那面不要朝下。",
+          "next": "steps-bc12x1n3"
+        },
+        "steps-bc12x1n3": {
+          "text": "我先收桌面，戰場那邊你想看哪裡，就從哪裡開始。",
+          "next": "steps-e1"
+        },
+        "steps-e1": {
+          "text": "遠處有人踏一下階梯，又停住。",
+          "next": "steps-e2"
+        },
+        "steps-e2": {
+          "text": "我把門旁那個位置留給他，沒有再往上站一級。",
+          "next": "steps-e3"
+        },
+        "steps-e3": {
+          "text": "你可以先回去。今天聊過的，我會好好收著。"
+        }
+      },
+      "affection": true,
+      "unlockAfter": 7,
+      "chapters": [
+        {
+          "title": "1/3・第一間牆上有誰",
+          "start": "rooms-a1",
+          "delay": 7
+        },
+        {
+          "title": "2/3・還沒看清的藍",
+          "start": "plaster-a1",
+          "delay": 10
+        },
+        {
+          "title": "3/3・階梯上的下一句",
+          "start": "steps-a1",
+          "delay": 10
+        }
+      ],
+      "interrupt": "有一封重要回報到了。你先看，我在這一行等你。"
+    }
+  }
+}
