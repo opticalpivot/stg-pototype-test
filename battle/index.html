@@ -576,6 +576,7 @@ body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
   <div id="ef-settings"><h3>事件鏡頭（2.5D 測試）</h3>
     <label style="display:flex;gap:6px;align-items:center"><input id="ef-on" type="checkbox"> 重要軍報停表時播放</label>
     <label>起伏明顯度 <output id="ef-relief-v"></output><input id="ef-relief" type="range" min="0" max="200" step="10" style="width:100%"></label>
+    <label>光澤高光強度（0＝關，預設關） <output id="ef-spec-v"></output><input id="ef-spec" type="range" min="0" max="300" step="10" style="width:100%"></label>
     <label>動態幅度（傾斜、位移、拉近） <output id="ef-motion-v"></output><input id="ef-motion" type="range" min="25" max="200" step="5" style="width:100%"></label>
     <label>播放時長 <output id="ef-time-v"></output><input id="ef-time" type="range" min="50" max="250" step="10" style="width:100%"></label>
     <button id="ef-preview" type="button" style="width:100%;margin-top:6px">關閉設定並預覽一次</button>
@@ -3740,28 +3741,37 @@ function drawScoutMapOrder(T,env,d){
 // ===========================================================================
 const ART_PROFILES={
   'ukiyo-e':null,   // (alias below)
-  'ancient-japan':{zoom:2.3,tilt:.36,yaw:.06,parallax:40,thick:7,light:.22,shadow:.5,shade:1,relief:1},   // ukiyo-e / old-document map
-  bohemian:{zoom:2.0,tilt:.28,yaw:.045,parallax:30,thick:5,light:.14,shadow:.4,shade:.9,relief:1},   // illuminated manuscript
+  'ancient-japan':{zoom:2.3,tilt:.36,yaw:.06,parallax:40,thick:7,light:.22,shadow:.5,shade:1,relief:1,spec:0,gloss:{col:[255,196,110],w:.02,amp:1.3,exp:8,gain:1.0,grain:0}},   // old-document map: matte aged washi, wide faint amber lamplight, no sparkle
+  bohemian:{zoom:2.0,tilt:.28,yaw:.045,parallax:30,thick:5,light:.14,shadow:.4,shade:.9,relief:1,spec:0},   // illuminated manuscript
+  // Gloss looks (only used while the gloss strength is above 0): col = highlight colour, w = sheen band width (smaller = narrower),
+  // amp = sheen strength, exp = highlight tightness (bigger = tighter, metallic), gain = highlight strength,
+  // grain = twinkling glitter inside the band (mica dust), 0 = none.
+  kawanakajima:{zoom:2.3,tilt:.36,yaw:.06,parallax:40,thick:7,light:.22,shadow:.5,shade:1,relief:1,spec:0,gloss:{col:[232,238,255],w:.01,amp:.6,exp:20,gain:1.4,grain:1.8}},   // ukiyo-e: mica-dust (kira-zuri) pearly shimmer with twinkling grains
+  bohemianGold:{zoom:2.0,tilt:.28,yaw:.045,parallax:30,thick:5,light:.14,shadow:.4,shade:.9,relief:1,spec:0,gloss:{col:[255,236,170],w:.005,amp:1,exp:30,gain:3}},   // gilded manuscript: narrow, tight metallic glints
+  // Mural (Bonampak): matte lime plaster with mineral pigment. The gloss is only a faint cool calcite film with a few crystal grains;
+  // the plaster's roughness shows through stronger raking-light relief shading instead.
+  mural:{zoom:2.0,tilt:.3,yaw:.05,parallax:34,thick:5,light:.06,shadow:.35,shade:1.15,relief:1,spec:0,gloss:{col:[238,246,240],w:.03,amp:.32,exp:10,gain:.6,grain:.45}},
   default:{zoom:1.8,tilt:.2,yaw:0,parallax:0,thick:4,light:0,shadow:0}
 };
 // Tester-adjustable (Settings → 事件鏡頭), kept in localStorage. relief = how much the ground undulates, motion = tilt / drift /
 // zoom amount, time = how long it plays (percent of the default).
-const FOCUS_PREF_KEY='dispatch-event-focus-prefs',focusPrefs={on:true,relief:100,motion:100,time:100};
+const FOCUS_PREF_KEY='dispatch-event-focus-prefs',focusPrefs={on:true,relief:100,motion:100,time:100,spec:0};
 try{Object.assign(focusPrefs,JSON.parse(localStorage.getItem(FOCUS_PREF_KEY)||'{}'));}catch(e){}
+try{let q=new URLSearchParams(location.search).get('spec');if(q===null)try{q=new URLSearchParams(parent.location.search).get('spec');}catch(e){}if(q!==null&&isFinite(Number(q)))focusPrefs.spec=clamp(Number(q)*100,0,300);}catch(e){}   // ?spec=1 → 100%
 const saveFocusPrefs=()=>{try{localStorage.setItem(FOCUS_PREF_KEY,JSON.stringify(focusPrefs));}catch(e){}};
 const FOCUS_MS={get in(){return 1900*focusPrefs.time/100;},get hold(){return 7500*focusPrefs.time/100;},get out(){return 1500*focusPrefs.time/100;}};   // slow enough to read; any resume/click ends it early
 const eventFocus={phase:'idle',since:0,t0:0,e:0,where:null,zoom:1,seed:0,pending:null,pendingAt:0,preview:false};
 const focusEnabled=()=>{try{return focusPrefs.on&&new URLSearchParams(location.search).get('focus')!=='off'&&localStorage.getItem('dispatch-event-focus')!=='off';}catch(e){return focusPrefs.on;}};
 function artProfile(){
-  const key=activeScenario?.style==='bohemian'?'bohemian':styleId;
+  const gk=bohemianDepth?.gloss,key=gk==='kawanakajima'?'kawanakajima':gk==='mural'?'mural':gk==='bohemian'?'bohemianGold':activeScenario?.style==='bohemian'?'bohemian':styleId;
   const b=ART_PROFILES[key]||ART_PROFILES.default,m=focusPrefs.motion/100,r=focusPrefs.relief/100;
-  return {...b,zoom:1+(b.zoom-1)*m,tilt:b.tilt*m,yaw:b.yaw*m,parallax:b.parallax*m,thick:b.thick*(.5+.5*m),relief:r,shade:(b.shade||0)*r};
+  return {...b,zoom:1+(b.zoom-1)*m,tilt:b.tilt*m,yaw:b.yaw*m,parallax:b.parallax*m,thick:b.thick*(.5+.5*m),relief:r,shade:(b.shade||0)*r,spec:(b.spec||0)+focusPrefs.spec/100,g:{col:[255,244,214],w:.008,amp:1,exp:16,gain:1.6,grain:0,...b.gloss}};
 }
 const easeInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const focusEase=()=>easeInOut(eventFocus.e||0);
 const woodThickness=()=>{const p=artProfile();return (p.thick*.45)*(1+.9*focusEase());};
 // Settings wiring (the sheet markup sits above this script).
-for(const [key,id] of [['relief','ef-relief'],['motion','ef-motion'],['time','ef-time']]){
+for(const [key,id] of [['relief','ef-relief'],['spec','ef-spec'],['motion','ef-motion'],['time','ef-time']]){
   const input=document.getElementById(id),out=document.getElementById(id+'-v');if(!input)continue;
   const show=()=>{out.textContent=' '+focusPrefs[key]+'%';};input.value=focusPrefs[key];show();
   input.addEventListener('input',()=>{focusPrefs[key]=Number(input.value);show();saveFocusPrefs();});
@@ -3821,7 +3831,7 @@ let bohemianDepth=null;
 function loadDepthArt(spec) {
   if(!spec||!Array.isArray(spec.layers))return null;
   const load=src=>{const img=new Image();img.src=src;return img;};
-  const art={ground:load(spec.ground),layers:spec.layers.map(l=>({depth:l.depth,img:load(l.src)})),height:null};
+  const art={gloss:spec.gloss||null,ground:load(spec.ground),layers:spec.layers.map(l=>({depth:l.depth,img:load(l.src)})),height:null};
   if(spec.height){   // gentle relief: read once into a Float32 grid (0..1); without it the ground simply stays flat
     const img=load(spec.height);
     img.onload=()=>{try{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const g=c.getContext('2d');g.drawImage(img,0,0);
@@ -3844,11 +3854,28 @@ function drawTerrainArt(c,flat) {
       if(sh){c.save();c.globalAlpha=p.shadow*e;c.drawImage(sh,dx+(5+sway*5)*l.depth*e*px,dy+(9*l.depth+2)*e*px,900,620);c.restore();}
     }
     c.drawImage(l.img,dx,dy,900,620);
+    if(p.spec>0&&e>.01){const sc=layerSpec(l,p,sway,e);if(sc){c.save();c.globalCompositeOperation='overlay';c.globalAlpha=Math.min(1,p.spec*e);c.drawImage(sc,dx,dy,900,620);c.restore();}}
   }
+}
+// Cut-out layers (trees, villages, hills) get only the shared sweeping sheen band (same band as the ground), masked by their own alpha.
+// Well-mixed integer hash -> 0..1 (a plain multiply leaves visible diagonal stripes).
+function grainHash(i){let x=Math.imul(i^(i>>>15),2246822519);x^=x>>>13;x=Math.imul(x,3266489917);x^=x>>>16;return (x>>>0)/4294967296;}
+function layerSpec(l,p,sway,e) {
+  if(!l.sp){const w=Math.max(8,l.img.naturalWidth>>2),h=Math.max(8,l.img.naturalHeight>>2),c=document.createElement('canvas');c.width=w;c.height=h;
+    const g=c.getContext('2d');g.drawImage(l.img,0,0,w,h);const d=g.getImageData(0,0,w,h).data,a=new Float32Array(w*h);
+    for(let i=0;i<w*h;i++)a[i]=d[i*4+3]/255;
+    l.sp={w,h,a,cv:c,k:NaN};}
+  const S=l.sp,G=p.g;if(Math.abs(sway-S.k)<.012)return S.cv;
+  S.k=sway;const g=S.cv.getContext('2d'),im=g.createImageData(S.w,S.h),d=im.data;
+  for(let i=0;i<S.w*S.h;i++){const o=i*4,al=S.a[i];if(al<.02){d[o+3]=0;continue;}
+    const u=(i%S.w)/S.w+.25*Math.floor(i/S.w)/S.h-(.5+.3*sway),bn=Math.exp(-u*u/G.w),sheen=bn*.7*G.amp;let glit=0;
+    if(G.grain){const hh=grainHash(i),tw=Math.max(0,1-7*Math.abs(hh-((sway*.9+.5)%1)));glit=G.grain*tw*tw*bn*.9;}
+    d[o]=G.col[0];d[o+1]=G.col[1];d[o+2]=G.col[2];d[o+3]=Math.min(255,(sheen+glit)*al*255);}
+  g.putImageData(im,0,0);return S.cv;
 }
 // Relief: the ground plate is drawn as a grid of small tiles, each shifted by its height (same rule as the layers,
 // so a hump drifts more than the plain around it), then lit by a moving light computed from the same heights.
-let shadeCanvas=null;
+let shadeCanvas=null,specCanvas=null;
 function layerShadow(l) {   // 1/4-resolution dark copy of the layer's alpha; upscaling it blurs it for free
   if(l.shadow)return l.shadow;
   const w=Math.max(8,l.img.naturalWidth>>2),h=Math.max(8,l.img.naturalHeight>>2),c=document.createElement('canvas');c.width=w;c.height=h;
@@ -3862,8 +3889,9 @@ function drawReliefGround(c,ground,hf,p,e,sway,px) {
     const h=at((i+.5)*tw,(j+.5)*th),dx=sway*amp*h*e*px,dy=-amp*.55*h*e*px;
     c.drawImage(ground,i*sw,j*sh,sw,sh,i*tw+dx-.6,j*th+dy-.6,tw+1.2,th+1.2);
   }
-  if(!(p.shade>0)||e<=0.01)return;
+  if(!((p.shade>0)||(p.spec>0))||e<=0.01)return;
   const w=hf.w,h=hf.h;if(!shadeCanvas){shadeCanvas=document.createElement('canvas');shadeCanvas.width=w;shadeCanvas.height=h;shadeCanvas.az=NaN;}
+  if(p.spec>0&&(!specCanvas||specCanvas.width!==w)){specCanvas=document.createElement('canvas');specCanvas.width=w;specCanvas.height=h;specCanvas.vx=NaN;specCanvas.vy=NaN;}
   const az=-2.35+sway*.5;
   if(!(Math.abs(az-shadeCanvas.az)<.045)){   // relight only when the light has moved enough to see (keeps frames cheap)
   shadeCanvas.az=az;
@@ -3876,7 +3904,23 @@ function drawReliefGround(c,ground,hf,p,e,sway,px) {
   }
   g.putImageData(img,0,0);
   }
-  c.save();c.globalCompositeOperation='soft-light';c.globalAlpha=Math.min(1,p.shade*e);c.imageSmoothingEnabled=true;c.drawImage(shadeCanvas,0,0,900,620);c.restore();
+  c.save();c.globalCompositeOperation='soft-light';c.globalAlpha=Math.min(1,p.shade*e);c.imageSmoothingEnabled=true;if(p.shade>0)c.drawImage(shadeCanvas,0,0,900,620);c.restore();
+  if(p.spec>0&&specCanvas){
+    const vx=sway*1.3,vy=.35+p.tilt*e*.8;   // viewer direction follows the camera sway / tilt, so the glint slides across the ground as the camera moves
+    if(!(Math.abs(vx-specCanvas.vx)<.012)||!(Math.abs(vy-specCanvas.vy)<.012)){
+      specCanvas.vx=vx;specCanvas.vy=vy;
+      if(!hf.nx){const n=hf.w*hf.h,K=p.relief_k||9;hf.nx=new Float32Array(n);hf.ny=new Float32Array(n);
+        for(let y=0;y<hf.h;y++)for(let x=0;x<hf.w;x++){const x0=Math.max(0,x-1),x1=Math.min(hf.w-1,x+1),y0=Math.max(0,y-1),y1=Math.min(hf.h-1,y+1);
+          hf.nx[y*hf.w+x]=(hf.f[y*hf.w+x1]-hf.f[y*hf.w+x0])*K;hf.ny[y*hf.w+x]=(hf.f[y1*hf.w+x]-hf.f[y0*hf.w+x])*K;}}
+      const W=hf.w,H=hf.h,g2=specCanvas.getContext('2d'),sp=g2.createImageData(W,H),d=sp.data,L=Math.cos(az)*.7,M=Math.sin(az)*.7,Z=.62;
+      const hx=L+vx,hy=M+vy,hz=Z+.8,hl=1/Math.hypot(hx,hy,hz),G=p.g,gain=G.gain;
+      for(let i=0;i<W*H;i++){const gx=hf.nx[i],gy=hf.ny[i],nd=(-gx*hx-gy*hy+hz)*hl/Math.sqrt(gx*gx+gy*gy+1),q=Math.pow(Math.max(0,nd),G.exp),o=i*4;
+        const u=(i%W)/W+.25*Math.floor(i/W)/H-(.5+.3*sway),bn=Math.exp(-u*u/G.w),sheen=bn*(.5+.5*hf.f[i])*.6*G.amp;
+        let glit=0;if(G.grain){const hh=grainHash(i),tw=Math.max(0,1-7*Math.abs(hh-((vx*.7+.5)%1)));glit=G.grain*tw*tw*bn*.9;}   // each grain flashes when the view angle passes its own angle   // a soft diagonal band that sweeps sideways with the camera, brighter on high ground
+        d[o]=G.col[0];d[o+1]=G.col[1];d[o+2]=G.col[2];d[o+3]=Math.min(255,(q*gain+sheen+glit)*255);}
+      g2.putImageData(sp,0,0);
+    }
+    c.save();c.globalCompositeOperation='overlay';c.globalAlpha=Math.min(1,p.spec*e);c.imageSmoothingEnabled=true;c.drawImage(specCanvas,0,0,900,620);c.restore();}
 }
 let focusBuf=null,focusBufCtx=null;
 function draw() {

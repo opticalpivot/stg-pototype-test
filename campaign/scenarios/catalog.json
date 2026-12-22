@@ -35,7 +35,7 @@
     "title": "博南帕克壁畫中的戰鬥",
     "subtitle": "約 8 世紀末 · 林間空地",
     "summary": "穿過林緣尋找隊伍動向，在空地維持六分鐘優勢；以古典馬雅壁畫為美術參考的假想局部戰場。",
-    "config": "scenarios/bonampak/campaign.json?v=bon3",
+    "config": "scenarios/bonampak/campaign.json?v=bon4",
     "battlefields": {
       "clearing": "scenarios/bonampak/battlefield.json?v=bon3"
     },

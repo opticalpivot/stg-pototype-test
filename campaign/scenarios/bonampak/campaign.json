@@ -330,6 +330,16 @@
       "fieldOptions": {
         "mapArt": "scenarios/bonampak/art/battle-map.webp",
         "mapArtMode": "illustration",
+        "depthArt": {
+          "gloss": "mural",
+          "ground": "scenarios/bonampak/art/depth/ground.webp",
+          "height": "scenarios/bonampak/art/depth/height.webp",
+          "layers": [
+            {"src": "scenarios/bonampak/art/depth/village.webp", "depth": 0.25},
+            {"src": "scenarios/bonampak/art/depth/forest.webp", "depth": 0.35},
+            {"src": "scenarios/bonampak/art/depth/hill.webp", "depth": 0.6}
+          ]
+        },
         "moveHand": "scenarios/bonampak/art/hand.webp",
         "moveHandAnchor": [
           0.861,
