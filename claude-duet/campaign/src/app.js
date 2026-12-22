@@ -30,7 +30,7 @@ function renderStage(){
   frame.id='battle-frame';
   frame.title='戰場：'+map.name;
   frame.style.visibility='hidden';
-  frame.src='../battle/index.html?v=simple2';
+  frame.src='../battle/index.html?v=koma1';
   readyTimer=setTimeout(()=>{if(currentEpoch===epoch)showError('戰場載入逾時，請重新開始。');},15000);
   frame.addEventListener('load',()=>{
    if(currentEpoch!==epoch)return;
@@ -61,7 +61,7 @@ function renderStage(){
       characters:Object.fromEntries(Object.entries(scene.characters).map(([id,c])=>[id,{...c,image:url(c.image)}])),
       nodes:Object.fromEntries(Object.entries(scene.nodes).map(([id,n])=>[id,n.background?{...n,background:url(n.background)}:n]))};
     }
-    for(const key of ['portrait','mapArt','mapSprites','moveHand','battleIcons'])if(fieldOptions[key])fieldOptions[key]=new URL(fieldOptions[key],location.href).href;
+    for(const key of ['portrait','mapArt','mapSprites','moveHand','battleIcons','pieces'])if(fieldOptions[key])fieldOptions[key]=new URL(fieldOptions[key],location.href).href;
     if(fieldOptions.depthArt){const u=p=>new URL(p,location.href).href;fieldOptions.depthArt={gloss:fieldOptions.depthArt.gloss,ground:u(fieldOptions.depthArt.ground),height:fieldOptions.depthArt.height?u(fieldOptions.depthArt.height):undefined,layers:fieldOptions.depthArt.layers.map(l=>({...l,src:u(l.src)}))};}
     battle.DispatchBattle.start(map,fieldOptions);
     frame.style.visibility='';
