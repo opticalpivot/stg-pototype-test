@@ -5,7 +5,7 @@ const INTERLUDE = typeof module === 'object' && module.exports ? require('./inte
 function validate(c){
  const errors=[],add=s=>errors.push(s),plain=o=>o&&typeof o==='object'&&!Array.isArray(o);
  if(!plain(c)||c.format!=='dispatch-campaign'||c.version!==2)return ['需要 dispatch-campaign v2 設定'];
- if(c.theme!==undefined&&!['bohemian','nagakute-survey'].includes(c.theme))add('未知的戰役主題');
+ if(c.theme!==undefined&&!['bohemian','nagakute-survey','bonampak'].includes(c.theme))add('未知的戰役主題');
  for(const k of ['stories','battlefields'])if(!plain(c[k]))add('缺少 '+k);
  if(errors.length)return errors;
  if(!Array.isArray(c.stages)||!c.stages.length)return ['缺少 stages'];
@@ -32,7 +32,7 @@ function validate(c){
       (field.mapArt!==undefined&&(typeof field.mapArt!=='string'||!/^scenarios\/[a-z0-9/-]+\.webp$/i.test(field.mapArt)))||
       (field.depthArt!==undefined&&(!plain(field.depthArt)||!assetPath(field.depthArt.ground)||(field.depthArt.height!==undefined&&!assetPath(field.depthArt.height))||!Array.isArray(field.depthArt.layers)||field.depthArt.layers.length>6||
         field.depthArt.layers.some(l=>!plain(l)||!assetPath(l.src)||!Number.isFinite(l.depth)||l.depth<0||l.depth>1)))||
-      (['mapSprites','moveHand'].some(key=>field[key]!==undefined&&!assetPath(field[key])))||
+      (['mapSprites','moveHand','battleIcons'].some(key=>field[key]!==undefined&&!assetPath(field[key])))||
       (field.moveHandAnchor!==undefined&&(!Array.isArray(field.moveHandAnchor)||field.moveHandAnchor.length!==2||field.moveHandAnchor.some(x=>!Number.isFinite(x)||x<0||x>1)))||
       (field.adjutant!==undefined&&!['female','male','nagakute'].includes(field.adjutant))||
       (field.portrait!==undefined&&(typeof field.portrait!=='string'||!(/^scenarios\/[a-z0-9/-]+\.webp$/i.test(field.portrait)||field.portrait==='../shared/assets/sengoku-adjutant.webp')))))

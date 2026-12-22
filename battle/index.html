@@ -2203,8 +2203,8 @@ registerTheme({
     const {ctx,px,text}=env,k=env.k||1,info=markerInfo(r,o.reveal),hostile=!!r.side,w=(r.scout?22:36)*px*k,h=(r.scout?14:23)*px*k;
     if(o.selected){ctx.fillStyle='rgba(255,226,60,.6)';ctx.fillRect(r.x-w/2-6*px*k,r.y-h/2-6*px*k,w+12*px*k,h+12*px*k);}
     ctx.lineJoin='miter';ctx.lineWidth=Math.max(1.2,2*k)*px;ctx.strokeStyle=WG.ink;
-    const medieval=document.body.dataset.uiStyle==='bohemian';
-    ctx.fillStyle=r.routing?(medieval?'#b4a58e':'#bdbab0'):hostile?(medieval?'#ce8a74':'#f4a7a1'):(medieval?'#a4b28a':'#a9d1f2');
+    const medieval=document.body.dataset.uiStyle==='bohemian',mural=document.body.dataset.campaignTheme==='bonampak';
+    ctx.fillStyle=mural?(r.routing?'#d7bd92':hostile?'#df9473':'#9acaaf'):r.routing?(medieval?'#b4a58e':'#bdbab0'):hostile?(medieval?'#ce8a74':'#f4a7a1'):(medieval?'#a4b28a':'#a9d1f2');
     if(medieval&&!r.scout){
       const x=r.x,y=r.y;
       ctx.beginPath();
@@ -3601,7 +3601,7 @@ function drawTableOperator(env){
   else{p=(t-.72)/.28;p=p*p*(3-2*p);x=target.x;y=target.y+(690-target.y)*p;}
   const c=env.ctx;c.save();c.translate(x,y);
   c.shadowColor='#20140955';c.shadowBlur=12;c.shadowOffsetX=7;c.shadowOffsetY=8;
-  if(activeScenario?.style==='bohemian'&&bohemianHand?.complete&&bohemianHand.naturalWidth){
+  if((activeScenario?.style==='bohemian'||document.body.dataset.campaignTheme==='bonampak')&&bohemianHand?.complete&&bohemianHand.naturalWidth){
     const [ax,ay]=campaignFieldOptions.moveHandAnchor||[.18,.12];
     const width=145,height=width*bohemianHand.naturalHeight/bohemianHand.naturalWidth;
     c.shadowBlur=0;c.shadowOffsetX=0;c.shadowOffsetY=0;
@@ -4447,7 +4447,27 @@ reformUnit=function(id){
 const originalRoadOrder=issueRoadOrder;issueRoadOrder=function(u,goal,task,known){return activeScenario?issue(u,goal,task||'移動'):originalRoadOrder(u,goal,task,known);};
 const originalIssue=issue;issue=function(u,target,task,routeMode){if(!u)return false;if(activeScenario){const known=game.own[u.side][u.id];const direct=u.side===0&&!u.scout&&['移動','固守'].includes(task)&&routeMode==='direct';const reachable=direct?SCENARIO.directPassable(activeScenario,known||u,target):SCENARIO.route(activeScenario,known||u,target);if(!reachable){if(u.side===0)toast(direct?'直線路徑受阻，請改用最佳路徑':'目標在水域或沒有可通行路線');return false;}}return originalIssue(u,target,task,routeMode);};
 // The scenario grid remains authoritative. AI artwork is only a decorative ground layer.
-let bohemianPaper=null,bohemianSprites=null,bohemianHand=null;
+let bohemianPaper=null,bohemianSprites=null,bohemianHand=null,scenarioBattleIcons=null;
+const battleIconsReady=()=>!!scenarioBattleIcons?.complete&&scenarioBattleIcons.naturalWidth>0;
+// Optional 3×2 illustrated icon atlas. Centered on the existing logical positions; no live intelligence is added.
+function battleIcon(env,index,x,y,w,h){
+ const img=scenarioBattleIcons;if(!battleIconsReady())return false;
+ const sw=img.naturalWidth/3,sh=img.naturalHeight/2;
+ env.ctx.drawImage(img,(index%3)*sw,Math.floor(index/3)*sh,sw,sh,x-w/2,y-h/2,w,h);return true;
+}
+function illustratedMarker(env,r,o){
+ const {ctx:c,px,k}=env,info=markerInfo(r,o.reveal),u=px*k,d=(r.scout?23:40)*u;
+ c.save();
+ if(o.selected){c.strokeStyle='#ffec92';c.lineWidth=3*u;c.beginPath();c.arc(r.x,r.y,d*.52,0,Math.PI*2);c.stroke();}
+ battleIcon(env,r.scout?2:r.side?1:0,r.x,r.y,d,d);
+ if(r.scout&&r.side){c.strokeStyle='#8b382a';c.lineWidth=2*u;c.beginPath();c.arc(r.x,r.y,d*.48,0,Math.PI*2);c.stroke();}
+ if(r.routing||r.engaged){c.strokeStyle=r.engaged?'#be2823':'#6d3829';c.lineWidth=2.7*u;c.beginPath();if(r.routing){c.moveTo(r.x-d*.48,r.y+d*.48);c.lineTo(r.x+d*.48,r.y-d*.48);}else{c.arc(r.x,r.y,d*.56,0,Math.PI*2);}c.stroke();}
+ env.text(info.num,r.x+d*.47,r.y-d*.37,Math.max(9,12*k),r.side?'#8b382a':'#184943',true);
+ if(o.reveal)drawReplayStrength(env,r,d/2);
+ if(info.time&&k>=.8)env.text(info.time.replace(':',''),r.x,r.y+d*.52+9*px,9,'#56392d');
+ c.restore();
+}
+
 const paintedBohemianBoard=()=>campaignFieldOptions.mapArtMode==='illustration'&&bohemianPaper?.complete&&bohemianPaper.naturalWidth>0;
 const BOHEMIAN_TERRAIN_SPRITES={village:0,hill:1,water:2,road:3,forest:4,landmark:5};
 function bohemianSprite(ctx,id,x,y,w,h,angle=0){
@@ -4501,6 +4521,7 @@ function loadScenarioArtwork(options={}){
  bohemianPaper=imageFor(options.mapArt,img=>bohemianPaper===img);
  bohemianSprites=imageFor(options.mapSprites,img=>bohemianSprites===img);
  bohemianHand=imageFor(options.moveHand,img=>bohemianHand===img);
+ scenarioBattleIcons=imageFor(options.battleIcons,img=>scenarioBattleIcons===img);
  bohemianDepth=loadDepthArt(options.depthArt);
  scenarioTerrainCache.map=null;
 }
@@ -4512,10 +4533,14 @@ for(const id of illustratedMapStyles)MAPSTYLE.register({id:id+'-illustration',ex
  decor: id==='bohemian'?MAPSTYLE.hook(id,'decor'):()=>{}
 });
 const hasMapIllustration=()=>campaignFieldOptions.mapArtMode==='illustration'&&bohemianPaper?.complete&&bohemianPaper.naturalWidth>0;
-const originalTheme=theme;theme=function(){const t=originalTheme();if(!activeScenario)return t;const paper=activeScenario.style==='bohemian'?{frame:'#454935',outside:'#b0aa86'}:styleId==='ancient-japan'&&document.body.dataset.uiStyle==='ukiyo-e'?{frame:'#243b47',outside:'#cbb888'}:null;return{...t,...paper,terrain(env){const m=activeScenario,mapStyle=m.style==='bohemian'?'bohemian':styleId==='ancient-japan'&&m.style==='ukiyo-e'?'ukiyo-e':styleId==='ancient-japan'?'ancient-japan':'basic',cache=scenarioTerrainCache;
-if(cache.map!==m||cache.style!==mapStyle){const image=document.createElement('canvas');image.width=1800;image.height=1240;const c=image.getContext('2d');c.scale(1800/(m.cols*m.cell),1240/(m.rows*m.cell));MAPSTYLE.render(c,m,hasMapIllustration()?mapStyle+'-illustration':mapStyle,{cell:m.cell});cache.map=m;cache.style=mapStyle;cache.canvas=image;}
+const originalTheme=theme;theme=function(){const t=originalTheme();if(!activeScenario)return t;const paper=activeScenario.style==='bohemian'?{frame:'#454935',outside:'#b0aa86'}:styleId==='ancient-japan'&&document.body.dataset.uiStyle==='ukiyo-e'?{frame:'#243b47',outside:'#cbb888'}:null;return{...t,...paper,...(document.body.dataset.campaignTheme==='bonampak'?{frame:'#285952',outside:'#984b34'}:{}),marker(env,r,o){if(battleIconsReady())illustratedMarker(env,r,o);else t.marker(env,r,o);},terrain(env){const m=activeScenario,mapStyle=m.style==='bohemian'?'bohemian':styleId==='ancient-japan'&&m.style==='ukiyo-e'?'ukiyo-e':styleId==='ancient-japan'?'ancient-japan':'basic',cache=scenarioTerrainCache;
+if(cache.map!==m||cache.style!==mapStyle){const image=document.createElement('canvas');image.width=1800;image.height=1240;const c=image.getContext('2d');c.scale(1800/(m.cols*m.cell),1240/(m.rows*m.cell));MAPSTYLE.render(c,m,hasMapIllustration()?mapStyle+'-illustration':mapStyle,{cell:m.cell,objects:!battleIconsReady()});cache.map=m;cache.style=mapStyle;cache.canvas=image;}
 drawTerrainArt(env.ctx,cache.canvas);
   const c=env.ctx;
+  if(battleIconsReady())for(const object of m.objects){
+    const {x,y}=SCENARIO.world(m,object),d=(object.type==='place'?29:40)*env.px*env.k;
+    battleIcon(env,object.type==='base0'?3:object.type==='base1'?4:5,x,y,d,d);
+  }
   for(const rule of m.scenario.victory){
     if(!['capture','protect'].includes(rule.type))continue;
     const object=m.objects.find(o=>o.id===rule.target);
@@ -4531,8 +4556,8 @@ drawTerrainArt(env.ctx,cache.canvas);
     }
     c.strokeStyle='#fff2cf';c.lineWidth=2*env.px*env.k;
     c.beginPath();
-    c.moveTo(x,y-r);c.lineTo(x+r,y);c.lineTo(x,y+r);c.lineTo(x-r,y);
-    c.closePath();c.fill();c.stroke();
+    if(battleIconsReady()){c.arc(x,y,1.5*r,0,Math.PI*2);c.strokeStyle='#f5e0ad';c.stroke();c.lineWidth=1.1*env.px*env.k;c.strokeStyle=c.fillStyle;c.stroke();}
+    else{c.moveTo(x,y-r);c.lineTo(x+r,y);c.lineTo(x,y+r);c.lineTo(x-r,y);c.closePath();c.fill();c.stroke();}
     c.restore();
   }}};};
 const originalSuggestions=suggestionsFor;suggestionsFor=function(own,acceptedOwn,previous,arrival,accepted){
