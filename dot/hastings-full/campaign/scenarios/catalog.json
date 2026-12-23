@@ -1,0 +1,13 @@
+[
+  {
+    "id": "hastings",
+    "title": "黑斯廷斯之戰",
+    "subtitle": "1066 · 山脊上的旗幟",
+    "summary": "守住山脊旗幟並削減對手兵力；亞麻與羊毛線構成的巴約刺繡風格。",
+    "config": "scenarios/hastings/campaign.json?v=hastings1",
+    "battlefields": {
+      "ridge": "scenarios/hastings/battlefield.json?v=hastings1"
+    },
+    "interludes": "scenarios/hastings/interlude.json?v=hastings1"
+  }
+]
