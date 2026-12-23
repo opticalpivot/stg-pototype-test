@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>資訊優先 UI 試作</title>
+<style>html,body,iframe{margin:0;width:100%;height:100%;border:0;overflow:hidden;background:#302b21}#loading{position:fixed;inset:0;display:grid;place-items:center;color:#f2e4c2;font:16px system-ui;pointer-events:none}#loading[hidden]{display:none}</style>
+<body><iframe id="campaign" title="極簡 UI 版面試作" src="../../campaign/?ui-lab=2"></iframe><div id="loading">正在載入 UI 試作…</div>
+<script>
+const choices=[['original','原版｜對照'],['e','E｜原版減報'],['f','F｜資訊／操作分欄'],['g','G｜按需資訊']];
+let mode=new URLSearchParams(location.search).get('layout')||'f';if(!choices.some(x=>x[0]===mode))mode='f';
+const host=document.querySelector('#campaign'), scriptURL=new URL('layout.js?v=2',location.href).href,cssURL=new URL('layout.css?v=2',location.href).href;
+let battle=null,doc=null;
+function switchMode(value){mode=value;const url=new URL(location.href);url.searchParams.set('layout',mode);history.replaceState(null,'',url);if(doc?.querySelector('#ui-lab-choice'))doc.querySelector('#ui-lab-choice').value=mode;battle?.contentWindow?.UILab?.set(mode);updateHeader();}
+function makeSelector(d){const s=d.createElement('select');s.id='ui-lab-choice';s.setAttribute('aria-label','UI 版面試作');s.title='同一局即時切換 UI';for(const [value,label] of choices){const o=d.createElement('option');o.value=value;o.textContent=label;s.append(o)}s.value=mode;s.onchange=()=>switchMode(s.value);return s}
+function updateHeader(){if(!doc)return;const active=doc.body.dataset.phase==='battle'&&(mode==='f'||mode==='g')&&!!battle?.contentWindow?.UILab;doc.body.classList.toggle('ui-lab-compact',active);const skip=doc.querySelector('#ui-lab-skip');if(skip)skip.hidden=!(doc.body.dataset.phase==='story'&&host.contentWindow.CampaignApp?.state?.stage?.id===host.contentWindow.CampaignApp?.state?.config?.start);}
+host.addEventListener('load',()=>{
+ doc=host.contentDocument;const win=host.contentWindow;const style=doc.createElement('style');style.textContent='body.ui-lab-compact{grid-template-rows:minmax(0,1fr)!important}body.ui-lab-compact>header{display:none!important}#ui-lab-choice{max-width:170px;background:#f4e6c4;color:#3f2c1c;border:1px solid #977247;border-radius:4px;padding:6px;font:inherit}#ui-lab-note{font-size:11px;color:inherit}';doc.head.append(style);
+ const nav=doc.querySelector('nav');const note=doc.createElement('small');note.id='ui-lab-note';note.textContent='資訊優先試作｜同局切換';const skip=doc.createElement('button');skip.id='ui-lab-skip';skip.textContent='略過序章（速測）';skip.hidden=true;skip.onclick=()=>{const c=win.CampaignApp?.state;if(c?.stage?.id===c?.config?.start&&c.stage.type==='story'){c.completeStory(c.flags);win.renderStage();}};nav.prepend(note,skip,makeSelector(doc));
+ new MutationObserver(updateHeader).observe(doc.body,{attributes:true,attributeFilter:['data-phase']});
+ function inspect(){const f=doc.querySelector('#battle-frame');if(!f){battle=null;updateHeader();return}if(battle===f)return;battle=f;
+  function loaded(){const d=f.contentDocument;if(!d?.getElementById('stage')||d.getElementById('ui-lab-script'))return;const link=d.createElement('link');link.rel='stylesheet';link.href=cssURL;d.head.append(link);const script=d.createElement('script');script.src=scriptURL;script.id='ui-lab-script';script.onload=()=>{f.contentWindow.UILab.connect(choices,()=>mode,switchMode);updateHeader()};d.head.append(script);}
+  f.addEventListener('load',loaded,{once:true});if(f.contentDocument?.readyState==='complete')loaded();
+ }
+ new MutationObserver(inspect).observe(doc.querySelector('#content'),{childList:true});inspect();document.querySelector('#loading').hidden=true;
+});
+</script></body></html>
