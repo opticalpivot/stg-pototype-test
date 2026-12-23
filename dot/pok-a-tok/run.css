@@ -35,3 +35,17 @@
  #karin-avg .pok-quit{min-height:22px;font-size:10px;padding:2px 5px}
  #karin-avg .pok-intro .karin-script{min-height:60px;bottom:11%;padding:6px 10px}
 }
+
+/* One-handed mouse controls and separate energy meter; effects are canvas frames, not a reduced-motion-dependent animation. */
+.pok-energy{display:flex;flex-direction:column;gap:3px;font-size:12px;text-align:left;color:#ffe8b0}
+.pok-energy>span{display:flex;justify-content:space-between;align-items:center}
+.pok-energy meter{width:100%;height:12px;accent-color:#dc993d}
+#karin-avg .pok-controls [data-pok-special]{min-height:53px;line-height:1.2;background:#325c50;color:#c5d4b1;border-color:#7a8d65;padding:4px}
+#karin-avg .pok-controls [data-pok-special][data-ready=true]{background:#a84720;color:#fff4ce;border-color:#ffdd76;box-shadow:0 0 0 2px #c2822b}
+#karin-avg .pok-controls [data-pok-special]:disabled{opacity:.73;cursor:not-allowed}
+@media(max-height:520px){
+ .pok-controls{gap:3px}
+ .pok-energy{gap:1px;font-size:10px}
+ .pok-energy meter{height:8px}
+ #karin-avg .pok-controls [data-pok-special]{min-height:40px;padding:2px}
+}
