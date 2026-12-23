@@ -165,6 +165,7 @@ async function loadScenario(item,list,menuEpoch,selected) {
     const draft=JSON.parse(localStorage.getItem('stg-text-draft:'+item.id)||'null');
     if(draft?.config){
      config=draft.config;if(draft.interludes)interludes=draft.interludes;
+     for(const stage of config.stages||[]){const talk=stage.fieldOptions?.talk;if(talk)for(const k of Object.keys(talk))if(Array.isArray(talk[k]))talk[k]=talk[k].filter(l=>typeof l==='string'&&l.trim());}   // 舊草稿可能含空句
      const badge=document.createElement('div');badge.textContent='使用本機文本草稿（'+(draft.savedAt||'')+'）';
      badge.style.cssText='position:fixed;right:8px;bottom:8px;z-index:50;background:#8b352c;color:#fff;padding:4px 10px;border-radius:6px;font-size:12px';
      badge.id='text-draft-badge';document.getElementById('text-draft-badge')?.remove();document.body.append(badge);
