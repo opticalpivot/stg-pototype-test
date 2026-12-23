@@ -4,7 +4,7 @@
  const d=document,el=id=>d.getElementById(id),stage=el('stage'),clockBar=el('clock'),feedPanel=el('feed'),dock=el('command-dock'),hint=el('hint');
  let variant='original',opened=false,goalOpen=true,autoOpened=false,handledPause=0,lastSeen=0,scoutExpanded=false,selector,thumbNode,thumbAnchor,previousHistory=null;
  const active=()=>variant!=='original'&&!game?.reveal;
- const refined=()=> (variant==='f2'||variant.startsWith('f3'))&&active();
+ const refined=()=> (variant==='f2'||(variant.startsWith('f3')||variant==='f4'))&&active();
  const belowCommands=()=>variant==='f3a'||variant==='f3c';
  const columns=()=>active()&&variant!=='e'&&stage.clientWidth>=600;
  isDesktop=()=>columns()?true:baseDesktop();
@@ -140,7 +140,7 @@
   for(const [value,label] of choices){const o=d.createElement('option');o.value=value;o.textContent=label;selector.append(o);}
   selector.onchange=()=>change(selector.value);this.set(get());
  },set(v){
-  clear();variant=v;opened=v==='f2'||v.startsWith('f3');goalOpen=v!=='g';autoOpened=false;scoutExpanded=false;
+  clear();variant=v;opened=v==='f2'||(v.startsWith('f3')||v==='f4');goalOpen=v!=='g';autoOpened=false;scoutExpanded=false;
   if(v==='g'&&game?.paused&&feed.pauseId){opened=true;autoOpened=true;handledPause=feed.pauseId;}
   if(selector)selector.value=v;
   layout();if(game)renderFeed();
