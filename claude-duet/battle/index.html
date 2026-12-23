@@ -1397,11 +1397,48 @@ function destroyUnit(u){
   sendReport(u,[]); // Confirmation travels to HQ; do not expose the loss immediately.
   for(const witness of game.units.filter(v=>v.side!==u.side&&!v.scout&&v.n>0&&!v.escaped&&dist(v,u)<=32))sendReport(witness,[u]);
 }
+// A camp is an area, not a single parking coordinate. The same world-space
+// radius applies to both factions and standalone / imported scenario maps.
+const REGROUP_RADIUS=120;
+function regroupClear(u,p){
+  return game.units.every(v=>v.id===u.id||v.side!==u.side||v.scout||v.n<=0||
+    (v.escaped&&v.task!=='待整隊')||
+    (dist(v,p)>=TROOP_GAP-.01&&(!v.routing||!v.target||dist(v.target,p)>=TROOP_GAP-.01)));
+}
+function regroupSlot(u){
+  const base=bases[u.side],candidates=[{x:base.x,y:base.y}];
+  if(activeScenario){
+    const m=activeScenario,b=SCENARIO.cell(m,base),dx=Math.ceil(REGROUP_RADIUS*m.cols/900),dy=Math.ceil(REGROUP_RADIUS*m.rows/620);
+    for(let y=Math.max(0,b.y-dy);y<=Math.min(m.rows-1,b.y+dy);y++)
+      for(let x=Math.max(0,b.x-dx);x<=Math.min(m.cols-1,b.x+dx);x++){
+        const p=SCENARIO.world(m,{x,y});
+        if(dist(p,base)<=REGROUP_RADIUS&&SCENARIO.speed(m,p)>0)candidates.push(p);
+      }
+  }else{
+    for(let r=42;r<=REGROUP_RADIUS;r+=38)for(let i=0;i<16;i++){
+      const a=i*Math.PI/8,p={x:base.x+Math.cos(a)*r,y:base.y+Math.sin(a)*r};
+      if(p.x>=0&&p.x<=900&&p.y>=0&&p.y<=620)candidates.push(p);
+    }
+  }
+  candidates.sort((a,b)=>dist(a,base)+dist(u,a)*.15-dist(b,base)-dist(u,b)*.15);
+  return candidates.find(p=>regroupClear(u,p)&&(!activeScenario||SCENARIO.route(activeScenario,u,p)))||null;
+}
+function setRegroupTarget(u,p){
+  u.target={x:p.x,y:p.y};u.waypoints=[];u.planGoal=null;u.directOrder=false;
+  u.gridRoute=null;u.gridGoal=null;u.gridTrafficEnd=null;u.gridRetryAt=0;
+}
+function moveToNewRegroupSlot(u){
+  const p=regroupSlot(u);
+  if(!p)return false;
+  u.routing=true;u.escaped=false;u.engaged=false;u.task='潰逃';
+  setRegroupTarget(u,p);return true;
+}
 function rout(u) {
   if(u.n<=0){destroyUnit(u);return;}
   u.routing = true; u.engaged = false; u.task = '潰逃'; u.battleResume=null;
   u.attackId=null; u.resumeOrder=null;
-  u.target = {...bases[u.side]};
+  u.reformRequested=false;
+  setRegroupTarget(u,regroupSlot(u)||bases[u.side]);
   game.orders = game.orders.filter(o=>o.id!==u.id);
   sendReport(u,[]);
   for(const witness of game.units.filter(v=>v.side!==u.side&&!v.scout&&v.n>0&&!v.escaped&&dist(v,u)<=32))sendReport(witness,[u]);
@@ -1439,7 +1476,15 @@ function fight(dt) {
 }
 function reformUnit(id){
   const u=game.units.find(u=>u.id===id);
-  if(game.over||!u||u.scout||u.task!=='待整隊'||dist(u,bases[u.side])>1||u.n<2)return false;
+  if(game.over||!u||u.scout||u.task!=='待整隊'||dist(u,bases[u.side])>REGROUP_RADIUS+.01||u.n<2)return false;
+  if(!regroupClear(u,u)){
+    // If a formed troop subsequently occupies the slot, preserve the requested
+    // reform and walk to a different reachable spot instead of stacking or teleporting.
+    if(moveToNewRegroupSlot(u)){u.reformRequested=true;sendReport(u,[]);if(u.side===0)toast('返營區內換個空位，抵達後自動整隊');}
+    else if(u.side===0)toast('返營區暫無空位，請稍候');
+    return false;
+  }
+  u.reformRequested=false;
   u.n=Math.floor(u.n*.8);u.initialN=u.n;u.morale=60;
   u.routing=false;u.escaped=false;u.engaged=false;u.withdrawing=false;u.avoidCombat=false;
   u.target=null;u.waypoints=[];u.planGoal=null;u.attackId=null;u.resumeOrder=null;
@@ -1453,11 +1498,17 @@ function troopMoveFactor(u){return u.scout?1:1+.08*Math.max(-1,Math.min(1,(500-u
 function moveUnit(u,dt){
   if(u.n<=0||!u.target||u.engaged||u.escaped)return;
   const target={...u.target},d=dist(u,target),speed=(u.scout?5:u.withdrawing?3:u.routing?2.3:1.5)*terrainFactor(u)*troopMoveFactor(u),move=Math.min(d,speed*dt);
+  if(u.routing&&d<=speed*dt&&!regroupClear(u,target)){
+    // Another unit has entered the destination since departure. Reassign before
+    // entering the occupied spot, then use the normal movement on the new route.
+    if(game.time>=(u.regroupRetryAt||0)){u.regroupRetryAt=game.time+2;moveToNewRegroupSlot(u);}
+    return;
+  }
   if(d>0){u.x+=(target.x-u.x)/d*move;u.y+=(target.y-u.y)/d*move;}
   if(d>speed*dt)return;
   if(u.waypoints.length&&!u.routing&&!u.scout){u.target=u.waypoints.shift();return;}
   u.target=null;u.avoidCombat=false;
-  if(u.routing){u.routing=false;u.escaped=true;u.engaged=false;u.waypoints=[];u.planGoal=null;u.task='待整隊';deliver(u.side,snapshot(u),[]);return;}
+  if(u.routing){u.routing=false;u.escaped=true;u.engaged=false;u.waypoints=[];u.planGoal=null;u.task='待整隊';deliver(u.side,snapshot(u),[]);if(u.reformRequested)reformUnit(u.id);return;}
   if(u.scout){
     if(u.returning){
       const next=u.pendingScoutOrder;u.pendingScoutOrder=null;
@@ -3733,6 +3784,10 @@ const ART_PROFILES={
   // Mural (Bonampak): matte lime plaster with mineral pigment. The gloss is only a faint cool calcite film with a few crystal grains;
   // the plaster's roughness shows through stronger raking-light relief shading instead.
   mural:{zoom:2.0,tilt:.3,yaw:.05,parallax:34,thick:5,light:.06,shadow:.35,shade:1.15,relief:1,spec:0,gloss:{col:[238,246,240],w:.03,amp:.32,exp:10,gain:.6,grain:.45}},
+  // Embroidery (Hastings / Bayeux): matte linen with raised wool stitches. The picture itself is the thread mask (see threadMaps):
+  // stitches cast a soft shadow on the linen (always on in the event view) and carry a faint wool sheen along the stitch direction
+  // (only while the gloss strength is above 0). The linen stays matte.
+  embroidery:{zoom:2.0,tilt:.28,yaw:.045,parallax:30,thick:5,light:.1,shadow:.4,shade:.9,relief:1,spec:0,thread:{shadow:.42},gloss:{col:[255,240,214],w:.03,amp:.22,exp:10,gain:.5,grain:0}},
   default:{zoom:1.8,tilt:.2,yaw:0,parallax:0,thick:4,light:0,shadow:0}
 };
 // Tester-adjustable (Settings → 事件鏡頭), kept in localStorage. relief = how much the ground undulates, motion = tilt / drift /
@@ -3746,7 +3801,7 @@ const FOCUS_MS={get in(){return 1900*focusPrefs.time/100;},get hold(){return 750
 const eventFocus={phase:'idle',since:0,t0:0,e:0,where:null,zoom:1,seed:0,pending:null,pendingAt:0,preview:false};
 const focusEnabled=()=>{try{return focusPrefs.on&&new URLSearchParams(location.search).get('focus')!=='off'&&localStorage.getItem('dispatch-event-focus')!=='off';}catch(e){return focusPrefs.on;}};
 function artProfile(){
-  const gk=bohemianDepth?.gloss,key=gk==='kawanakajima'?'kawanakajima':gk==='mural'?'mural':gk==='bohemian'?'bohemianGold':activeScenario?.style==='bohemian'?'bohemian':styleId;
+  const gk=bohemianDepth?.gloss,key=gk==='kawanakajima'?'kawanakajima':gk==='mural'?'mural':gk==='embroidery'?'embroidery':gk==='bohemian'?'bohemianGold':activeScenario?.style==='bohemian'?'bohemian':styleId;
   const b=ART_PROFILES[key]||ART_PROFILES.default,m=focusPrefs.motion/100,r=focusPrefs.relief/100;
   return {...b,zoom:1+(b.zoom-1)*m,tilt:b.tilt*m,yaw:b.yaw*m,parallax:b.parallax*m,thick:b.thick*(.5+.5*m),relief:r,shade:(b.shade||0)*r,spec:(b.spec||0)+focusPrefs.spec/100,pom:focusPrefs.pom/100,g:{col:[255,244,214],w:.008,amp:1,exp:16,gain:1.6,grain:0,...b.gloss}};
 }
@@ -3829,7 +3884,8 @@ function drawTerrainArt(c,flat) {
   if(e<=0.001||!p.parallax||!depthReady()){c.drawImage(flat,0,0,900,620);return;}
   const px=1/view.scale,sway=focusSway();
   if(bohemianDepth.height)drawReliefGround(c,bohemianDepth.ground,bohemianDepth.height,p,e,sway,px);
-  else c.drawImage(bohemianDepth.ground,0,0,900,620);
+  else c.drawImage(p.thread?threadGround(bohemianDepth.ground,p):bohemianDepth.ground,0,0,900,620);
+  if(p.thread)drawThread(c,bohemianDepth.ground,p,e,sway,px,bohemianDepth.height);
   for(const l of bohemianDepth.layers){
     const dx=(sway*p.parallax*l.depth)*e*px,dy=(-p.parallax*.55*l.depth)*e*px;
     if(p.shadow){   // paper-cutout look: a pre-blurred shadow of the layer, drawn offset (no per-frame blur)
@@ -3839,6 +3895,37 @@ function drawTerrainArt(c,flat) {
     c.drawImage(l.img,dx,dy,900,620);
     if(p.spec>0&&e>.01){const sc=layerSpec(l,p,sway,e);if(sc){c.save();c.globalCompositeOperation='overlay';c.globalAlpha=Math.min(1,p.spec*e);c.drawImage(sc,dx,dy,900,620);c.restore();}}
   }
+}
+// Embroidery: derive a 'thread' mask from the picture itself (anything that differs from the linen colour), at 1/3 resolution.
+// threadMaps builds (a) a soft shadow canvas for the linen beside the stitches, (b) the mask used for the wool sheen.
+function threadMaps(ground){
+  if(ground.tm)return ground.tm;
+  const w=Math.max(16,Math.round(ground.naturalWidth/3)),h=Math.max(16,Math.round(ground.naturalHeight/3)),c=document.createElement('canvas');c.width=w;c.height=h;
+  const g=c.getContext('2d');g.drawImage(ground,0,0,w,h);const d=g.getImageData(0,0,w,h).data,n=w*h;
+  const base=[0,0,0];for(let k=0;k<3;k++){const hist=new Uint16Array(256);for(let i=0;i<n;i++)hist[d[i*4+k]]++;let acc=0,m=0;while(m<255&&(acc+=hist[m])<n/2)m++;base[k]=m;}   // per-channel median = linen colour
+  const a=new Float32Array(n);
+  for(let i=0;i<n;i++){const dr=d[i*4]-base[0],dg=d[i*4+1]-base[1],db=d[i*4+2]-base[2],t=Math.sqrt(dr*dr+dg*dg+db*db)/255,u=Math.min(1,Math.max(0,(t-.07)/.12));a[i]=u*u*(3-2*u);}
+  // Shadow: the mask moved along the light, minus the stitches themselves, drawn at 1/3 res so upscaling softens it.
+  return ground.tm={w,h,a,sh:null,sp:document.createElement('canvas'),k:NaN,base};
+}
+function threadGround(ground,p){   // linen with the stitch shadows baked in once, so shadows travel with the stitches when the ground is displaced
+  const T=threadMaps(ground);
+  if(!T.bake){const W=T.w,H=T.h,A=(x,y)=>T.a[Math.max(0,y)*W+Math.max(0,x)],sc=document.createElement('canvas');sc.width=W;sc.height=H;const g=sc.getContext('2d'),im=g.createImageData(W,H),o=im.data;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const q=(.5*A(x-1,y-1)+.25*A(x-1,y)+.25*A(x,y-1))*(1-T.a[y*W+x]),i=(y*W+x)*4;o[i]=45;o[i+1]=28;o[i+2]=10;o[i+3]=q*255;}   // light from the upper left: shadow falls one small step down-right
+    g.putImageData(im,0,0);
+    const bk=document.createElement('canvas');bk.width=ground.naturalWidth;bk.height=ground.naturalHeight;const b=bk.getContext('2d');b.drawImage(ground,0,0);b.imageSmoothingEnabled=true;b.globalAlpha=p.thread.shadow;b.drawImage(sc,0,0,bk.width,bk.height);T.bake=bk;}
+  return T.bake;
+}
+function drawThread(c,ground,p,e,sway,px,hf){
+  if(e<=0.01||!ground.naturalWidth)return;
+  const T=threadMaps(ground),W=T.w,H=T.h;
+  if(p.spec>0){   // wool sheen on the stitches only, running with the stitch direction (diagonal ripple), band sweeps with the camera
+    if(!(Math.abs(sway-T.k)<.012)){T.k=sway;const G=p.g,sp=T.sp;sp.width=W;sp.height=H;const g=sp.getContext('2d'),im=g.createImageData(W,H),o=im.data;
+      for(let i=0;i<W*H;i++){const al=T.a[i];if(al<.03){o[i*4+3]=0;continue;}
+        const x=i%W,y=(i/W)|0,u=x/W+.25*y/H-(.5+.3*sway),bn=Math.exp(-u*u/G.w),rip=.65+.35*Math.sin((x*.9+y*.45)*1.1+sway*3);
+        o[i*4]=G.col[0];o[i*4+1]=G.col[1];o[i*4+2]=G.col[2];o[i*4+3]=Math.min(255,bn*rip*G.amp*al*255);}
+      g.putImageData(im,0,0);}
+    c.save();c.globalCompositeOperation='overlay';c.globalAlpha=Math.min(1,p.spec*e);c.imageSmoothingEnabled=true;if(hf)reliefTiles(c,T.sp,hf,p,e,sway,px);else c.drawImage(T.sp,0,0,900,620);c.restore();}
 }
 // Cut-out layers (trees, villages, hills) get only the shared sweeping sheen band (same band as the ground), masked by their own alpha.
 // Well-mixed integer hash -> 0..1 (a plain multiply leaves visible diagonal stripes).
@@ -3865,14 +3952,17 @@ function layerShadow(l) {   // 1/4-resolution dark copy of the layer's alpha; up
   const g=c.getContext('2d');g.drawImage(l.img,0,0,w,h);g.globalCompositeOperation='source-in';g.fillStyle='rgb(45,28,10)';g.fillRect(0,0,w,h);
   return l.shadow=c;
 }
-function drawReliefGround(c,ground,hf,p,e,sway,px) {
+function reliefTiles(c,src,hf,p,e,sway,px) {   // draw an image (ground, or a same-aspect overlay such as the thread sheen) as height-shifted tiles
   // P5 experiment (POM-lite): pom > 0 cuts the ground into finer tiles (smoother, less 'paper steps') and pushes the height shift deeper.
-  const dens=1+Math.min(2,p.pom||0),NX=Math.round(36*dens),NY=Math.round(25*dens),tw=900/NX,th=620/NY,sw=ground.naturalWidth/NX,sh=ground.naturalHeight/NY,amp=p.parallax*(p.relief??1)*(1+1.2*(p.pom||0));
+  const dens=1+Math.min(2,p.pom||0),NX=Math.round(36*dens),NY=Math.round(25*dens),tw=900/NX,th=620/NY,iw=src.naturalWidth||src.width,ih=src.naturalHeight||src.height,sw=iw/NX,sh=ih/NY,amp=p.parallax*(p.relief??1)*(1+1.2*(p.pom||0));
   const at=(x,y)=>hf.f[Math.min(hf.h-1,Math.max(0,Math.round(y/620*(hf.h-1))))*hf.w+Math.min(hf.w-1,Math.max(0,Math.round(x/900*(hf.w-1))))];
   for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){
     const h=at((i+.5)*tw,(j+.5)*th),dx=sway*amp*h*e*px,dy=-amp*.55*h*e*px;
-    c.drawImage(ground,i*sw,j*sh,sw,sh,i*tw+dx-.6,j*th+dy-.6,tw+1.2,th+1.2);
+    c.drawImage(src,i*sw,j*sh,sw,sh,i*tw+dx-.6,j*th+dy-.6,tw+1.2,th+1.2);
   }
+}
+function drawReliefGround(c,ground,hf,p,e,sway,px) {
+  reliefTiles(c,p.thread?threadGround(ground,p):ground,hf,p,e,sway,px);
   if(!((p.shade>0)||(p.spec>0))||e<=0.01)return;
   const w=hf.w,h=hf.h;if(!shadeCanvas){shadeCanvas=document.createElement('canvas');shadeCanvas.width=w;shadeCanvas.height=h;shadeCanvas.az=NaN;}
   if(p.spec>0&&(!specCanvas||specCanvas.width!==w)){specCanvas=document.createElement('canvas');specCanvas.width=w;specCanvas.height=h;specCanvas.vx=NaN;specCanvas.vy=NaN;}
@@ -4279,7 +4369,7 @@ function scenarioContact(a,b){if(!activeScenario)return true;const m=activeScena
 const ENEMY_PERSONALITIES={
   steady:{label:'穩健',wait:120},
   rush:{label:'猛攻',wait:30},
-  hold:{label:'固守',wait:0,alert:250,advanceAt:1200},
+  cautious:{label:'謹慎進攻',wait:60},
   grab:{label:'搶點',wait:30}
 };
 // Strategic points = non-base objects the scenario's win/lose rules care about (our capture/protect targets and
@@ -4293,6 +4383,7 @@ function scenarioObjectives(m){
   return{points,hq:hqObj?SCENARIO.world(m,hqObj):{x:bases[0].x,y:bases[0].y},needsPoint:s.victory.some(r=>r.type==='capture'),limit:s.timeLimit||1500};
 }
 function scenarioEnemyPlan(known,intel,time,personality='steady'){
+  if(personality==='hold')personality='cautious'; // legacy test URL
   const m=activeScenario,s=m.scenario,P=ENEMY_PERSONALITIES[personality]||ENEMY_PERSONALITIES.steady,o=scenarioObjectives(m),idx=(Number(known.id.slice(1))||1)-1,
     byDist=(a,b)=>dist(known,a)-dist(known,b),nearest=[...intel].sort(byDist)[0],
     threat=intel.filter(c=>dist(c,bases[1])<220).sort(byDist)[0],
@@ -4304,13 +4395,20 @@ function scenarioEnemyPlan(known,intel,time,personality='steady'){
     const target=nearest||(o.needsPoint&&o.points[idx%Math.max(1,o.points.length)])||o.hq;
     return go(target);
   }
-  if(personality==='hold'){
-    // Sit on own base (or, for the first unit, the point the player must capture) and strike only what comes within `alert`.
-    const post=idx===0&&o.needsPoint&&o.points[0]?o.points[0]:bases[1];
-    const prey=intel.filter(c=>dist(c,post)<P.alert).sort((a,b)=>dist(post,a)-dist(post,b))[0];
-    if(prey)return go(prey);
-    if(time>=Math.min(P.advanceAt,o.limit*.8))return go(nearest||o.hq);
-    return go(post,'固守');
+  if(personality==='cautious'){
+    // Move toward the player's mission point in stages, not back to our own HQ.
+    // The first stage is a reachable route waypoint. After a bounded opening
+    // window, always continue to the objective; no waiting for the defender to attack.
+    const objective=o.points[idx%Math.max(1,o.points.length)]||o.hq;
+    const target=threat||objective;
+    if(!threat&&time<Math.min(180,o.limit*.12)){
+      const route=SCENARIO.route(m,known,target);
+      if(route?.length>4){
+        const waypoint=route[Math.max(1,Math.floor((route.length-1)*.45))];
+        return go(waypoint);
+      }
+    }
+    return go(target);
   }
   if(personality==='grab'){
     // Strategic objectives first, one per unit; a base threat pulls the last unit home. No objectives: nearest non-base place, then behave like rush.
@@ -4328,9 +4426,10 @@ function scenarioEnemyPlan(known,intel,time,personality='steady'){
 const originalResolveEnemyProfile=resolveEnemyProfile;
 resolveEnemyProfile=function(choice,rng=Math.random){
   if(!activeScenario)return originalResolveEnemyProfile(choice,rng);
+  if(choice==='hold')return 'cautious'; // old bookmarks still run the replacement
   if(ENEMY_PERSONALITIES[choice])return choice;
-  // Test aid: ?enemy=steady|rush|hold|grab on the campaign (or battle) page forces a personality.
-  for(const w of [window,window.parent]){try{const f=new URLSearchParams(w.location.search).get('enemy');if(ENEMY_PERSONALITIES[f])return f;}catch(e){}}
+  // Test aid: ?enemy=steady|rush|cautious|grab on the campaign (or battle) page forces a personality.
+  for(const w of [window,window.parent]){try{const f=new URLSearchParams(w.location.search).get('enemy');if(f==='hold')return 'cautious';if(ENEMY_PERSONALITIES[f])return f;}catch(e){}}
   const ids=Object.keys(ENEMY_PERSONALITIES);return ids[Math.min(ids.length-1,Math.floor(rng()*ids.length))];
 };
 function enemyProfileLabel(id){return(activeScenario&&ENEMY_PERSONALITIES[id]?.label)||ENEMY_PROFILES[id]?.label||id;}
@@ -4342,7 +4441,7 @@ const originalSight=sightRange;sightRange=function(scout,p){if(!activeScenario)r
 const originalVisible=visibleEnemies;visibleEnemies=function(u){const list=originalVisible(u);if(!activeScenario)return list;return list.filter(v=>{const n=Math.ceil(dist(u,v)/10);for(let i=1;i<n;i++){const q=SCENARIO.cell(activeScenario,{x:u.x+(v.x-u.x)*i/n,y:u.y+(v.y-u.y)*i/n});const a=SCENARIO.cell(activeScenario,u),b=SCENARIO.cell(activeScenario,v);if((q.x!==a.x||q.y!==a.y)&&(q.x!==b.x||q.y!==b.y)&&['f','v'].includes(activeScenario.terrain[q.y][q.x]))return false;}return true;});};
 // Grid-space traffic: maintain the existing friendly token gap rather than pushing moving
 // tokens apart every frame. When a path is blocked, route around occupied grid cells.
-function gridPeers(u){return activeTroops().filter(v=>v.side===u.side&&v.id!==u.id);}
+function gridPeers(u){return game.units.filter(v=>v.side===u.side&&v.id!==u.id&&!v.scout&&v.n>0&&((!v.routing&&!v.withdrawing&&!v.escaped)||v.task==='待整隊'));}
 function gridStepClear(u,next){
  if(!SCENARIO.directPassable(activeScenario,u,next))return false;
  return gridPeers(u).every(v=>{
@@ -4374,6 +4473,10 @@ function gridDetour(u,goal){
  return null;
 }
 const originalMove=moveUnit;function previousGridMove(u,dt){if(!activeScenario||!u.target||u.n<=0||u.engaged||u.escaped)return originalMove(u,dt);const goal={...u.target},goalCell=SCENARIO.cell(activeScenario,goal),key=goalCell.x+','+goalCell.y;
+if(u.routing&&dist(u,goal)<TROOP_GAP*1.6&&!regroupClear(u,goal)){
+  if(game.time>=(u.regroupRetryAt||0)){u.regroupRetryAt=game.time+2;moveToNewRegroupSlot(u);}
+  return;
+}
 if(u.directOrder&&u.planGoal&&!u.routing&&['移動','固守'].includes(u.task)&&dist(u.planGoal,goal)<.01){
   const speed=1.5*terrainFactor(u)*troopMoveFactor(u),distance=dist(u,goal);
   const fraction=distance?Math.min(1,speed*dt/distance):0;
@@ -4446,12 +4549,6 @@ const originalSeparate=separateTroops;separateTroops=function(dt){
   move(a,1,wa);move(b,-1,1-wa);
  }
 };
-const originalReform= reformUnit;
-reformUnit=function(id){
- const u=game.units.find(v=>v.id===id);
- if(activeScenario&&u&&gridPeers(u).some(v=>dist(u,v)<TROOP_GAP)){if(u.side===0)toast('本陣整隊位置被佔用，請稍候');return false;}
- return originalReform(id);
-};
 const originalRoadOrder=issueRoadOrder;issueRoadOrder=function(u,goal,task,known){return activeScenario?issue(u,goal,task||'移動'):originalRoadOrder(u,goal,task,known);};
 const originalIssue=issue;issue=function(u,target,task,routeMode){if(!u)return false;if(activeScenario){const known=game.own[u.side][u.id];const direct=u.side===0&&!u.scout&&['移動','固守'].includes(task)&&routeMode==='direct';const reachable=direct?SCENARIO.directPassable(activeScenario,known||u,target):SCENARIO.route(activeScenario,known||u,target);if(!reachable){if(u.side===0)toast(direct?'直線路徑受阻，請改用最佳路徑':'目標在水域或沒有可通行路線');return false;}}return originalIssue(u,target,task,routeMode);};
 // The scenario grid remains authoritative. AI artwork is only a decorative ground layer.
@@ -4478,13 +4575,33 @@ function cellPainted(index){
 function scoutCell(id){const extra=[6,11,15][Number(id.slice(2))];return extra&&cellPainted(extra)?extra:6;}
 // Heading in degrees (0 = north, clockwise). Own units face the destination the commander gave (draft plan, else last sealed
 // order). Enemies face the way their *reported* position last moved, never their real target.
+// Combat is a temporary visual override based on HQ reports (or historical replay frames), not live hidden positions.
+function pieceCombatOpponent(r,reveal){
+  if(r.scout||r.routing||r.escaped||r.n<=0)return null;
+  const rows=reveal?replayUnitsAt(game.playback.time).filter(c=>c.side!==r.side):
+    Object.values(r.side?game.own[0]:game.intel[0]);
+  const known=reveal?r:(r.side?game.intel[0][r.id]:game.own[0][r.id])||r;
+  const candidates=rows.filter(c=>{
+    if(c.scout||c.routing||c.escaped||c.n<=0||dist(known,c)>34||dist(known,c)<.01)return false;
+    if(reveal)return r.engaged&&c.engaged;
+    // During the first contact report one side may not yet have flipped its engaged flag.
+    // Only infer mutual facing from a co-observed contact, not a stale unrelated position.
+    const simultaneous=Math.abs((known.at??-1e9)-(c.at??1e9))<=.2;
+    return (r.engaged&&(c.engaged||simultaneous))||(r.side&&c.engaged&&simultaneous);
+  });
+  return candidates.sort((a,b)=>dist(known,a)-dist(known,b)||a.id.localeCompare(b.id))[0]||null;
+}
 let pieceHeadings=new Map(),pieceHeadingGame=null;
 function pieceHeading(r,reveal){
   if(pieceHeadingGame!==game){pieceHeadingGame=game;pieceHeadings=new Map();}
   const key=(reveal?'r:':'')+r.id;let memory=pieceHeadings.get(key);
   if(!memory){const base=bases[r.side?0:1];memory={x:r.x,y:r.y,deg:Math.atan2(base.x-r.x,r.y-base.y)*180/Math.PI};pieceHeadings.set(key,memory);}
   const face=(from,to)=>Math.atan2(to.x-from.x,from.y-to.y)*180/Math.PI;
-  if(Math.hypot(r.x-memory.x,r.y-memory.y)>2){memory.deg=face(memory,r);memory.x=r.x;memory.y=r.y;}
+  const opponent=pieceCombatOpponent(r,reveal);
+  if(Math.hypot(r.x-memory.x,r.y-memory.y)>2){
+    if(!r.engaged&&!opponent)memory.deg=face(memory,r);
+    memory.x=r.x;memory.y=r.y;
+  }
   let target=null;
   if(reveal)target=r.target;
   else if(!r.side){
@@ -4492,7 +4609,8 @@ function pieceHeading(r,reveal){
     if(!target)for(let i=game.dispatches.length-1;i>=0;i--){const d=game.dispatches[i];if(d.unitId===r.id&&!['已取代','無法執行'].includes(d.status)){target=d.target;break;}}
   }
   if(target&&Math.hypot(target.x-r.x,target.y-r.y)>12)memory.deg=face(r,target);
-  return memory.deg;
+  // Never overwrite the ordinary heading with the temporary combat direction.
+  return opponent&&dist(r,opponent)>.01?face(r,opponent):memory.deg;
 }
 function pieceMarker(env,r,o){
   const {ctx:c,px,k}=env,info=markerInfo(r,o.reveal),u=px*k,d=(r.scout?34:48)*u,deg=pieceHeading(r,o.reveal);
@@ -4531,9 +4649,13 @@ function drawPieceObjects(env,m){
     drawPiece(c,base??(goal?5:4),x,y,size);
     if(!object.name||(env.k<1&&!goal))continue;   // the phone minimap only keeps the objective's name
     const font=Math.max(8,10*env.k)*env.px;c.save();c.font='700 '+font+'px "Noto Serif TC",serif';c.textAlign='center';c.textBaseline='middle';
-    const w=c.measureText(object.name).width+7*env.px,h=font+4*env.px,ty=y+size*.42+h/2;
-    c.fillStyle='rgba(217,183,126,.92)';c.fillRect(x-w/2,ty-h/2,w,h);c.strokeStyle='#6a4520';c.lineWidth=env.px;c.strokeRect(x-w/2,ty-h/2,w,h);
-    c.fillStyle='#3a2a16';c.fillText(object.name,x,ty);c.restore();
+    const w=c.measureText(object.name).width+7*env.px,h=font+4*env.px;
+    // Hastings has a reserve immediately below the HQ and a unit on the ridge flag.
+    // Keep the labels beside those two pieces; the actual grid and capture circles never move.
+    const beside=document.body.dataset.campaignTheme==='hastings'&&(object.id==='base0'||object.id==='ridge');
+    const tx=beside?x+size*.60+w/2:x,ty=beside?y:y+size*.42+h/2;
+    c.fillStyle='rgba(217,183,126,.92)';c.fillRect(tx-w/2,ty-h/2,w,h);c.strokeStyle='#6a4520';c.lineWidth=env.px;c.strokeRect(tx-w/2,ty-h/2,w,h);
+    c.fillStyle='#3a2a16';c.fillText(object.name,tx,ty);c.restore();
   }
 }
 const battleIconsReady=()=>!!scenarioBattleIcons?.complete&&scenarioBattleIcons.naturalWidth>0;
