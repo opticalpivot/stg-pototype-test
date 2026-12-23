@@ -30,7 +30,7 @@ function renderStage(){
   frame.id='battle-frame';
   frame.title='戰場：'+map.name;
   frame.style.visibility='hidden';
-  frame.src='../battle/index.html?v=emb3';
+  frame.src='../battle/index.html?v=pok11';
   readyTimer=setTimeout(()=>{if(currentEpoch===epoch)showError('戰場載入逾時，請重新開始。');},15000);
   frame.addEventListener('load',()=>{
    if(currentEpoch!==epoch)return;
@@ -40,7 +40,7 @@ function renderStage(){
     if(['nagakute-survey','bonampak','hastings'].includes(campaign.config.theme)){
      const style=battle.document.createElement('link');
      style.rel='stylesheet';
-     style.href=new URL(campaign.config.theme==='hastings'?'scenarios/hastings/art/bayeux.css?v=emb3':campaign.config.theme==='bonampak'?'scenarios/bonampak/art/mural.css?v=bon3':'scenarios/nagakute/art/survey.css?v=nag-survey1',location.href).href;
+     style.href=new URL(campaign.config.theme==='hastings'?'scenarios/hastings/art/bayeux.css?v=emb4':campaign.config.theme==='bonampak'?'scenarios/bonampak/art/mural.css?v=bon3':'scenarios/nagakute/art/survey.css?v=nag-survey1',location.href).href;
      battle.document.body.dataset.campaignTheme=campaign.config.theme;
      battle.document.head.append(style);
     }
@@ -53,7 +53,7 @@ function renderStage(){
      $('#replay-dialog').showModal();
     });
     battle.addEventListener('dispatch-battle-replay-complete',()=>{if(currentEpoch===epoch)continueStory();});
-    const fieldOptions={...stage.fieldOptions,sideGame:stage.battlefield==='sudomer'?'wagon':stage.battlefield==='hachimanbara'?'mist':undefined};
+    const fieldOptions={...stage.fieldOptions,sideGame:stage.battlefield==='sudomer'?'wagon':stage.battlefield==='hachimanbara'?'mist':stage.battlefield==='clearing'?'pok':undefined};
     const scene=campaign.config.interludes?.scenes[stage.id];
     if(scene){
      const url=p=>new URL(p,location.href).href;
@@ -120,16 +120,19 @@ async function showScenarios() {
  const heading=document.createElement('h1');
  heading.tabIndex=-1;
  heading.textContent='選擇戰役劇本';
+ const previewLabel=document.createElement('span');
+ previewLabel.className='scenario-preview-label';
+ previewLabel.textContent='（功能開發測試用）';
+ heading.append(' ',previewLabel);
  const list=document.createElement('div');
  list.className='scenario-list';
  const lab=document.createElement('a');
- lab.href='sidegames/?v=wagon-clock1';lab.textContent='小遊戲測試台（戰中小遊戲／AVG）';
- const previewLabel=document.createElement('span');previewLabel.className='scenario-preview-label';previewLabel.textContent='（功能開發測試用）';heading.append(' ',previewLabel);
+ lab.href='sidegames/?v=pok11';lab.textContent='小遊戲測試台（戰中小遊戲／AVG）';
  menu.append(heading,lab,list);
  $('#content').append(menu);
  heading.focus();
  try {
-  catalog??=await readJSON('scenarios/catalog.json?v=emb3');
+  catalog??=await readJSON('scenarios/catalog.json?v=emb4');
   if(menuEpoch!==epoch)return;
   for(const item of catalog){
    const card=document.createElement('button');

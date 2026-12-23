@@ -96,6 +96,7 @@
      }));
      const adapter=campaignFieldOptions.sideGame==='wagon'?window.SudomerWagon:
        campaignFieldOptions.sideGame==='mist'?window.MistArchery:
+       campaignFieldOptions.sideGame==='pok'?window.PokATok:
        campaignFieldOptions.adjutant==='nagakute'?window.RiceLanes:null;
      if(adapter&&current.chapters){
        const initial=entries[0].delay;

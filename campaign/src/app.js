@@ -40,7 +40,7 @@ function renderStage(){
     if(['nagakute-survey','bonampak','hastings'].includes(campaign.config.theme)){
      const style=battle.document.createElement('link');
      style.rel='stylesheet';
-     style.href=new URL(campaign.config.theme==='hastings'?'scenarios/hastings/art/bayeux.css?v=hastings1':campaign.config.theme==='bonampak'?'scenarios/bonampak/art/mural.css?v=bon3':'scenarios/nagakute/art/survey.css?v=nag-survey1',location.href).href;
+     style.href=new URL(campaign.config.theme==='hastings'?'scenarios/hastings/art/bayeux.css?v=emb4':campaign.config.theme==='bonampak'?'scenarios/bonampak/art/mural.css?v=bon3':'scenarios/nagakute/art/survey.css?v=nag-survey1',location.href).href;
      battle.document.body.dataset.campaignTheme=campaign.config.theme;
      battle.document.head.append(style);
     }
@@ -132,7 +132,7 @@ async function showScenarios() {
  $('#content').append(menu);
  heading.focus();
  try {
-  catalog??=await readJSON('scenarios/catalog.json?v=hastings1');
+  catalog??=await readJSON('scenarios/catalog.json?v=emb4');
   if(menuEpoch!==epoch)return;
   for(const item of catalog){
    const card=document.createElement('button');

@@ -423,6 +423,7 @@
           "personality": "夏凜務實、自然、乾幽默；不確定就說不確定，不向玩家揭露自身背景。"
         },
         "depthArt": {
+          "gloss": "embroidery",
           "ground": "scenarios/hastings/art/depth/ground.webp",
           "height": "scenarios/hastings/art/depth/height.webp",
           "layers": []
