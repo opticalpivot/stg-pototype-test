@@ -1,8 +1,8 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>博南帕克・Pok-a-Tok 功能測試</title>
-<link rel="stylesheet" href="../../battle/interlude.css"><link rel="stylesheet" href="run.css?v=charge2">
+<link rel="stylesheet" href="../../battle/interlude.css"><link rel="stylesheet" href="run.css?v=pok11">
 <style>html,body{margin:0;height:100%;background:#25483e;color:#fff0cd;font:16px system-ui,sans-serif}main{max-width:850px;margin:1em auto;padding:1em;border:2px solid #d69f59;background:#633529}h1{font-size:1.4em;margin:.25em 0}a{color:#ffdea4}button{background:#ecd2a0;color:#34251b;border:2px solid #bb8d58;padding:.5em .8em;font:inherit;cursor:pointer}p{line-height:1.55}small{color:#ffdb9f}#karin-launch{bottom:12px;left:12px}#karin-avg [data-side-header]{display:flex;gap:5px;align-items:center}#karin-avg [data-side-header] button{font-size:12px;padding:4px;min-height:28px}</style>
-<main><h1>博南帕克・石環球戲 Pok-a-Tok（功能開發測試用）</h1><p>FC 風格的瑪雅球戲原型，沒有球網和球拍。滑鼠游標移動，左鍵髖擊、右鍵必殺球。鍵盤方向鍵／WASD、Z／空白鍵髖擊、X 必殺球。手機拖曳＋按畫面按鈕。</p><p>先得五分勝。漏接一分，穿環兩分；回球集氣，滿氣後可發動日輪強擊。這是遊戲化規則。參考附近雅什奇蘭的古典期球場，練習賽為虛構。</p><button id="again">重新挑戰</button> <button id="resume" hidden>解除模擬軍報</button><p id="status" role="status">獨立測試，不影響戰役。</p><small>史實：[<a href="https://www.metmuseum.org/essays/the-mesoamerican-ballgame">Met 瑪雅球戲</a>] [<a href="https://lugares.inah.gob.mx/es/node/4367">INAH 雅什奇蘭</a>]</small></main>
-<script src="../../battle/side-game-host.js"></script><script src="run.js?v=charge2"></script>
+<main><h1>博南帕克・石環球戲 Pok-a-Tok（功能開發測試用）</h1><p>FC 風格的瑪雅球戲原型，沒有球網和球拍。滑鼠游標移動，左鍵髖擊、右鍵必殺球。鍵盤方向鍵／WASD、Z／空白鍵髖擊、X 必殺球。手機拖曳＋按畫面按鈕。</p><p>先得十一分勝（不限時）。漏接一分，穿環兩分；回球集氣，滿氣後可發動日輪強擊。這是遊戲化規則。參考附近雅什奇蘭的古典期球場，練習賽為虛構。</p><button id="again">重新挑戰</button> <button id="resume" hidden>解除模擬軍報</button><p id="status" role="status">獨立測試，不影響戰役。</p><small>史實：[<a href="https://www.metmuseum.org/essays/the-mesoamerican-ballgame">Met 瑪雅球戲</a>] [<a href="https://lugares.inah.gob.mx/es/node/4367">INAH 雅什奇蘭</a>]</small></main>
+<script src="../../battle/side-game-host.js"></script><script src="run.js?v=pok11"></script>
 <script>
 'use strict';
 let paused=false;const again=document.querySelector('#again'),resume=document.querySelector('#resume'),status=document.querySelector('#status');

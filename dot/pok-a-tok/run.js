@@ -3,7 +3,7 @@
 'use strict';
 const asset = new URL('./', document.currentScript.src);
 const art = name=>new URL(name,asset).href;
-const GOAL=5, LIMIT=90, RING_Y=.42, RING_Z=.36, GRAVITY=3.1;
+const GOAL=11, RING_Y=.42, RING_Z=.36, GRAVITY=3.1;
 const MAX_CHARGE=100, CHARGE_HIT=35, CHARGE_CLEAN=50, SPECIAL_MULT=1.58;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const reflect=x=>{while(x>1||x< -1)x=x>1?2-x:-2-x;return x;};
@@ -54,7 +54,6 @@ function createGame(random=Math.random){
   const px=p.x,py=p.y;
   p.x=clamp(p.x+dx*1.65*dt,-.92,.92);p.y=clamp(p.y+dy*.66*dt,.55,.94);p.move=Math.abs(p.x-px)+Math.abs(p.y-py)>.0001;
   p.hit=Math.max(0,p.hit-dt);c.hit=Math.max(0,c.hit-dt);state.window=Math.max(0,state.window-dt);if(!state.window)state.wantsSpecial=false;
-  if(state.elapsed>=LIMIT){state.finished=true;state.ball=null;say('時間到');return;}
   if(!state.ball){state.serveDelay-=dt;if(state.serveDelay<=0)strike(state.server,state.server===0?p:c,0,true);return;}
   const ball=state.ball;
   // CPU has finite response time and movement, not a teleport to the ball.
@@ -100,14 +99,14 @@ const lines=[
  '這是瑪雅球戲。沒有球網，也不能用手、腳或球拍打球；靠腰臀把橡膠球回過去。',
  '滑鼠在球場上移動，左鍵直接髖擊；鍵盤方向鍵移動、Z 或空白鍵擊球。手機仍可拖曳加髖擊鍵。',
  '球到腰旁時配合左右移動，準拍可瞄準石環。回球可集氣，滿氣時右鍵或 X 發動日輪強擊；擊中才消耗。',
- '側牆反彈仍可繼續。對手漏接得一分，穿過石環得兩分，先到五分者勝；這是為原型簡化的規則。'
+ '側牆反彈仍可繼續。對手漏接得一分，穿過石環得兩分，先到十一分者勝；這是為原型簡化的規則。'
 ];
 function entry({delay=0,background,portrait,isBattleRunning=()=>true,random=Math.random}={}){
  return {title:'石環球戲・Pok-a-Tok',delay,notify:true,waitLabel:'即將開放：石環球戲',mount(surface,api){
   surface.innerHTML=`<div class="pok-game">
    <div class="pok-intro" data-pok-intro tabindex="0" role="button" aria-label="點按推進夏凜的對話"><img alt=""><div class="karin-script"><strong class="karin-name">札記書記 伊希（夏凜）</strong><p></p><span class="karin-cue">▼ 點一下繼續</span></div></div>
    <section class="pok-play" data-pok-play hidden>
-     <div class="pok-hud"><strong>我方 <b data-pok-own>0</b></strong><span data-pok-timer>90 秒</span><strong>對手 <b data-pok-cpu>0</b></strong><label>得分 <meter min="0" max="5" value="0" data-pok-score aria-label="小遊戲得分"></meter></label></div>
+     <div class="pok-hud"><strong>我方 <b data-pok-own>0</b></strong><span data-pok-timer>先得 11 分</span><strong>對手 <b data-pok-cpu>0</b></strong><label>得分 <meter min="0" max="${GOAL}" value="0" data-pok-score aria-label="小遊戲得分"></meter></label></div>
      <div class="pok-body"><div class="pok-field"><canvas width="320" height="240" aria-label="瑪雅石環球場"></canvas><div data-pok-feedback role="status"></div></div>
      <aside class="pok-controls"><b>滑鼠移動／左鍵擊球</b><small>方向鍵、Z／手機拖曳</small><button data-pok-hit type="button">髖擊<br><small>Z／空白鍵</small></button><label class="pok-energy"><span>集氣 <b data-pok-energy-label>0%</b></span><meter data-pok-energy min="0" max="100" value="0" aria-label="必殺球集氣"></meter></label><button data-pok-special type="button" aria-label="日輪強擊" disabled>日輪強擊<br><small>右鍵／X</small></button><small>左右＋準拍瞄石環</small><span data-pok-rally></span><button data-pok-resume hidden>繼續比賽</button></aside></div>
    </section>
@@ -161,7 +160,7 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true,random=Math
    text('[data-pok-own]',s.points[0]);text('[data-pok-cpu]',s.points[1]);q('[data-pok-score]').value=s.points[0];
    const charged=s.charge>=MAX_CHARGE;q('[data-pok-energy]').value=s.charge;text('[data-pok-energy-label]',charged?'就緒':s.charge+'%');
    q('[data-pok-special]').disabled=!charged;q('[data-pok-special]').dataset.ready=String(charged);
-   text('[data-pok-timer]',Math.ceil(Math.max(0,LIMIT-s.elapsed))+' 秒');text('[data-pok-rally]','來回 '+s.rally+' 次');
+   text('[data-pok-rally]','來回 '+s.rally+' 次');
    text('[data-pok-feedback]',s.elapsed<=s.noteUntil?s.note:'');
   }
   function ballDraw(){
