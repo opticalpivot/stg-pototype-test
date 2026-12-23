@@ -1,9 +1,10 @@
 /* Isolated information-first UI lab: same battle, no simulation change. */
 (() => {
- const baseLayout=layout,baseDesktop=isDesktop,baseFeed=renderFeed,baseRefresh=refresh;
+ const baseLayout=layout,baseDesktop=isDesktop,baseFeed=renderFeed,baseRefresh=refresh,baseReports=renderReports;
  const d=document,el=id=>d.getElementById(id),stage=el('stage'),clockBar=el('clock'),feedPanel=el('feed'),dock=el('command-dock'),hint=el('hint');
- let variant='original',opened=false,goalOpen=true,autoOpened=false,handledPause=0,lastSeen=0,scoutExpanded=false,selector;
+ let variant='original',opened=false,goalOpen=true,autoOpened=false,handledPause=0,lastSeen=0,scoutExpanded=false,selector,thumbNode,thumbAnchor,previousHistory=null;
  const active=()=>variant!=='original'&&!game?.reveal;
+ const f2=()=>variant==='f2'&&active();
  const columns=()=>active()&&variant!=='e'&&stage.clientWidth>=600;
  isDesktop=()=>columns()?true:baseDesktop();
  const report=d.createElement('button');report.id='lab-report';report.type='button';report.setAttribute('aria-controls','reports');
@@ -32,7 +33,18 @@
  goal.onclick=()=>{goalOpen=!goalOpen;state();layout();};
  scout.onclick=()=>{scoutExpanded=!scoutExpanded;state();};
  el('advance').addEventListener('click',()=>{if(active()&&autoOpened&&!game.paused){opened=false;autoOpened=false;state();}});
+ function moveThumbnail(){
+  const thumb=el('karin-launch');
+  if(!thumb||!f2()||!columns())return;
+  if(thumb!==thumbNode){thumbAnchor?.remove();thumbNode=thumb;thumbAnchor=d.createComment('preview thumbnail origin');thumb.before(thumbAnchor);}
+  if(thumb.parentElement!==el('desktop-tools'))el('desktop-tools').append(thumb);
+ }
+ function restoreThumbnail(){
+  if(thumbNode&&thumbAnchor?.isConnected){thumbAnchor.after(thumbNode);thumbAnchor.remove();}
+  thumbNode=null;thumbAnchor=null;
+ }
  function clear(){
+  restoreThumbnail();previousHistory=null;
   for(const id of ['infoLab','infoOpen','infoGoal','infoAuto','infoScouts','infoSmall'])delete d.body.dataset[id];
   for(const n of [report,goal,remaining,caption,scout,selector])n?.remove();
   for(const k of ['left','right','top','width','height','bottom'])clockBar.style[k]='';
@@ -91,12 +103,25 @@
   const reportY=Math.round(clockBar.getBoundingClientRect().bottom)+gap;
   pane('feed',{left:center,top:fy,width:cw,height:speech});
   reportAt(gap,reportY,left,h-reportY-gap,center,fy);
-  pane('command-dock',{left:sx,top:y,width:rightW,height:h-y-gap-thumbH-gap});
-  thumbAt(sx,h-gap-thumbH,rightW,thumbH);
+  pane('command-dock',{left:sx,top:y,width:rightW,height:f2()?h-y-gap:h-y-gap-thumbH-gap});
+  if(f2()){moveThumbnail();d.body.style.setProperty('--f2-thumbnail',thumbH+'px');}else thumbAt(sx,h-gap-thumbH,rightW,thumbH);
   const mapH=Math.max(40,fy-y-gap),scale=Math.min(cw/900,mapH/620),mw=900*scale,mh=620*scale;
   const ox=center+(cw-mw)/2,oy=y+(mapH-mh)/2;
   Object.assign(view,{scale,ox,oy,clip:{x:ox,y:oy,w:mw,h:mh}});
   renderBubble();draw();state();
+ };
+ // The base list emits newest received entries in reverse display order.
+ // Reorder only F2's rendered rows; never change the briefing queue or delivery time.
+ renderReports=function(){
+  const list=el('rep-list'),oldTop=list.scrollTop,history=!!histOpen;
+  baseReports();
+  if(!f2())return;
+  const timestamp=node=>(node.querySelector('.rep-t')?.textContent.match(/\d+(?::\d+)+/)?.[0]||'0').split(':').reduce((sum,x)=>sum*60+Number(x),0);
+  const rows=Array.from(list.children).reverse().sort((a,b)=>timestamp(b)-timestamp(a));
+  list.replaceChildren(...rows);
+  // Normal feed pins the latest at top. History can stay at the user's scroll position.
+  list.scrollTop=history&&previousHistory===history?oldTop:0;
+  previousHistory=history;
  };
  renderFeed=function(){
   baseFeed();
@@ -105,15 +130,15 @@
   }
   state();
  };
- refresh=function(){baseRefresh();state();};
+ refresh=function(){baseRefresh();if(f2())moveThumbnail();state();};
  window.UILab={connect(choices,get,change){
   selector=d.createElement('select');selector.id='lab-layout';selector.setAttribute('aria-label','UI 版面');selector.title='同一局比較版面';
   for(const [value,label] of choices){const o=d.createElement('option');o.value=value;o.textContent=label;selector.append(o);}
   selector.onchange=()=>change(selector.value);this.set(get());
  },set(v){
-  clear();variant=v;opened=false;goalOpen=v!=='g';autoOpened=false;scoutExpanded=false;
+  clear();variant=v;opened=v==='f2';goalOpen=v!=='g';autoOpened=false;scoutExpanded=false;
   if(v==='g'&&game?.paused&&feed.pauseId){opened=true;autoOpened=true;handledPause=feed.pauseId;}
   if(selector)selector.value=v;
-  layout();
+  layout();if(game)renderFeed();
  },get mode(){return variant;}};
 })();
