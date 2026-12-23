@@ -30,17 +30,17 @@ function renderStage(){
   frame.id='battle-frame';
   frame.title='戰場：'+map.name;
   frame.style.visibility='hidden';
-  frame.src='../battle/index.html?v=pom1';
+  frame.src='../battle/index.html?v=hastings1';
   readyTimer=setTimeout(()=>{if(currentEpoch===epoch)showError('戰場載入逾時，請重新開始。');},15000);
   frame.addEventListener('load',()=>{
    if(currentEpoch!==epoch)return;
    clearTimeout(readyTimer);
    try {
     const battle=frame.contentWindow;
-    if(['nagakute-survey','bonampak'].includes(campaign.config.theme)){
+    if(['nagakute-survey','bonampak','hastings'].includes(campaign.config.theme)){
      const style=battle.document.createElement('link');
      style.rel='stylesheet';
-     style.href=new URL(campaign.config.theme==='bonampak'?'scenarios/bonampak/art/mural.css?v=bon3':'scenarios/nagakute/art/survey.css?v=nag-survey1',location.href).href;
+     style.href=new URL(campaign.config.theme==='hastings'?'scenarios/hastings/art/bayeux.css?v=hastings1':campaign.config.theme==='bonampak'?'scenarios/bonampak/art/mural.css?v=bon3':'scenarios/nagakute/art/survey.css?v=nag-survey1',location.href).href;
      battle.document.body.dataset.campaignTheme=campaign.config.theme;
      battle.document.head.append(style);
     }
@@ -120,19 +120,19 @@ async function showScenarios() {
  const heading=document.createElement('h1');
  heading.tabIndex=-1;
  heading.textContent='選擇戰役劇本';
- const list=document.createElement('div');
- list.className='scenario-list';
- const lab=document.createElement('a');
- lab.href='sidegames/?v=wagon-clock1';lab.textContent='小遊戲測試台（戰中小遊戲／AVG）';
  const previewLabel=document.createElement('span');
  previewLabel.className='scenario-preview-label';
  previewLabel.textContent='（功能開發測試用）';
  heading.append(' ',previewLabel);
+ const list=document.createElement('div');
+ list.className='scenario-list';
+ const lab=document.createElement('a');
+ lab.href='sidegames/?v=wagon-clock1';lab.textContent='小遊戲測試台（戰中小遊戲／AVG）';
  menu.append(heading,lab,list);
  $('#content').append(menu);
  heading.focus();
  try {
-  catalog??=await readJSON('scenarios/catalog.json?v=pom1');
+  catalog??=await readJSON('scenarios/catalog.json?v=hastings1');
   if(menuEpoch!==epoch)return;
   for(const item of catalog){
    const card=document.createElement('button');
