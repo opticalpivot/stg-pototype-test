@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>博南帕克・Pok-a-Tok 功能測試</title>
+<link rel="stylesheet" href="../../battle/interlude.css"><link rel="stylesheet" href="run.css">
+<style>html,body{margin:0;height:100%;background:#25483e;color:#fff0cd;font:16px system-ui,sans-serif}main{max-width:850px;margin:1em auto;padding:1em;border:2px solid #d69f59;background:#633529}h1{font-size:1.4em;margin:.25em 0}a{color:#ffdea4}button{background:#ecd2a0;color:#34251b;border:2px solid #bb8d58;padding:.5em .8em;font:inherit;cursor:pointer}p{line-height:1.55}small{color:#ffdb9f}#karin-launch{bottom:12px;left:12px}#karin-avg [data-side-header]{display:flex;gap:5px;align-items:center}#karin-avg [data-side-header] button{font-size:12px;padding:4px;min-height:28px}</style>
+<main><h1>博南帕克・石環球戲 Pok-a-Tok（功能開發測試用）</h1><p>FC 風格的瑪雅球戲原型，沒有球網和球拍。方向鍵或 WASD 移動、Z 或空白鍵髖擊。手機在球場內拖曳＋按髖擊。</p><p>先得五分勝。漏接一分，穿環兩分；這是遊戲化規則。參考附近雅什奇蘭的古典期球場，練習賽為虛構。</p><button id="again">重新挑戰</button> <button id="resume" hidden>解除模擬軍報</button><p id="status" role="status">獨立測試，不影響戰役。</p><small>史實：[<a href="https://www.metmuseum.org/essays/the-mesoamerican-ballgame">Met 瑪雅球戲</a>] [<a href="https://lugares.inah.gob.mx/es/node/4367">INAH 雅什奇蘭</a>]</small></main>
+<script src="../../battle/side-game-host.js"></script><script src="run.js"></script>
+<script>
+'use strict';
+let paused=false;const again=document.querySelector('#again'),resume=document.querySelector('#resume'),status=document.querySelector('#status');
+const base=new URL('../../campaign/scenarios/bonampak/',location.href),portrait=new URL('portraits/karin.webp',base).href,background=new URL('art/camp.webp',base).href;
+const host=SideGameHost.create({isAvailable:()=>true,isRunning:()=>!paused,statusText:()=>({paused,label:paused?'Ⅱ 模擬軍報暫停':'▶ 小遊戲測試中'}),returnFocus:()=>resume.hidden?again.focus():resume.focus()});
+const launch=document.querySelector('#karin-launch');
+function start(){paused=false;resume.hidden=true;host.configure({title:'石環球戲',portrait,background},[PokATok.entry({portrait,background,isBattleRunning:()=>!paused})]);const report=document.createElement('button');report.type='button';report.dataset.labReport='';report.textContent='模擬軍報';report.onclick=()=>{if(paused)return;paused=true;resume.hidden=false;status.textContent='收到軍報，球戲暫停。';host.refresh();host.interrupt();};host.header.append(report);status.textContent='獨立測試，不影響戰役。';launch.click();}
+again.onclick=start;resume.onclick=()=>{paused=false;resume.hidden=true;status.textContent='軍報已處理，可續玩。';host.refresh();if(launch.getAttribute('aria-expanded')==='false')launch.click();};
+start();
+</script></html>
