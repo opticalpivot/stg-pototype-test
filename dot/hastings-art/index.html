@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>黑斯廷斯・巴約刺繡（功能開發測試用）</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#e4c9a0 url(art/linen.webp) center/380px auto;color:#3c2820;font:13px system-ui,sans-serif}
+body{display:grid;grid-template-rows:auto minmax(0,1fr)}header{display:flex;align-items:center;gap:8px;padding:4px 10px;border-bottom:3px double #8d583b;border-image:url(art/band.webp) 25 stretch}header a{margin-left:auto;color:#45271c;white-space:nowrap}iframe{width:100%;height:100%;border:none;visibility:hidden}#error{padding:12px;color:#78392a}button{background:#f3dfba;color:#382820;border:1px solid #8d583b;padding:3px 8px;border-radius:2px;cursor:pointer}
+dialog{width:min(880px,94vw);max-height:96vh;background:#e4c9a0 url(art/linen.webp) center/380px auto;color:#3c2820;border:3px double #78392a;padding:10px}dialog::backdrop{background:#321c1b99}#artwork{background:url(art/camp.webp) center/cover;display:flex;align-items:end;justify-content:space-evenly;height:min(440px,57vh);overflow:hidden}figure{margin:0;display:grid;justify-items:center;height:100%;min-width:0;flex:1;grid-template-rows:minmax(0,1fr) auto}figure img{max-width:100%;width:100%;height:100%;object-fit:contain;object-position:bottom}figcaption{background:#f2dfbf;padding:3px 5px;border:1px solid #8d583b}dialog>div:first-child{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.legend{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:6px}.legend img{width:120px}
+</style>
+<header><strong>黑斯廷斯・巴約刺繡（功能開發測試用）</strong><button id="art-open">人物／背景</button><a href="../../campaign/">共用戰役</a></header>
+<iframe title="巴約刺繡戰場試作" id="field"></iframe><p id="error" hidden></p>
+<dialog id="gallery"><div><b>人物及 AVG 背景・美術驗收</b><button id="art-close">返回戰場</button></div><div id="artwork"><figure><img src="portraits/harold.webp"><figcaption>哈羅德</figcaption></figure><figure><img src="portraits/karin.webp"><figcaption>副官 夏凜</figcaption></figure><figure><img src="portraits/william.webp"><figcaption>威廉</figcaption></figure></div><div class="legend"><img src="art/battle-icons.webp" alt="據點及部隊圖示"><img src="art/hand.webp" alt="移動手勢" style="width:60px">原創刺繡美術，劇情尚未製作</div></dialog>
+<script>
+const frame=document.getElementById('field'), error=document.getElementById('error'), gallery=document.getElementById('gallery');
+document.getElementById('art-open').onclick=()=>gallery.showModal();document.getElementById('art-close').onclick=()=>gallery.close();
+const url=p=>new URL(p,location.href).href;
+frame.addEventListener('load',async()=>{
+ try{
+ const r=await fetch('battlefield.json');if(!r.ok)throw Error('地圖載入失敗');
+ const battle=frame.contentWindow,doc=battle.document;
+ const style=doc.createElement('link');style.rel='stylesheet';style.href=url('art/bayeux.css');doc.head.append(style);
+ await new Promise((ok,fail)=>{style.onload=ok;style.onerror=()=>fail(Error('樣式載入失敗'))});
+ const map=await r.json();map.style='bohemian'; // existing illustrated-map and hand renderer; visual only
+ doc.body.dataset.campaignTheme='hastings';
+ battle.DispatchBattle.start(map,{speed:3,initialEnemyIntel:false,uiStyle:'bohemian',mapArt:url('art/battle-map.webp'),mapArtMode:'illustration',battleIcons:url('art/battle-icons.webp'),moveHand:url('art/hand.webp'),moveHandAnchor:[.045,.11],portrait:url('portraits/karin.webp'),adjutantName:'副官 夏凜'});
+ delete doc.body.dataset.campaign;
+ frame.style.visibility='visible';
+ }catch(e){error.hidden=false;error.textContent=e.message;}
+},{once:true});
+frame.src='../../battle/index.html?v=hastings-art1';
+</script></html>
