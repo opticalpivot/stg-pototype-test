@@ -64,6 +64,15 @@ function setStatus(t){$('#status').textContent=t;}
 function stamp(){const d=new Date();return d.toLocaleTimeString('zh-TW',{hour12:false});}
 async function getJSON(url){const r=await fetch(url);if(!r.ok)throw Error(url+'：HTTP '+r.status);return r.json();}
 function clone(o){return JSON.parse(JSON.stringify(o));}
+// 空白的雜談句不能進入存檔或匯出（戰役模型要求每句非空）；編輯畫面仍保留，方便繼續輸入。
+function cleaned(config){
+  const c=clone(config);
+  for(const stage of c.stages||[]){
+    const talk=stage.fieldOptions?.talk;if(!talk)continue;
+    for(const k of Object.keys(talk))if(Array.isArray(talk[k]))talk[k]=talk[k].filter(l=>typeof l==='string'&&l.trim());
+  }
+  return c;
+}
 
 let loadSeq=0;
 async function load(id){
@@ -91,7 +100,7 @@ function persist(){
   clearTimeout(saveTimer);saveTimer=0;pendingSave=false;
   if(!cur||!state)return;
   try{
-    localStorage.setItem(KEY(cur.id),JSON.stringify({config:state.config,interludes:state.interludes,savedAt:stamp()}));
+    localStorage.setItem(KEY(cur.id),JSON.stringify({config:cleaned(state.config),interludes:state.interludes,savedAt:stamp()}));
     setStatus('已存到本機 '+stamp());
   }catch(e){setStatus('無法寫入本機儲存空間：'+e.message);}
 }
@@ -196,7 +205,7 @@ $('#scenario').onchange=e=>load(e.target.value);
 addEventListener('pagehide',flush);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();});
 $('#save').onclick=()=>{persist();};
-$('#export-config').onclick=()=>state&&download('campaign.json',state.config);
+$('#export-config').onclick=()=>state&&download('campaign.json',cleaned(state.config));
 $('#export-interlude').onclick=()=>{if(!state)return;if(!state.interludes){alert('這個劇本沒有戰中 AVG。');return;}download('interlude.json',state.interludes);};
 $('#reset').onclick=()=>{
   if(!state||!cur)return;
