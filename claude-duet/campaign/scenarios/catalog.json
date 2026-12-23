@@ -46,21 +46,21 @@
     "title": "博南帕克壁畫中的戰鬥",
     "subtitle": "約 8 世紀末 · 林間空地",
     "summary": "穿過林緣尋找隊伍動向，在空地維持六分鐘優勢；以古典馬雅壁畫為美術參考的假想局部戰場。",
-    "config": "scenarios/bonampak/campaign.json?v=text2",
+    "config": "scenarios/bonampak/campaign.json?v=text3",
     "battlefields": {
       "clearing": "scenarios/bonampak/battlefield.json?v=pom1"
     },
-    "interludes": "scenarios/bonampak/interlude.json?v=text2"
+    "interludes": "scenarios/bonampak/interlude.json?v=text3"
   },
   {
     "id": "hastings",
     "title": "黑斯廷斯之戰",
     "subtitle": "1066 · 山脊上的旗幟",
     "summary": "守住山脊旗幟並削減對手兵力；亞麻與羊毛線構成的巴約刺繡風格。",
-    "config": "scenarios/hastings/campaign.json?v=text2",
+    "config": "scenarios/hastings/campaign.json?v=text3",
     "battlefields": {
       "ridge": "scenarios/hastings/battlefield.json?v=emb4"
     },
-    "interludes": "scenarios/hastings/interlude.json?v=text2"
+    "interludes": "scenarios/hastings/interlude.json?v=text3"
   }
 ]
