@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#192021"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>本陣軍報 · 戰場引擎</title>
-<link rel="stylesheet" href="interlude.css?v=desk-gap1"><style>
+<link rel="stylesheet" href="interlude.css?v=info1"><link rel="stylesheet" href="info-board.css?v=info1"><style>
 :root{--ink:#e6dcc6;--gold:#edca86;--line:#72694f;--panel:rgba(24,31,30,.93)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -537,7 +537,7 @@ body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
 <canvas id="map" aria-label="軍議地圖"></canvas>
 <div id="landmark-tooltip" role="tooltip" hidden></div>
 
-<div id="clock"><button id="pause-pill" type="button"></button><button id="advance" class="primary" type="button"></button><button id="auto-scout" type="button" aria-pressed="false"></button><button id="mapmode" type="button" hidden>✕ 返回</button><div id="hint" role="status"><span id="hint-text"></span><button id="reform" type="button" hidden>♻ 整隊（保留80%）</button><button id="end-chip" type="button" hidden>⚑ 戰事結束・開啟結果</button></div></div>
+<div id="clock"><div id="battle-caption" hidden></div><button id="info-report" type="button" aria-controls="reports" aria-expanded="true" hidden>軍報 ▴</button><button id="pause-pill" type="button"></button><button id="advance" class="primary" type="button"></button><button id="auto-scout" type="button" aria-pressed="false"></button><button id="mapmode" type="button" hidden>✕ 返回</button><div id="hint" role="status"><span id="hint-text"></span><button id="reform" type="button" hidden>♻ 整隊（保留80%）</button><button id="end-chip" type="button" hidden>⚑ 戰事結束・開啟結果</button></div></div>
 
 <div id="desktop-tools"><small id="desktop-shortcuts">1–7 選隊 · Enter 排入 · Space 推進／暫停 · Esc 取消</small></div><div id="desktop-help">1–7 選部隊 · Enter 排入前往／循環偵查 · Space 繼續／暫停 · Esc 取消 · 右鍵取消草案</div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -734,14 +734,13 @@ function commitPlans() {
 // Play / pause. Time runs by itself; it stops on its own at major events (see deliver()).
 // While paused, orders are only drafted into plans; they are sealed together when time resumes.
 function togglePlay() {
-  if(game.over||game.reveal)return;
+  if(game.over||game.reveal||BattleSideFlow.pending)return;
   if(game.paused){eventFocusRelease(true);commitPlans();game.paused=false;game.pauseReason='';feed.pauseId=0;simulationRemainder=0;}
   else{game.paused=true;simulationRemainder=0;}
   refresh();
 }
 // A major event stopped the clock: the telegram that caused it is highlighted in the feed and on the map.
-function openUnread() {
-  const e=game.briefings[0];
+function openUnread(e=game.briefings[0]) {
   if(e){feed.focus=e.id;feed.pauseId=game.paused&&game.pauseReason?e.id:0;}
   renderFeed();draw();
 }
@@ -823,6 +822,7 @@ function speechSkip() {   // show everything now (used by tests and by tapping t
   speech.routine.clear();speechFinishCurrent();for(const q of speech.queue)q.done=true;speech.queue=[];renderFeed();
 }
 function tickSpeech(elapsed) {
+  if(BattleSideFlow.mini)return;
   const e=speech.cur;
   if(scenarioTalkEnabled()&&game.paused){
     // An event that stopped the clock stays readable. Ordinary talk waits for the player.
@@ -842,6 +842,7 @@ function tickSpeech(elapsed) {
   }
 }
 function receive(entry) {
+  if(BattleSideFlow.queue(entry))return;
   game.briefings.unshift(entry);game.briefings.length=Math.min(60,game.briefings.length);
   if(entry.important)feed.focus=entry.id;
   speechEnqueue(entry);
@@ -890,9 +891,9 @@ function renderMissionStatus() {
 }
 function renderFeed() {if(!game)return;renderMissionStatus();renderReports();renderAdj();if(typeof refreshModeButton==='function')refreshModeButton();}
 function renderReports() {
-  const list=$('#rep-list'),rows=[],grouped=dialogueBoard();
+  const list=$('#rep-list'),rows=[],grouped=dialogueBoard(),info=infoBoard();
   const limit=grouped?(histOpen?60:5):(histOpen?90:3);
-  for(const e of game.briefings){
+  for(const e of info?[...game.briefings].sort((a,b)=>b.time-a.time||b.id-a.id):game.briefings){
     if(!e.report)continue;
     const lines=grouped?[e.report]:e.report.split('\n').reverse();
     for(const line of lines)rows.push({e,line});
@@ -901,17 +902,19 @@ function renderReports() {
   rows.length=Math.min(rows.length,limit);
   const atBottom=list.scrollHeight-list.clientHeight-list.scrollTop<4,previousTop=list.scrollTop;
   list.replaceChildren();
-  for(const {e,line} of rows.reverse()){
+  for(const {e,line} of info?rows:rows.reverse()){
     const r=document.createElement('div'),t=document.createElement('span'),b=document.createElement('span');
     r.className='rep'+(e.important?' urgent':'')+(e.role==='scout'?' scout':'')+(e.id===feed.focus?' focus':'');
     t.className='rep-t';t.textContent=(e.id===feed.pauseId?'◆':'')+replayClock(e.time);
     b.className='rep-b';fillBody(b,{text:line,kw:e.kw});
     r.append(t);r.append(b);r.onclick=()=>focusEntry(e);list.append(r);
   }
-  list.scrollTop=grouped&&histOpen&&!atBottom?previousTop:list.scrollHeight;
+  list.scrollTop=info?(histOpen&&infoHistory===histOpen?previousTop:0):grouped&&histOpen&&!atBottom?previousTop:list.scrollHeight;
+  infoHistory=info?histOpen:null;
   $('#feed').dataset.hist=histOpen?'1':'';$('#rep-toggle').textContent=histOpen?'✕ 關閉':'☰ 履歷';
   $('#rep-toggle').setAttribute('aria-expanded',String(histOpen));
-  if((mapMode==='mini'||dialogueBoard())&&!game.reveal&&game.briefings[0])feed.seenId=game.briefings[0].id;   // what is on screen counts as read
+  if((mapMode==='mini'||dialogueBoard())&&!game.reveal&&game.briefings[0])feed.seenId=game.briefings[0].id;
+  updateInfoReport();   // what is on screen counts as read
 }
 function renderAdj() {
   const e=adjShown,text=$('#adj-text'),pt=$('#adj-pt');
@@ -1142,13 +1145,49 @@ function snapshot(u) {
     receipt:u.receipt?{...u.receipt}:null,arrival:u.arrival?{seq:u.arrival.seq,at:u.arrival.at,target:{...u.arrival.target}}:null,engaged:u.engaged,withdrawing:u.withdrawing,routing:u.routing,escaped:u.escaped,morale:u.morale};
 }
 
-function pauseForReport(reason) {
-  if (game.over || game.reveal) return;
+// A visible non-AVG side game owns its presentation until completion or abandonment.
+const BattleSideFlow=(()=>{
+  let mini=false,pending=null,entries=[],ending=null,owner=null;
+  function lock(reason,entry=null){
+    if(!pending){owner=game;pending={reason,entry};game.paused=true;game.pauseReason=reason;simulationRemainder=0;}
+    document.body.dataset.sideEventPending='1';$('#stage').inert=true;
+  }
+  function reset(){
+    mini=false;pending=null;entries=[];ending=null;owner=null;
+    delete document.body.dataset.sideEventPending;$('#stage').inert=false;
+  }
+  return {
+    get pending(){return !!pending;},get mini(){return mini;},
+    openMini(){mini=true;owner=game;},
+    queue(entry){if(!mini)return false;entries.push(entry);return true;},
+    holdReport(reason){if(!mini)return false;lock(reason,entries.at(-1));return true;},
+    holdEnding(msg){if(!mini)return false;ending??=msg;lock('戰役事件等待處理');return true;},
+    closeMini(){
+      if(!mini&&!pending)return;
+      const report=pending,queued=entries,outcome=ending,valid=owner===game;
+      reset();
+      if(!valid)return;
+      for(const entry of queued)receive(entry);
+      if(outcome!==null)finish(outcome);
+      else if(report){
+        pauseForReport(report.reason,report.entry||game.briefings[0]);
+        const entry=game.briefings.find(e=>e.id===feed.pauseId);
+        if(entry){speechFinishCurrent();speech.queue=speech.queue.filter(e=>e!==entry);entry.done=true;adjShown=entry;renderFeed();}
+      }
+      refresh();draw();
+    },
+    canRunMini(){return !game.over&&!game.reveal&&(!game.paused||!!pending);},
+    reset
+  };
+})();
+
+function pauseForReport(reason,entry=game.briefings[0]) {
+  if (game.over || game.reveal || BattleSideFlow.holdReport(reason)) return;
   game.paused=true;
   game.pauseReason=reason;
   simulationRemainder=0;
-  if(typeof openUnread==='function')openUnread();   // read the build-up in order, ending on what stopped the clock
-  if(typeof eventFocusStart==='function')eventFocusStart(game.briefings[0]);
+  if(typeof openUnread==='function')openUnread(entry);
+  if(typeof eventFocusStart==='function')eventFocusStart(entry);
   dispatchEvent(new Event('battle-interlude-pause'));
 }
 
@@ -1726,6 +1765,7 @@ function closeSheet(resume=true) {
 }
 
 function init() {
+  BattleSideFlow.reset();infoReportOpen=true;infoReportSeen=0;infoHistory=null;
   game=fresh();
   if(campaignFieldOptions.speed)game.speed=campaignFieldOptions.speed;
   setEnemyReaction(pendingEnemyReaction,false);game.adjR=(Date.now()&0xffff)+7;selected=activeScenario?game.units.find(u=>u.side===0&&!u.scout).id:'p1';entrySeq=0;speechReset();endMin=false;plans={};
@@ -1888,7 +1928,7 @@ function suggestionsFor(own,acceptedOwn,previous,arrival,accepted) {
   return out;
 }
 function finish(msg) {
-  if (game.over) return;
+  if (game.over || BattleSideFlow.holdEnding(msg)) return;
   game.over = true; game.paused = true; game.result = msg;
   log(msg); recordHistory();
   const lines=[...adj().say[msg.startsWith('我軍')?'win':msg.startsWith('敵軍')?'lose':'draw']()];
@@ -4194,7 +4234,31 @@ function frame(t) {
 const mobileLayout=layout,mobileBubble=renderBubble,mobileRefresh=refresh;
 canvas.setAttribute('tabindex','0');
 canvas.setAttribute('aria-label','軍議地圖，點選目標後可按 Enter 排入計畫');
-function isDesktop(){return ($('#stage').clientWidth||844)>=1000;}
+function infoBoard(){return !!activeScenario&&document.body.hasAttribute('data-campaign')&&!game?.reveal&&$('#stage').clientWidth>=600;}
+function isDesktop(){return infoBoard()||($('#stage').clientWidth||844)>=1000;}
+let infoReportOpen=true,infoReportSeen=0,infoHistory=null;
+function updateInfoReport(){
+  const button=$('#info-report');if(!infoBoard())return;
+  const entries=game?.briefings.filter(e=>e.report)||[];
+  if(infoReportOpen)infoReportSeen=Math.max(infoReportSeen,...entries.map(e=>e.id));
+  const unread=entries.filter(e=>e.id>infoReportSeen).length;
+  const urgent=!!(game.paused&&feed.pauseId&&entries.some(e=>e.id===feed.pauseId&&e.important));
+  document.body.dataset.infoOpen=infoReportOpen?'1':'0';
+  button.textContent=(urgent?'！':'')+'軍報'+(!infoReportOpen&&unread?' '+Math.min(99,unread):'')+(infoReportOpen?' ▴':' ▾');
+  button.dataset.urgent=urgent?'1':'0';button.setAttribute('aria-expanded',String(infoReportOpen));
+}
+$('#info-report').onclick=()=>{infoReportOpen=!infoReportOpen;updateInfoReport();};
+function arrangeInfoBoard(active){
+  const body=document.body,clock=$('#clock'),tools=$('#desktop-tools'),hint=$('#hint');
+  body.toggleAttribute('data-info-board',active);
+  $('#info-report').hidden=$('#battle-caption').hidden=!active;
+  for(const id of ['#reform','#end-chip'])if($(id).parentElement!==(active?tools:hint))(active?tools:hint).append($(id));
+  const launch=$('#karin-launch');
+  if(launch&&launch.parentElement!==(active?tools:body))(active?tools:body).append(launch);
+  if(!active){for(const k of ['left','right','top','width','height','bottom'])clock.style[k]='';delete body.dataset.infoSmall;return;}
+  $('#battle-caption').textContent=activeScenario.name;
+  updateInfoReport();
+}
 function dialogueBoard(){return isDesktop()&&!game?.reveal;}
 function arrangeDesktopTools(desktop){
   const parent=desktop?$('#desktop-tools'):$('#clock');
@@ -4225,11 +4289,31 @@ layout=function(){
   const dialogue=dialogueBoard();
   arrangeCommandDock(dialogue);
   document.body.dataset.board=dialogue?'dialogue':'original';
+  const info=infoBoard();arrangeInfoBoard(info);
   if(!desktop){
     for(const id of ['#replay-top','#replay-side','#desktop-help','#desktop-tools'])applyBox($(id),null);
     mobileLayout();return;
   }
   const w=$('#stage').clientWidth,h=$('#stage').clientHeight,dpr=Math.min(typeof devicePixelRatio==='number'?devicePixelRatio:1,2);
+  if(info){
+    const small=w<1000||h<550,pad=small?6:12,left=small?132:Math.min(224,Math.round(w*.17)),right=small?148:Math.min(250,Math.max(212,Math.round(w*.19)));
+    document.body.dataset.infoSmall=small?'1':'0';
+    const sx=w-pad-right,center=left+2*pad,width=sx-pad-center;
+    const speech=small?Math.min(118,Math.max(94,Math.round(h*.28))):Math.min(205,Math.max(170,Math.round(h*.25)));
+    const y=pad,fy=h-pad-speech,clockBar=$('#clock'),panel=$('#feed');
+    Object.assign(clockBar.style,{left:pad+'px',right:'auto',top:y+'px',width:left+'px',height:'auto',bottom:'auto'});
+    const reportY=Math.round(clockBar.getBoundingClientRect().bottom)+pad;
+    applyBox(panel,{left:center,top:fy,width,height:speech});
+    for(const [key,val] of Object.entries({x:pad-center-panel.clientLeft,y:reportY-fy-panel.clientTop,w:left,h:Math.max(64,h-reportY-pad)}))panel.style.setProperty('--info-r'+key,val+'px');
+    applyBox($('#command-dock'),{left:sx,top:y,width:right,height:h-y-pad});
+    const mapH=Math.max(40,fy-y-pad),scale=Math.min(width/900,mapH/620),mw=900*scale,mh=620*scale;
+    const ox=center+(width-mw)/2,oy=y+(mapH-mh)/2;
+    Object.assign(view,{w,h,dpr,scale,sr:0,clip:{x:ox,y:oy,w:mw,h:mh},ox,oy});
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    $('#rail').style.flexDirection='column';$('#rail').style.flexWrap='nowrap';
+    if(game){renderBubble();draw();}
+    return;
+  }
   if(dialogue){
     const pad=12,top=64,side=Math.min(222,Math.floor(w*.18)),roster=Math.min(250,Math.max(208,Math.floor(w*.19)));
     const center=side+2*pad,width=w-center-roster-2*pad;
@@ -4322,10 +4406,12 @@ renderBubble=function(){
 if(typeof removeEventListener==='function'){removeEventListener('resize',mobileLayout);removeEventListener('orientationchange',mobileLayout);addEventListener('resize',layout);addEventListener('orientationchange',layout);}
 const stageResize=new ResizeObserver(()=>layout());
 stageResize.observe($('#stage'));
+const clockResize=new ResizeObserver(()=>{if(infoBoard())layout();});clockResize.observe($('#clock'));
 document.addEventListener('fullscreenchange',()=>layout());
 let desktopDismissed='';
 refresh=function(){
   mobileRefresh();
+  if(infoBoard()){updateInfoReport();const launch=$('#karin-launch');if(launch&&launch.parentElement!==$('#desktop-tools'))$('#desktop-tools').append(launch);}
   if(isDesktop()){
     const cap=$('#cmdbar .cap');
     if(cap&&!game.draft&&!plans[selected])cap.textContent=short(selected)+(dialogueBoard()?'：點地圖選目的地。':'：點右側地圖選目的地；也可使用精確模式。');
@@ -4822,10 +4908,10 @@ window.DispatchBattle = {
 // END SCENARIO ADAPTER
 layout();init();setAdjutant(adjutantId,false);layout();showStart();requestAnimationFrame(frame);
 </script>
-<script src="side-game-host.js?v=rice1"></script>
+<script src="side-game-host.js?v=info1"></script>
 <script src="rice-lanes.js?v=rice-hold1"></script>
 <script src="wagon/run.js?v=wagon-clock1"></script>
 <script src="mist-archer/run.js?v=mist4b"></script>
 <script src="pok-a-tok/run.js?v=pok11"></script>
 <script src="knight-duel/run.js?v=duel4"></script>
-<script src="interlude.js?v=duel4"></script></html>
+<script src="interlude.js?v=info1"></script></html>

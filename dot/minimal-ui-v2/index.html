@@ -1,37 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>資訊優先 UI 試作</title>
-<style>html,body,iframe{margin:0;width:100%;height:100%;border:0;overflow:hidden;background:#302b21}#loading{position:fixed;inset:0;display:grid;place-items:center;color:#f2e4c2;font:16px system-ui;pointer-events:none}#loading[hidden]{display:none}</style>
-<body><iframe id="campaign" title="極簡 UI 版面試作" ></iframe><div id="loading">正在載入 UI 試作…</div>
-<script>
-const choices=[['original','原版｜對照'],['e','E｜原版減報'],['f','F｜資訊／操作分欄'],['f2','F2｜原位置'],['f3a','① 縮圖・部隊動作下'],['f3b','② 縮圖・自動斥候下'],['f3c','③ 夏凜鍵・部隊動作下'],['f3d','④ 夏凜鍵・自動斥候下'],['f4','④ 改良｜固定夏凜鍵'],['g','G｜按需資訊']];
-let mode=new URLSearchParams(location.search).get('layout')||'f4';if(!choices.some(x=>x[0]===mode))mode='f4';
-const host=document.querySelector('#campaign'), scriptURL=new URL('layout.js?v=5',location.href).href,cssURL=new URL('layout.css?v=5',location.href).href;
-let battle=null,doc=null, battleSource;
-const base=new URL('../../battle/',location.href);
-const patchedBattle=async()=>{
- const res=await fetch(new URL('index.html',base),{cache:'no-cache'});if(!res.ok)throw Error('無法載入戰場');
- let html=await res.text();
- const hostTag=/<script src="side-game-host\.js[^"]*"><\/script>/,interludeTag=/<script src="interlude\.js[^"]*"><\/script>/;
- if(!hostTag.test(html)||!interludeTag.test(html))throw Error('戰場版本不相容');
- const script=name=>'<script src="'+new URL(name+'?v=5',location.href).href+'"><\/script>';
- return html.replace(/<html[^>]*>/i,tag=>tag+'<base href="'+base.href+'">').replace(hostTag,()=>script('flow.js')+script('host.js')).replace(interludeTag,()=>script('interlude.js'));
-};
-function switchMode(value){mode=value;const url=new URL(location.href);url.searchParams.set('layout',mode);history.replaceState(null,'',url);if(doc?.querySelector('#ui-lab-choice'))doc.querySelector('#ui-lab-choice').value=mode;battle?.contentWindow?.UILab?.set(mode);updateHeader();}
-function makeSelector(d){const s=d.createElement('select');s.id='ui-lab-choice';s.setAttribute('aria-label','UI 版面試作');s.title='同一局即時切換 UI';for(const [value,label] of choices){const o=d.createElement('option');o.value=value;o.textContent=label;s.append(o)}s.value=mode;s.onchange=()=>switchMode(s.value);return s}
-function updateHeader(){if(!doc)return;const active=doc.body.dataset.phase==='battle'&&(['f','f2','f4','g'].includes(mode)||mode.startsWith('f3'))&&!!battle?.contentWindow?.UILab;doc.body.classList.toggle('ui-lab-compact',active);const skip=doc.querySelector('#ui-lab-skip');if(skip)skip.hidden=!(doc.body.dataset.phase==='story'&&host.contentWindow.CampaignApp?.state?.stage?.id===host.contentWindow.CampaignApp?.state?.config?.start);}
-host.addEventListener('load',()=>{
- doc=host.contentDocument;const win=host.contentWindow;
- if(!doc.querySelector('#content'))return;
- // The isolated iframe uses the same freshly fetched battle engine and its original assets.
- // Only the two side-game shell scripts are replaced; the shared campaign entry is untouched.
- const create=doc.createElement.bind(doc),src=Object.getOwnPropertyDescriptor(win.HTMLIFrameElement.prototype,'src');
- doc.createElement=function(tag,...args){const node=create(tag,...args);if(String(tag).toLowerCase()==='iframe')Object.defineProperty(node,'src',{configurable:true,get(){return src.get.call(this)},set(value){if(String(value).includes('../battle/index.html'))this.srcdoc=battleSource;else src.set.call(this,value)}});return node;};const style=doc.createElement('style');style.textContent='body.ui-lab-compact{grid-template-rows:minmax(0,1fr)!important}body.ui-lab-compact>header{display:none!important}#ui-lab-choice{max-width:170px;background:#f4e6c4;color:#3f2c1c;border:1px solid #977247;border-radius:4px;padding:6px;font:inherit}#ui-lab-note{font-size:11px;color:inherit}';doc.head.append(style);
- const nav=doc.querySelector('nav');const note=doc.createElement('small');note.id='ui-lab-note';note.textContent='資訊優先試作｜同局切換';const skip=doc.createElement('button');skip.id='ui-lab-skip';skip.textContent='略過序章（速測）';skip.hidden=true;skip.onclick=()=>{const c=win.CampaignApp?.state;if(c?.stage?.id===c?.config?.start&&c.stage.type==='story'){c.completeStory(c.flags);win.renderStage();}};nav.prepend(note,skip,makeSelector(doc));
- new MutationObserver(updateHeader).observe(doc.body,{attributes:true,attributeFilter:['data-phase']});
- function inspect(){const f=doc.querySelector('#battle-frame');if(!f){battle=null;updateHeader();return}if(battle===f)return;battle=f;
-  function loaded(){const d=f.contentDocument;if(!d?.getElementById('stage')||d.getElementById('ui-lab-script'))return;const link=d.createElement('link');link.rel='stylesheet';link.href=cssURL;d.head.append(link);const script=d.createElement('script');script.src=scriptURL;script.id='ui-lab-script';script.onload=()=>{f.contentWindow.UILab.connect(choices,()=>mode,switchMode);updateHeader()};d.head.append(script);}
-  f.addEventListener('load',loaded,{once:true});if(f.contentDocument?.readyState==='complete')loaded();
- }
- new MutationObserver(inspect).observe(doc.querySelector('#content'),{childList:true});inspect();document.querySelector('#loading').hidden=true;
-});
-patchedBattle().then(html=>{battleSource=html;host.src='../../campaign/?ui-lab=4'}).catch(e=>{document.querySelector('#loading').textContent=e.message});
-</script></body></html>
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>極簡 UI 已整合</title>
+<meta http-equiv="refresh" content="0;url=../../campaign/?v=info1">
+<body><p>④ 改良版已整合至戰役試玩。</p><a href="../../campaign/?v=info1">開啟戰役試玩（功能開發測試用）</a></body></html>
