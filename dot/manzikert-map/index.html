@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>曼齊刻爾特・回營路（功能開發測試用）</title>
+<style>*{box-sizing:border-box}html,body{margin:0;height:100%;background:#302f2a;color:#f4e8cc;font:13px system-ui,sans-serif}body{display:grid;grid-template-rows:auto minmax(0,1fr)}header{display:flex;gap:8px;align-items:center;padding:4px 8px;border-bottom:1px solid #aa9460}header strong{flex:1}header a{color:inherit;white-space:nowrap}button{background:#5e5239;color:#fff5e0;padding:4px 9px;border:1px solid #bcab76;border-radius:3px;cursor:pointer}iframe{border:0;width:100%;height:100%;visibility:hidden}#error{color:#ffc9b7}dialog{max-width:80vw;background:#352f25;color:#f4e8cc;border:1px solid #aa9460}@media(max-width:700px){header{font-size:11px;gap:4px}button{font-size:11px}}</style>
+<header><strong>曼齊刻爾特・回營路（功能開發測試用）</strong><span>局部地形假想</span><button id="restart">重玩</button><a href="../../campaign/">共用戰役</a></header>
+<iframe title="戰場格網試作" id="field"></iframe><p id="error" hidden></p>
+<dialog id="result"><p id="outcome"></p><button id="replay">戰場重現</button><button id="again">重玩</button></dialog>
+<script>
+const frame=document.getElementById('field'),error=document.getElementById('error'),result=document.getElementById('result');
+document.getElementById('restart').onclick=document.getElementById('again').onclick=()=>location.reload();
+result.addEventListener('cancel',e=>e.preventDefault());
+document.getElementById('replay').onclick=()=>{frame.contentWindow.DispatchBattle.startReplay();result.close();};
+frame.addEventListener('load',async()=>{
+ try{
+  const r=await fetch('battlefield.json?v=1');if(!r.ok)throw Error('地圖載入失敗');
+  const battle=frame.contentWindow;
+  battle.addEventListener('dispatch-battle-finished',e=>{document.getElementById('outcome').textContent=e.detail.message;result.showModal()});
+  battle.DispatchBattle.start(await r.json(),{speed:3,initialEnemyIntel:false,showObjective:true});
+  frame.style.visibility='visible';
+ }catch(e){error.hidden=false;error.textContent=e.message;}
+},{once:true});
+frame.src='../../battle/index.html?v=info1';
+</script></html>
