@@ -4,7 +4,8 @@
  const d=document,el=id=>d.getElementById(id),stage=el('stage'),clockBar=el('clock'),feedPanel=el('feed'),dock=el('command-dock'),hint=el('hint');
  let variant='original',opened=false,goalOpen=true,autoOpened=false,handledPause=0,lastSeen=0,scoutExpanded=false,selector,thumbNode,thumbAnchor,previousHistory=null;
  const active=()=>variant!=='original'&&!game?.reveal;
- const f2=()=>variant==='f2'&&active();
+ const refined=()=> (variant==='f2'||variant.startsWith('f3'))&&active();
+ const belowCommands=()=>variant==='f3a'||variant==='f3c';
  const columns=()=>active()&&variant!=='e'&&stage.clientWidth>=600;
  isDesktop=()=>columns()?true:baseDesktop();
  const report=d.createElement('button');report.id='lab-report';report.type='button';report.setAttribute('aria-controls','reports');
@@ -35,9 +36,12 @@
  el('advance').addEventListener('click',()=>{if(active()&&autoOpened&&!game.paused){opened=false;autoOpened=false;state();}});
  function moveThumbnail(){
   const thumb=el('karin-launch');
-  if(!thumb||!f2()||!columns())return;
+  if(!thumb||!refined()||!columns())return;
   if(thumb!==thumbNode){thumbAnchor?.remove();thumbNode=thumb;thumbAnchor=d.createComment('preview thumbnail origin');thumb.before(thumbAnchor);}
-  if(thumb.parentElement!==el('desktop-tools'))el('desktop-tools').append(thumb);
+  if(belowCommands()){if(thumb.previousElementSibling!==el('cmdbar'))el('cmdbar').after(thumb);}
+  else if(thumb.parentElement!==el('desktop-tools'))el('desktop-tools').append(thumb);
+  const a=el('advance').getBoundingClientRect();
+  if(a.width&&a.height){for(const [k,v] of [['--karin-button-width',a.width],['--karin-button-height',a.height]])if(d.body.style.getPropertyValue(k)!==v+'px')d.body.style.setProperty(k,v+'px');}
  }
  function restoreThumbnail(){
   if(thumbNode&&thumbAnchor?.isConnected){thumbAnchor.after(thumbNode);thumbAnchor.remove();}
@@ -103,19 +107,19 @@
   const reportY=Math.round(clockBar.getBoundingClientRect().bottom)+gap;
   pane('feed',{left:center,top:fy,width:cw,height:speech});
   reportAt(gap,reportY,left,h-reportY-gap,center,fy);
-  pane('command-dock',{left:sx,top:y,width:rightW,height:f2()?h-y-gap:h-y-gap-thumbH-gap});
-  if(f2()){moveThumbnail();d.body.style.setProperty('--f2-thumbnail',thumbH+'px');}else thumbAt(sx,h-gap-thumbH,rightW,thumbH);
+  pane('command-dock',{left:sx,top:y,width:rightW,height:refined()?h-y-gap:h-y-gap-thumbH-gap});
+  if(refined()){moveThumbnail();d.body.style.setProperty('--f2-thumbnail',thumbH+'px');}else thumbAt(sx,h-gap-thumbH,rightW,thumbH);
   const mapH=Math.max(40,fy-y-gap),scale=Math.min(cw/900,mapH/620),mw=900*scale,mh=620*scale;
   const ox=center+(cw-mw)/2,oy=y+(mapH-mh)/2;
   Object.assign(view,{scale,ox,oy,clip:{x:ox,y:oy,w:mw,h:mh}});
   renderBubble();draw();state();
  };
  // The base list emits newest received entries in reverse display order.
- // Reorder only F2's rendered rows; never change the briefing queue or delivery time.
+ // Reorder only F2 and its refined variants; never change the briefing queue or delivery time.
  renderReports=function(){
   const list=el('rep-list'),oldTop=list.scrollTop,history=!!histOpen;
   baseReports();
-  if(!f2())return;
+  if(!refined())return;
   const timestamp=node=>(node.querySelector('.rep-t')?.textContent.match(/\d+(?::\d+)+/)?.[0]||'0').split(':').reduce((sum,x)=>sum*60+Number(x),0);
   const rows=Array.from(list.children).reverse().sort((a,b)=>timestamp(b)-timestamp(a));
   list.replaceChildren(...rows);
@@ -130,13 +134,13 @@
   }
   state();
  };
- refresh=function(){baseRefresh();if(f2())moveThumbnail();state();};
+ refresh=function(){baseRefresh();if(refined())moveThumbnail();state();};
  window.UILab={connect(choices,get,change){
   selector=d.createElement('select');selector.id='lab-layout';selector.setAttribute('aria-label','UI 版面');selector.title='同一局比較版面';
   for(const [value,label] of choices){const o=d.createElement('option');o.value=value;o.textContent=label;selector.append(o);}
   selector.onchange=()=>change(selector.value);this.set(get());
  },set(v){
-  clear();variant=v;opened=v==='f2';goalOpen=v!=='g';autoOpened=false;scoutExpanded=false;
+  clear();variant=v;opened=v==='f2'||v.startsWith('f3');goalOpen=v!=='g';autoOpened=false;scoutExpanded=false;
   if(v==='g'&&game?.paused&&feed.pauseId){opened=true;autoOpened=true;handledPause=feed.pauseId;}
   if(selector)selector.value=v;
   layout();if(game)renderFeed();
