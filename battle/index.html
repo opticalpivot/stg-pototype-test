@@ -576,6 +576,7 @@ body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
   <div id="ef-settings"><h3>事件鏡頭（2.5D 測試）</h3>
     <label style="display:flex;gap:6px;align-items:center"><input id="ef-on" type="checkbox"> 重要軍報停表時播放</label>
     <label>起伏明顯度 <output id="ef-relief-v"></output><input id="ef-relief" type="range" min="0" max="200" step="10" style="width:100%"></label>
+    <label>地面立體細緻度（0＝關，預設 200%） <output id="ef-pom-v"></output><input id="ef-pom" type="range" min="0" max="300" step="10" style="width:100%"></label>
     <label>光澤高光強度（0＝關，預設關） <output id="ef-spec-v"></output><input id="ef-spec" type="range" min="0" max="300" step="10" style="width:100%"></label>
     <label>動態幅度（傾斜、位移、拉近） <output id="ef-motion-v"></output><input id="ef-motion" type="range" min="25" max="200" step="5" style="width:100%"></label>
     <label>播放時長 <output id="ef-time-v"></output><input id="ef-time" type="range" min="50" max="250" step="10" style="width:100%"></label>
@@ -3735,9 +3736,10 @@ const ART_PROFILES={
 };
 // Tester-adjustable (Settings → 事件鏡頭), kept in localStorage. relief = how much the ground undulates, motion = tilt / drift /
 // zoom amount, time = how long it plays (percent of the default).
-const FOCUS_PREF_KEY='dispatch-event-focus-prefs',focusPrefs={on:true,relief:100,motion:100,time:100,spec:0};
+const FOCUS_PREF_KEY='dispatch-event-focus-prefs',focusPrefs={on:true,relief:100,motion:100,time:100,spec:0,pom:200};
 try{Object.assign(focusPrefs,JSON.parse(localStorage.getItem(FOCUS_PREF_KEY)||'{}'));}catch(e){}
 try{let q=new URLSearchParams(location.search).get('spec');if(q===null)try{q=new URLSearchParams(parent.location.search).get('spec');}catch(e){}if(q!==null&&isFinite(Number(q)))focusPrefs.spec=clamp(Number(q)*100,0,300);}catch(e){}   // ?spec=1 → 100%
+try{let q=new URLSearchParams(location.search).get('pom');if(q===null)try{q=new URLSearchParams(parent.location.search).get('pom');}catch(e){}if(q!==null&&isFinite(Number(q)))focusPrefs.pom=clamp(Number(q)*100,0,300);}catch(e){}   // ?pom=1 → 100%
 const saveFocusPrefs=()=>{try{localStorage.setItem(FOCUS_PREF_KEY,JSON.stringify(focusPrefs));}catch(e){}};
 const FOCUS_MS={get in(){return 1900*focusPrefs.time/100;},get hold(){return 7500*focusPrefs.time/100;},get out(){return 1500*focusPrefs.time/100;}};   // slow enough to read; any resume/click ends it early
 const eventFocus={phase:'idle',since:0,t0:0,e:0,where:null,zoom:1,seed:0,pending:null,pendingAt:0,preview:false};
@@ -3745,13 +3747,13 @@ const focusEnabled=()=>{try{return focusPrefs.on&&new URLSearchParams(location.s
 function artProfile(){
   const gk=bohemianDepth?.gloss,key=gk==='kawanakajima'?'kawanakajima':gk==='mural'?'mural':gk==='bohemian'?'bohemianGold':activeScenario?.style==='bohemian'?'bohemian':styleId;
   const b=ART_PROFILES[key]||ART_PROFILES.default,m=focusPrefs.motion/100,r=focusPrefs.relief/100;
-  return {...b,zoom:1+(b.zoom-1)*m,tilt:b.tilt*m,yaw:b.yaw*m,parallax:b.parallax*m,thick:b.thick*(.5+.5*m),relief:r,shade:(b.shade||0)*r,spec:(b.spec||0)+focusPrefs.spec/100,g:{col:[255,244,214],w:.008,amp:1,exp:16,gain:1.6,grain:0,...b.gloss}};
+  return {...b,zoom:1+(b.zoom-1)*m,tilt:b.tilt*m,yaw:b.yaw*m,parallax:b.parallax*m,thick:b.thick*(.5+.5*m),relief:r,shade:(b.shade||0)*r,spec:(b.spec||0)+focusPrefs.spec/100,pom:focusPrefs.pom/100,g:{col:[255,244,214],w:.008,amp:1,exp:16,gain:1.6,grain:0,...b.gloss}};
 }
 const easeInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const focusEase=()=>easeInOut(eventFocus.e||0);
 const woodThickness=()=>{const p=artProfile();return (p.thick*.45)*(1+.9*focusEase());};
 // Settings wiring (the sheet markup sits above this script).
-for(const [key,id] of [['relief','ef-relief'],['spec','ef-spec'],['motion','ef-motion'],['time','ef-time']]){
+for(const [key,id] of [['relief','ef-relief'],['spec','ef-spec'],['pom','ef-pom'],['motion','ef-motion'],['time','ef-time']]){
   const input=document.getElementById(id),out=document.getElementById(id+'-v');if(!input)continue;
   const show=()=>{out.textContent=' '+focusPrefs[key]+'%';};input.value=focusPrefs[key];show();
   input.addEventListener('input',()=>{focusPrefs[key]=Number(input.value);show();saveFocusPrefs();});
@@ -3863,7 +3865,8 @@ function layerShadow(l) {   // 1/4-resolution dark copy of the layer's alpha; up
   return l.shadow=c;
 }
 function drawReliefGround(c,ground,hf,p,e,sway,px) {
-  const NX=36,NY=25,tw=900/NX,th=620/NY,sw=ground.naturalWidth/NX,sh=ground.naturalHeight/NY,amp=p.parallax*(p.relief??1);
+  // P5 experiment (POM-lite): pom > 0 cuts the ground into finer tiles (smoother, less 'paper steps') and pushes the height shift deeper.
+  const dens=1+Math.min(2,p.pom||0),NX=Math.round(36*dens),NY=Math.round(25*dens),tw=900/NX,th=620/NY,sw=ground.naturalWidth/NX,sh=ground.naturalHeight/NY,amp=p.parallax*(p.relief??1)*(1+1.2*(p.pom||0));
   const at=(x,y)=>hf.f[Math.min(hf.h-1,Math.max(0,Math.round(y/620*(hf.h-1))))*hf.w+Math.min(hf.w-1,Math.max(0,Math.round(x/900*(hf.w-1))))];
   for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){
     const h=at((i+.5)*tw,(j+.5)*th),dx=sway*amp*h*e*px,dy=-amp*.55*h*e*px;
