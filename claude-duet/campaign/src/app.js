@@ -30,7 +30,7 @@ function renderStage(){
   frame.id='battle-frame';
   frame.title='戰場：'+map.name;
   frame.style.visibility='hidden';
-  frame.src='../battle/index.html?v=emb2';
+  frame.src='../battle/index.html?v=emb3';
   readyTimer=setTimeout(()=>{if(currentEpoch===epoch)showError('戰場載入逾時，請重新開始。');},15000);
   frame.addEventListener('load',()=>{
    if(currentEpoch!==epoch)return;
@@ -40,7 +40,7 @@ function renderStage(){
     if(['nagakute-survey','bonampak','hastings'].includes(campaign.config.theme)){
      const style=battle.document.createElement('link');
      style.rel='stylesheet';
-     style.href=new URL(campaign.config.theme==='hastings'?'scenarios/hastings/art/bayeux.css?v=emb2':campaign.config.theme==='bonampak'?'scenarios/bonampak/art/mural.css?v=bon3':'scenarios/nagakute/art/survey.css?v=nag-survey1',location.href).href;
+     style.href=new URL(campaign.config.theme==='hastings'?'scenarios/hastings/art/bayeux.css?v=emb3':campaign.config.theme==='bonampak'?'scenarios/bonampak/art/mural.css?v=bon3':'scenarios/nagakute/art/survey.css?v=nag-survey1',location.href).href;
      battle.document.body.dataset.campaignTheme=campaign.config.theme;
      battle.document.head.append(style);
     }
@@ -129,7 +129,7 @@ async function showScenarios() {
  $('#content').append(menu);
  heading.focus();
  try {
-  catalog??=await readJSON('scenarios/catalog.json?v=emb2');
+  catalog??=await readJSON('scenarios/catalog.json?v=emb3');
   if(menuEpoch!==epoch)return;
   for(const item of catalog){
    const card=document.createElement('button');
