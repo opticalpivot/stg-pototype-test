@@ -4,18 +4,26 @@
 const asset=new URL('./',document.currentScript.src),art=n=>new URL(n,asset).href;
 const ACTIONS={strike:{name:'普通斬擊',cost:14},heavy:{name:'強力斬擊',cost:28},guard:{name:'持盾防禦',cost:0},focus:{name:'整息集氣',cost:0}};
 const clamp=n=>Math.max(0,Math.min(100,n));
+const DODGE_DURATION=.86, DODGE_DISTANCE=49;
+const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
+function dodgeOffset(s){
+ if(!s.dodged||s.dodgeAge>=DODGE_DURATION)return 0;
+ const t=s.dodgeAge;
+ const f=t<.24?smooth(t/.24):t<.40?1:1-smooth((t-.40)/(DODGE_DURATION-.40));
+ return s.side*DODGE_DISTANCE*f;
+}
 function createGame(random=Math.random){
- const s={own:100,foe:100,energy:65,foeEnergy:65,round:1,score:0,phase:'choose',t:0,action:null,intent:'strike',dodged:false,side:0,message:'要採取什麼行動？',lastHit:0,enemyHit:0,result:null,speaker:'我方騎士'};
+ const s={own:100,foe:100,energy:65,foeEnergy:65,round:1,score:0,phase:'choose',t:0,action:null,intent:'strike',dodged:false,side:0,dodgeAge:DODGE_DURATION,message:'要採取什麼行動？',lastHit:0,enemyHit:0,result:null,speaker:'我方騎士'};
  function nextIntent(){let pool=s.foe<35?['heavy','strike','strike','guard']:['strike','heavy','guard','focus'];let a=pool[Math.floor(random()*pool.length)]??'strike';return s.foeEnergy<ACTIONS[a].cost?'focus':a;}
  function set(phase,time,msg,speaker){Object.assign(s,{phase,t:time,message:msg,speaker});}
  function choose(action){
   if(s.phase!=='choose'||!ACTIONS[action]||s.energy<ACTIONS[action].cost)return false;
-  Object.assign(s,{action,dodged:false,side:0,lastHit:0,enemyHit:0});s.energy-=ACTIONS[action].cost;
+  Object.assign(s,{action,dodged:false,side:0,dodgeAge:DODGE_DURATION,lastHit:0,enemyHit:0});s.energy-=ACTIONS[action].cost;
   set('own',.72,ACTIONS[action].name+'！','我方騎士');return true;
  }
  function dodge(side){
   if(s.phase!=='dodge'||s.dodged)return false;
-  s.dodged=true;s.side=side<0?-1:1;s.message='成功閃避！';s.score=clamp(s.score+5);return true;
+  s.dodged=true;s.side=side<0?-1:1;s.dodgeAge=0;s.message='成功閃避！';s.score=clamp(s.score+5);return true;
  }
  function advance(){
   if(s.phase==='playerReport'){
@@ -30,8 +38,10 @@ function createGame(random=Math.random){
   return false;
  }
  function update(dt){
+  dt=Math.max(0,Math.min(.05,dt));
+  if(s.dodged)s.dodgeAge=Math.min(DODGE_DURATION,s.dodgeAge+dt);
   if(['choose','playerReport','enemyReport','done'].includes(s.phase))return;
-  s.t-=Math.max(0,Math.min(.05,dt));if(s.t>0)return;
+  s.t-=dt;if(s.t>0)return;
   if(s.phase==='own'){
    if(s.action==='strike'||s.action==='heavy'){
     let n=s.action==='strike'?18:32;if(s.intent==='guard')n=Math.round(n*.42);
@@ -53,6 +63,8 @@ function createGame(random=Math.random){
    set('enemy',.54,n?'對手擊中！':'成功避開攻擊！','卡琳 (夏凜)');return;
   }
   if(s.phase==='enemy'){
+   // Let the evasion glide home before the next command is available.
+   if(s.dodged&&s.dodgeAge<DODGE_DURATION)return;
    set('enemyReport',0,s.enemyHit?'我方對練值 −'+s.enemyHit:s.dodged?'漂亮！這次沒有失分。':s.intent==='guard'?'對手沒有攻擊。':'對方重新調整了呼吸。','卡琳 (夏凜)');return;
   }
  }
@@ -95,7 +107,9 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true,random=Math
  let page='intro',line=0,chars=0,shown=false,running=false,wait=false,raf=0,last=0,menu='main',info='',infoSpeaker='',rendered='',cursor=0;
  const txt=(sel,v)=>{let el=q(sel);if(el.textContent!==String(v))el.textContent=v;};
  function sprite(side,frame,x,y,w,h){
-  if(sprites.complete&&sprites.naturalWidth){const sw=sprites.naturalWidth/3,sh=sprites.naturalHeight/2;ctx.drawImage(sprites,frame*sw,side*sh,sw,sh,Math.round(x-w/2),Math.round(y-h),Math.round(w),Math.round(h));}
+  if(sprites.complete&&sprites.naturalWidth){const sw=sprites.naturalWidth/3,sh=sprites.naturalHeight/2;// Align each pose to the same helmet anchor; no pose-dependent world displacement.
+   const correction=side?[[0,0],[2.5,-2],[.5,-2]]:[[0,0],[-1,-2],[1.5,-2]];
+   const [dx,dy]=correction[frame];ctx.drawImage(sprites,frame*sw,side*sh,sw,sh,x-w/2+dx*w/64,y-h+dy*h/64,w,h);}
   else{ctx.fillStyle=side?'#365d6b':'#a14c34';ctx.fillRect(x-10,y-48,20,32);ctx.fillStyle='#b7a06b';ctx.fillRect(x-8,y-62,16,14);}
  }
  function draw(){
@@ -106,13 +120,14 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true,random=Math
   if(arena.complete&&arena.naturalWidth&&s.phase==="choose"){ctx.globalAlpha=.09;ctx.drawImage(arena,0,0,320,180);ctx.globalAlpha=1;}
   const ownPose=s.phase==='own'?s.action==='guard'?2:s.action==='focus'?0:1:s.action==='guard'&&s.phase!=='choose'?2:0;
   const foePose=s.intent==='guard'?2:(['windup','dodge','enemy'].includes(s.phase)&&s.intent!=='focus')?1:0;
-  const ownStep=s.phase==='own'&&s.action!=='guard'&&s.action!=='focus'?Math.round((.72-s.t)*24):0;
-  const foeStep=s.phase==='dodge'?8:s.phase==='enemy'&&(s.intent==='strike'||s.intent==='heavy')?16:0;
-  const shift=s.dodged&&s.phase!=='choose'?s.side*37:0;
-  const xf=196,yf=125+foeStep,xo=133+shift+ownStep,yo=274-ownStep;
+  // The virtual camera and both character anchors remain fixed during attacks.
+  // Only a successful dodge smoothly translates the close-up character.
+  const shift=dodgeOffset(s);
+  const xf=198,yf=125,xo=130+shift,yo=330;
   ctx.fillStyle='#614832';ctx.fillRect(xf-12,yf-2,24,3);
-  sprite(0,foePose,xf,yf,107+foeStep,107+foeStep);
-  sprite(1,ownPose,xo,yo,201,201);
+  sprite(0,foePose,xf,yf,107,107);
+  sprite(1,ownPose,xo,yo,264,264);
+  stage.dataset.ownX=xo.toFixed(3);stage.dataset.ownY=String(yo);stage.dataset.foeX=String(xf);stage.dataset.foeY=String(yf);stage.dataset.ownSize='264';
   if((s.phase==='own'&&s.t<.34&&['strike','heavy'].includes(s.action))||(s.phase==='enemy'&&s.enemyHit&&s.t>.19)){
    const x=s.phase==='own'?xf-8:xo,y=s.phase==='own'?75:124;const k=s.phase==='own'?Math.round((.34-s.t)*30):Math.round((.54-s.t)*20);
    ctx.fillStyle='#a54e2b';ctx.fillRect(x-13-k,y-2,26+k*2,4);ctx.fillRect(x-2,y-12-k,4,24+k*2);ctx.fillStyle='#efce78';ctx.fillRect(x-5,y-5,10,10);
@@ -171,5 +186,5 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true,random=Math
  return {resume(){shown=true;if(page==='play'){wait=true;resume.hidden=false;draw();}else start();},suspend(){shown=false;stop();},interrupt(dismiss){stop();if(page==='play'){wait=true;resume.hidden=false;}dismiss();},destroy(){stop();ac.abort();}};
  }};
 }
-window.KnightDuel={entry,createGame};
+window.KnightDuel={entry,createGame,dodgeOffset};
 })();
