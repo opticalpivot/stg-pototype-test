@@ -73,16 +73,17 @@
  }
  if(!document.querySelector('#start-card')){window.BattleAvgMount=mountAvg;return;}
  const host=SideGameHost.create({
+   flow:BattleSideFlow,
    isAvailable:()=>!!activeScenario&&!!campaignFieldOptions.interlude&&!game.over&&!game.reveal&&
       document.querySelector('#start-card').hidden&&document.querySelector('#sheet').hidden,
    isRunning:()=>!game.paused,
    statusText:()=>({paused:game.paused,label:(game.paused?'Ⅱ 戰役已暫停':'▶ 戰役仍在進行')+' · '+clock(game.time)}),
    returnFocus:()=>document.querySelector('#advance').focus({preventScroll:true})
  });
- let scene=null;
+ let scene=null,configuredGame=null;
  function sync(){
-   if(scene!==campaignFieldOptions.interlude){
-     scene=campaignFieldOptions.interlude;
+   if(scene!==campaignFieldOptions.interlude||configuredGame!==game){
+     scene=campaignFieldOptions.interlude;configuredGame=game;
      document.body.toggleAttribute('data-interlude',!!scene);
      document.body.toggleAttribute('data-interlude-affection',!!scene?.affection);
      if(!scene){host.configure(null);return;}
@@ -97,10 +98,11 @@
      const adapter=campaignFieldOptions.sideGame==='wagon'?window.SudomerWagon:
        campaignFieldOptions.sideGame==='mist'?window.MistArchery:
        campaignFieldOptions.sideGame==='pok'?window.PokATok:
+       campaignFieldOptions.sideGame==='duel'?window.KnightDuel:
        campaignFieldOptions.adjutant==='nagakute'?window.RiceLanes:null;
      if(adapter&&current.chapters){
        const initial=entries[0].delay;
-       entries.push(adapter.entry({background:meta.background,portrait:meta.portrait,isBattleRunning:()=>!game.paused&&!game.over&&!game.reveal}));
+       entries.push({...adapter.entry({background:meta.background,portrait:meta.portrait,isBattleRunning:()=>BattleSideFlow.canRunMini()}),kind:'mini'});
        // Shuffle the deck once per battle; authored nextStart links and wait cadence stay fixed.
        for(let i=entries.length-1;i>0;i--){
          const j=Math.floor(Math.random()*(i+1));

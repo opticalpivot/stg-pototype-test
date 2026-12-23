@@ -9,10 +9,11 @@ function sequence(entries){
    get unread(){return this.ready&&!seen&&!!this.current.notify;},
    tick(ms){if(!this.ready&&this.current)elapsed+=Math.max(0,ms);},
    opened(){seen=true;},
+   remind(){seen=false;},
    finish(){index++;elapsed=0;seen=false;}
  };
 }
-function create({isAvailable,isRunning,statusText,returnFocus}){
+function create({isAvailable,isRunning,statusText,returnFocus,flow=null}){
  const launch=document.createElement('button'),panel=document.createElement('section');
  launch.type='button';launch.id='karin-launch';launch.hidden=true;
  launch.setAttribute('aria-expanded','false');launch.setAttribute('aria-controls','karin-avg');
@@ -37,14 +38,19 @@ function create({isAvailable,isRunning,statusText,returnFocus}){
    panel.setAttribute('aria-label',item?.title??meta?.title??'戰中子遊戲');
    if(!panel.hidden){
      const {paused,label}=statusText();
+     panel.querySelector('[data-close]').disabled=!!flow?.pending;
      panel.dataset.paused=String(paused);
-     if(status.textContent!==label)status.textContent=label;
+     const text=flow?.pending?'Ⅱ 戰役已暫停・小遊戲結束後播放事件':label;
+     if(status.textContent!==text)status.textContent=text;
    }
  }
  function hide(reason='close',focus=false){
+   if(flow?.pending&&reason==='close')return;
    const open=!panel.hidden;panel.hidden=true;
    if(anim){anim.cancel();anim=null;}
    if(open)mounted?.suspend?.(reason);
+   if(open&&reason==='battle')plan.remind();
+   if(open&&plan.current?.kind==='mini')flow?.closeMini();
    launch.setAttribute('aria-expanded','false');
    if(open&&focus&&!launch.hidden)launch.focus({preventScroll:true});
  }
@@ -64,7 +70,7 @@ function create({isAvailable,isRunning,statusText,returnFocus}){
    const item=plan.current;
    const finish=reason=>{hide(reason,true);dispose();plan.finish();running=false;refresh();};
    if(!mounted)mounted=item.mount(surface,{panel,hide:()=>hide('close',true),complete:()=>finish('complete'),abandon:()=>finish('abandon'),backdrop:url=>backdrop(panel,url)});
-   plan.opened();panel.hidden=false;launch.setAttribute('aria-expanded','true');
+   plan.opened();if(item.kind==='mini')flow?.openMini();panel.hidden=false;launch.setAttribute('aria-expanded','true');
    mounted?.resume?.();refresh();panel.focus({preventScroll:true});
  };
  panel.querySelector('[data-close]').onclick=()=>hide('close',true);
@@ -77,7 +83,7 @@ function create({isAvailable,isRunning,statusText,returnFocus}){
  },100);
  return {
    configure(config,entries=[]){
-     hide('reset');dispose();meta=config;plan=sequence(entries);running=false;
+     flow?.reset();hide('reset');dispose();meta=config;plan=sequence(entries);running=false;
      if(meta?.portrait)portrait.src=meta.portrait;else portrait.removeAttribute('src');
      backdrop(launch,meta?.background);
      caption.replaceChildren();header.replaceChildren();backdrop(panel,meta?.background);
@@ -85,6 +91,7 @@ function create({isAvailable,isRunning,statusText,returnFocus}){
    },caption,header,refresh,
    interrupt(){
      if(panel.hidden||anim)return;
+     if(plan.current?.kind!=='mini')plan.remind();
      if(mounted?.interrupt)mounted.interrupt(shrink);else shrink();
    },
    end(){hide('end');dispose();refresh();}
