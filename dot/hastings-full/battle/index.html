@@ -4535,13 +4535,33 @@ function cellPainted(index){
 function scoutCell(id){const extra=[6,11,15][Number(id.slice(2))];return extra&&cellPainted(extra)?extra:6;}
 // Heading in degrees (0 = north, clockwise). Own units face the destination the commander gave (draft plan, else last sealed
 // order). Enemies face the way their *reported* position last moved, never their real target.
+// Combat is a temporary visual override based on HQ reports (or historical replay frames), not live hidden positions.
+function pieceCombatOpponent(r,reveal){
+  if(r.scout||r.routing||r.escaped||r.n<=0)return null;
+  const rows=reveal?replayUnitsAt(game.playback.time).filter(c=>c.side!==r.side):
+    Object.values(r.side?game.own[0]:game.intel[0]);
+  const known=reveal?r:(r.side?game.intel[0][r.id]:game.own[0][r.id])||r;
+  const candidates=rows.filter(c=>{
+    if(c.scout||c.routing||c.escaped||c.n<=0||dist(known,c)>34||dist(known,c)<.01)return false;
+    if(reveal)return r.engaged&&c.engaged;
+    // During the first contact report one side may not yet have flipped its engaged flag.
+    // Only infer mutual facing from a co-observed contact, not a stale unrelated position.
+    const simultaneous=Math.abs((known.at??-1e9)-(c.at??1e9))<=.2;
+    return (r.engaged&&(c.engaged||simultaneous))||(r.side&&c.engaged&&simultaneous);
+  });
+  return candidates.sort((a,b)=>dist(known,a)-dist(known,b)||a.id.localeCompare(b.id))[0]||null;
+}
 let pieceHeadings=new Map(),pieceHeadingGame=null;
 function pieceHeading(r,reveal){
   if(pieceHeadingGame!==game){pieceHeadingGame=game;pieceHeadings=new Map();}
   const key=(reveal?'r:':'')+r.id;let memory=pieceHeadings.get(key);
   if(!memory){const base=bases[r.side?0:1];memory={x:r.x,y:r.y,deg:Math.atan2(base.x-r.x,r.y-base.y)*180/Math.PI};pieceHeadings.set(key,memory);}
   const face=(from,to)=>Math.atan2(to.x-from.x,from.y-to.y)*180/Math.PI;
-  if(Math.hypot(r.x-memory.x,r.y-memory.y)>2){memory.deg=face(memory,r);memory.x=r.x;memory.y=r.y;}
+  const opponent=pieceCombatOpponent(r,reveal);
+  if(Math.hypot(r.x-memory.x,r.y-memory.y)>2){
+    if(!r.engaged&&!opponent)memory.deg=face(memory,r);
+    memory.x=r.x;memory.y=r.y;
+  }
   let target=null;
   if(reveal)target=r.target;
   else if(!r.side){
@@ -4549,7 +4569,8 @@ function pieceHeading(r,reveal){
     if(!target)for(let i=game.dispatches.length-1;i>=0;i--){const d=game.dispatches[i];if(d.unitId===r.id&&!['已取代','無法執行'].includes(d.status)){target=d.target;break;}}
   }
   if(target&&Math.hypot(target.x-r.x,target.y-r.y)>12)memory.deg=face(r,target);
-  return memory.deg;
+  // Never overwrite the ordinary heading with the temporary combat direction.
+  return opponent&&dist(r,opponent)>.01?face(r,opponent):memory.deg;
 }
 function pieceMarker(env,r,o){
   const {ctx:c,px,k}=env,info=markerInfo(r,o.reveal),u=px*k,d=(r.scout?34:48)*u,deg=pieceHeading(r,o.reveal);
