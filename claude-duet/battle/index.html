@@ -576,7 +576,7 @@ body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
   <div id="ef-settings"><h3>事件鏡頭（2.5D 測試）</h3>
     <label style="display:flex;gap:6px;align-items:center"><input id="ef-on" type="checkbox"> 重要軍報停表時播放</label>
     <label>起伏明顯度 <output id="ef-relief-v"></output><input id="ef-relief" type="range" min="0" max="200" step="10" style="width:100%"></label>
-    <label>地面立體細緻度（P5 實驗，0＝關） <output id="ef-pom-v"></output><input id="ef-pom" type="range" min="0" max="300" step="10" style="width:100%"></label>
+    <label>地面立體細緻度（0＝關，預設 200%） <output id="ef-pom-v"></output><input id="ef-pom" type="range" min="0" max="300" step="10" style="width:100%"></label>
     <label>光澤高光強度（0＝關，預設關） <output id="ef-spec-v"></output><input id="ef-spec" type="range" min="0" max="300" step="10" style="width:100%"></label>
     <label>動態幅度（傾斜、位移、拉近） <output id="ef-motion-v"></output><input id="ef-motion" type="range" min="25" max="200" step="5" style="width:100%"></label>
     <label>播放時長 <output id="ef-time-v"></output><input id="ef-time" type="range" min="50" max="250" step="10" style="width:100%"></label>
@@ -3737,7 +3737,7 @@ const ART_PROFILES={
 };
 // Tester-adjustable (Settings → 事件鏡頭), kept in localStorage. relief = how much the ground undulates, motion = tilt / drift /
 // zoom amount, time = how long it plays (percent of the default).
-const FOCUS_PREF_KEY='dispatch-event-focus-prefs',focusPrefs={on:true,relief:100,motion:100,time:100,spec:0,pom:0};
+const FOCUS_PREF_KEY='dispatch-event-focus-prefs',focusPrefs={on:true,relief:100,motion:100,time:100,spec:0,pom:200};
 try{Object.assign(focusPrefs,JSON.parse(localStorage.getItem(FOCUS_PREF_KEY)||'{}'));}catch(e){}
 try{let q=new URLSearchParams(location.search).get('spec');if(q===null)try{q=new URLSearchParams(parent.location.search).get('spec');}catch(e){}if(q!==null&&isFinite(Number(q)))focusPrefs.spec=clamp(Number(q)*100,0,300);}catch(e){}   // ?spec=1 → 100%
 try{let q=new URLSearchParams(location.search).get('pom');if(q===null)try{q=new URLSearchParams(parent.location.search).get('pom');}catch(e){}if(q!==null&&isFinite(Number(q)))focusPrefs.pom=clamp(Number(q)*100,0,300);}catch(e){}   // ?pom=1 → 100%
