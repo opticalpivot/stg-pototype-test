@@ -889,8 +889,8 @@ function renderMissionStatus() {
   if(status.dataset.sig===sig&&status.firstChild)return;
   status.dataset.sig=sig;
   const line=(cls,text)=>{const el=document.createElement('div');el.className=cls;el.textContent=text;return el;};
-  const marks={'':'○',active:'◐',done:'✓',failed:'✕'},notes={active:'（佔領中）',done:'（達成）',failed:'（失守）'};
-  status.replaceChildren(...rows.map(r=>{const el=line('mission-row',r.text+(notes[r.state]||''));el.dataset.state=r.state;el.dataset.mark=marks[r.state];return el;}),line('mission-time',left));
+  const marks={'':'○',active:'◐',done:'✓',failed:'✕'};
+  status.replaceChildren(...rows.map(r=>{const el=line('mission-row',r.text);el.dataset.state=r.state;el.dataset.mark=marks[r.state];return el;}),line('mission-time',left));
 }
 function renderFeed() {if(!game)return;renderMissionStatus();renderReports();renderAdj();if(typeof refreshModeButton==='function')refreshModeButton();}
 function renderReports() {
