@@ -1,0 +1,132 @@
+/* Song-ink / silk palette, native FC party layout. No external assets. */
+#karin-avg:has(.herb-game){
+ --herb-ink:#222b27;--herb-paper:#eedbb4;--herb-line:#ad9161;--herb-amber:#e7c36d;
+ color:var(--herb-paper);background:#3a3c2f;border:3px double #bd9c6e;border-radius:3px;
+}
+#karin-avg:has(.herb-game)>header{inset:7px 9px auto;z-index:8}
+#karin-avg:has(.herb-game) [data-status]{background:#29382d;color:#f4e2bd;border:1px solid #bb9e70;border-radius:2px}
+#karin-avg:has(.herb-game)>header button{background:#d8c19b;color:#302b24;border:1px solid #ad9161;border-radius:2px}
+.herb-game{position:absolute;inset:49px 8px 7px;box-sizing:border-box;isolation:isolate;color:#f1dfb9;cursor:default;font-family:system-ui,sans-serif;font-size:clamp(12px,1.5vw,18px)}
+.herb-game *{box-sizing:border-box}
+.herb-game [hidden]{display:none!important}
+.herb-game button{touch-action:manipulation}
+#karin-avg .herb-game button{min-height:0;border-radius:0;font-family:inherit}
+.herb-intro{position:absolute;inset:0;border:3px double #bb9d6b;background:var(--herb-field) center/cover no-repeat;image-rendering:pixelated;cursor:pointer;overflow:hidden}
+.herb-fiction{position:absolute;top:8px;left:10px;background:#26372eea;color:#f8e8c8;padding:4px 8px;border:1px solid #bd9e69;font-size:.75em}
+.herb-intro-pixel{width:clamp(100px,28vh,240px);aspect-ratio:1;position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:var(--herb-portraits) no-repeat 0 0;background-size:400% 200%;image-rendering:pixelated;border:4px double #ac9867;box-shadow:0 7px 20px #29281277}
+.herb-intro-dialog{position:absolute;bottom:4%;left:4%;right:4%;background:#26352eea;border:3px double #c3a36f;color:#f5e8d0;padding:9px 15px}
+.herb-intro-dialog strong{color:#f2cb83;font-weight:800}
+#karin-avg .herb-intro-dialog p{margin:4px 0;font-size:clamp(14px,2vw,24px);min-height:2.8em;line-height:1.5}
+.herb-intro-dialog small{display:block;text-align:right;color:#e4c88b}
+#karin-avg .herb-intro-dialog [data-intro-quit]{position:absolute;left:9px;bottom:7px;background:transparent;color:#f4dcb5;border:1px solid #b99962;padding:2px 6px;font-size:.65em}
+.herb-play{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) minmax(100px,27%) auto;background:#202c27;border:3px double #b99a65;overflow:hidden}
+.herb-top{display:grid;grid-template-columns:1.2fr .8fr 1.5fr .8fr;align-items:center;gap:8px;background:#26372e;padding:5px 12px;border-bottom:2px solid #b69860;white-space:nowrap;font-size:clamp(11px,1.5vw,17px)}
+.herb-top strong{font-family:"Noto Serif TC",serif;font-size:clamp(15px,2vw,23px);color:#f0d19b;letter-spacing:.04em}
+.herb-top label{display:flex;align-items:center;gap:3px;justify-content:center}
+.herb-top meter{width:32%;height:11px}
+.herb-top meter::-webkit-meter-bar{border:1px solid #ac9166;background:#111b15;border-radius:0}
+.herb-top meter::-webkit-meter-optimum-value{background:#8faa69;border-radius:0}
+.herb-top>span:last-child{text-align:right}
+.herb-field{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 13% minmax(0,1fr);min-height:0;background:var(--herb-field) center/cover no-repeat;image-rendering:pixelated;overflow:hidden}
+.herb-team{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));min-height:0;z-index:1;padding:4px 0}
+#karin-avg .herb-unit{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;background:transparent;color:#f6e7c9;border:1px solid transparent;padding:0 5px;width:100%;opacity:1;overflow:visible;text-align:left;outline:none}
+#karin-avg .herb-unit:disabled{cursor:default}
+#karin-avg .herb-unit[data-current=true]{border-color:#e4bd6d88;background:#e5c98d18}
+#karin-avg .herb-unit[data-target=true]{cursor:pointer;border-color:#ecc57bb0}
+#karin-avg .herb-unit[data-target=true]:hover,#karin-avg .herb-unit[data-selected=true]{background:#ebcf8a55;border-color:#fff0b2;outline:1px solid #ffe4a2;outline-offset:-2px}
+#karin-avg .herb-team-enemies .herb-unit{grid-template-columns:auto minmax(0,1fr);direction:ltr;text-align:right}
+.herb-team-enemies .herb-unit-stat{direction:ltr}
+.herb-unit-stat{display:grid;align-content:center;gap:1px;padding:4px 8px 4px 5px;color:#f6e7c9;background:linear-gradient(90deg,#1d2b25ee 0%,#1e2c25dd 46%,#24382c60 100%);text-shadow:1px 1px #121d15;min-width:0;text-align:left;position:relative}
+.herb-team-enemies .herb-unit-stat{text-align:right;background:linear-gradient(270deg,#422b23ee,#342820d9 45%,#523f2560);padding-left:8px;padding-right:5px}
+.herb-unit-stat b{font-family:system-ui,sans-serif;font-size:clamp(12px,1.7vw,19px);font-weight:800;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.herb-unit-stat [data-hp]{font:700 clamp(14px,2vw,24px)/1 monospace;font-variant-numeric:tabular-nums;letter-spacing:.1em}
+.herb-hp{height:clamp(7px,1.4vh,13px);display:block;position:relative;overflow:hidden;border:1px solid #b39767;background:#101a13;max-width:100%}
+.herb-hp i{display:block;height:100%;background:repeating-linear-gradient(90deg,#d3ba7a 0 6px,#7c6736 6px 8px);box-shadow:inset 0 1px #f0d59b}
+.herb-team-enemies .herb-hp i{margin-left:auto;background:repeating-linear-gradient(90deg,#bd7c65 0 6px,#774d3b 6px 8px);box-shadow:inset 0 1px #d7ac92}
+.herb-unit[data-planned=true] .herb-unit-stat::after{content:'✓';position:absolute;right:4px;top:1px;color:#cfdd9a;font-weight:bold}
+.herb-unit[data-guard=true] .herb-unit-stat::after{content:'守';position:absolute;right:4px;top:1px;color:#f3d78e}
+.herb-sprite{width:clamp(29px,8vh,68px);height:clamp(29px,8vh,68px);display:block;image-rendering:pixelated;background:var(--herb-allies) no-repeat;background-size:400% 300%;background-position:calc(var(--col,0)*100%/3) calc(var(--row,0)*50%);align-self:center;justify-self:center;filter:drop-shadow(1px 2px 0 #4f4337a0)}
+.herb-team-enemies .herb-sprite{background-image:var(--herb-enemies);grid-column:1;grid-row:1;direction:ltr}
+.herb-team-enemies .herb-unit-stat{grid-column:2;grid-row:1}
+.herb-unit[data-pose="1"] .herb-sprite{transform:translateX(7px)}
+.herb-team-enemies .herb-unit[data-pose="1"] .herb-sprite{transform:translateX(-7px)}
+.herb-unit[data-pose="2"] .herb-sprite{filter:drop-shadow(0 0 2px #f7d68b);transform:translateX(-3px)}
+.herb-team-enemies .herb-unit[data-pose="2"] .herb-sprite{transform:translateX(3px)}
+.herb-unit[data-dead=true] .herb-sprite{opacity:.24;filter:grayscale(1)}
+.herb-unit[data-dead=true] .herb-unit-stat{opacity:.5}
+.herb-damage{position:absolute;top:3px;right:3px;color:#fff2ce;font:900 clamp(12px,2vw,22px) monospace;background:#8f4b38;border:1px solid #f8d7aa;padding:0 4px;z-index:5;pointer-events:none}
+.herb-team-enemies .herb-damage{left:3px;right:auto}
+.herb-damage[data-heal=true]{background:#4d7642}
+.herb-middle{position:relative;text-align:center;display:flex;align-items:center;justify-content:center;min-width:0}
+.herb-middle span{font:800 clamp(10px,1.3vw,15px)/1.3 system-ui;color:#fbecce;background:#26362bc9;border:1px solid #c4a76c;padding:4px;writing-mode:vertical-rl;letter-spacing:.12em}
+.herb-flight{position:absolute;width:14px;height:5px;top:50%;left:var(--travel);background:#b07345;box-shadow:0 2px #e3b76c;transform:rotate(-12deg)}
+.herb-flight[data-side="1"]{left:auto;right:var(--travel);transform:rotate(12deg)}
+.herb-bottom{display:grid;grid-template-columns:24% minmax(0,1fr);gap:4px;min-height:0;background:#202c25;border-top:2px solid #bca06e;padding:4px}
+.herb-active{display:grid;grid-template-rows:minmax(0,1fr) auto auto;min-height:0;min-width:0;border:2px double #ae9361;padding:3px;align-items:center;justify-items:center;text-align:center;gap:1px;color:#f2dfb9;background:#29372c}
+.herb-portrait{height:100%;aspect-ratio:1;max-width:100%;min-height:0;background:var(--herb-portraits) no-repeat;background-size:400% 200%;background-position:calc(var(--col,0)*100%/3) calc(var(--row,0)*100%);image-rendering:pixelated;border:1px solid #b69965}
+.herb-active b{font-size:clamp(11px,1.6vw,18px);line-height:1.1}
+.herb-active small{color:#d5bd8c;font-size:clamp(9px,1vw,13px)}
+.herb-command{border:3px double #c2a776;background:#202c25;display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0;padding:4px;gap:2px;color:#f0dbb5}
+.herb-command-head{font-weight:800;font-size:clamp(11px,1.45vw,17px);color:#dabc83;border-bottom:1px solid #8d7955;padding:2px 5px}
+.herb-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));min-height:0;gap:0 6px}
+#karin-avg .herb-menu button{background:none;border:1px solid transparent;color:#f2e2c3;display:flex;align-items:center;gap:8px;justify-content:space-between;padding:0 5px 0 1.2em;font-size:clamp(13px,1.7vw,21px);font-weight:800;text-align:left;position:relative;min-height:0;white-space:nowrap;overflow:hidden}
+#karin-avg .herb-menu button::before{content:'▷';position:absolute;left:.15em;color:transparent}
+#karin-avg .herb-menu button[data-cursor=true]::before,#karin-avg .herb-menu button:hover::before{color:#ecd28c}
+#karin-avg .herb-menu button:hover,#karin-avg .herb-menu button[data-cursor=true],#karin-avg .herb-menu button:focus-visible{background:#354b388c;border-color:#b99c63}
+#karin-avg .herb-menu button small{font-size:.62em;font-weight:500;color:#cdbd97;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#karin-avg .herb-menu button:disabled{opacity:.4}
+.herb-target-hint{grid-column:1/-1;grid-row:1/3;font-size:clamp(12px,1.6vw,17px);padding:5px;align-self:center}
+.herb-menu:has(.herb-target-hint) button{grid-column:2;grid-row:3}
+.herb-log{display:flex;align-items:center;padding:5px 9px;font-size:clamp(14px,2vw,22px);line-height:1.5;white-space:normal;overflow:auto}
+.herb-footer{display:flex;align-items:center;gap:5px;justify-content:flex-end;background:#29372c;border-top:1px solid #b89960;padding:3px 7px;font-size:clamp(9px,1.2vw,13px);white-space:nowrap}
+.herb-footer span{margin-right:auto;overflow:hidden;text-overflow:ellipsis;color:#d1c3a3}
+#karin-avg .herb-footer button{font-size:inherit;padding:2px 6px;background:#3c4737;color:#f2dfb9;border:1px solid #ad9467}
+#karin-avg .herb-footer button:disabled{opacity:.4}
+.herb-overlay{position:absolute;inset:0;z-index:9;background:#14231cce;display:grid;place-content:center;text-align:center;padding:8px}
+.herb-overlay>div{max-width:90vw;background:#25372d;color:#f4e1bb;padding:clamp(12px,3vw,32px);border:4px double #cfb37c;box-shadow:0 8px 24px #0006}
+.herb-overlay strong{font-size:clamp(18px,3vw,30px);color:#f0cd8b}
+#karin-avg .herb-overlay p{min-height:0;margin:9px 0;font-size:clamp(12px,2vw,20px)}
+#karin-avg .herb-overlay button{background:#d7bd87;border:2px solid #ab9067;color:#2c3626;border-radius:0;padding:5px 12px;font-weight:700}
+@media(max-height:520px){
+ #karin-avg:has(.herb-game)>header{inset:4px 5px auto}
+ #karin-avg:has(.herb-game)>header [data-status]{font-size:12px;padding:3px 6px;min-height:0}
+ #karin-avg:has(.herb-game)>header button{font-size:11px;min-height:24px;padding:2px 5px}
+ .herb-game{inset:40px 4px 4px}
+ .herb-play{border-width:2px;grid-template-rows:22px minmax(0,1fr) 86px 21px}
+ .herb-top{padding:1px 5px;gap:4px;grid-template-columns:1.2fr .7fr 1.5fr .8fr}
+ .herb-top strong{font-size:12px}
+ .herb-top meter{height:8px}
+ .herb-team{padding:0}
+ #karin-avg .herb-unit{padding:0 2px}
+ .herb-unit-stat{gap:0;padding:1px 4px}
+ .herb-team-enemies .herb-unit-stat{padding:1px 4px}
+ .herb-unit-stat b{font-size:10px}
+ .herb-unit-stat [data-hp]{font-size:12px}
+ .herb-hp{height:6px}
+ .herb-sprite{width:clamp(26px,8.8vh,39px);height:clamp(26px,8.8vh,39px)}
+ .herb-damage{font-size:11px}
+ .herb-middle span{padding:2px;font-size:10px}
+ .herb-bottom{padding:2px;gap:3px;grid-template-columns:21% 1fr}
+ .herb-active{padding:1px}
+ .herb-active b{font-size:10px}
+ .herb-active small{font-size:9px}
+ .herb-command{padding:1px;gap:0;border-width:2px}
+ .herb-command-head{font-size:10px;padding:1px 3px}
+ #karin-avg .herb-menu button{font-size:11px;gap:3px;padding:0 3px 0 1.1em}
+ .herb-log{font-size:13px;padding:3px 5px}
+ .herb-footer{padding:0 4px;font-size:9px}
+ .herb-intro-dialog{padding:6px 9px}
+ .herb-intro-pixel{width:clamp(75px,30vh,140px);top:40%}
+}
+@media(orientation:portrait) and (max-width:520px){
+ .herb-top strong{font-size:12px}.herb-top{gap:3px;padding:4px}
+ .herb-field{grid-template-columns:minmax(0,1fr) 10% minmax(0,1fr)}
+ .herb-unit-stat b{font-size:10px}
+ .herb-unit-stat [data-hp]{font-size:12px}
+ .herb-sprite{width:32px;height:32px}
+ #karin-avg .herb-unit{padding:0 2px}
+ .herb-active b{font-size:10px}
+ #karin-avg .herb-menu button{font-size:12px}
+ .herb-bottom{grid-template-columns:25% 1fr}
+ .herb-intro-pixel{top:37%}
+}
