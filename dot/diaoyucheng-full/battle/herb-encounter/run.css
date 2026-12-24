@@ -11,7 +11,7 @@
 .herb-game [hidden]{display:none!important}
 .herb-game button{touch-action:manipulation}
 #karin-avg .herb-game button{min-height:0;border-radius:0;font-family:inherit}
-.herb-intro{position:absolute;inset:0;border:3px double #bb9d6b;background:var(--herb-field) center/cover no-repeat;image-rendering:pixelated;cursor:pointer;overflow:hidden}
+.herb-intro{position:absolute;inset:0;border:3px double #bb9d6b;background:var(--herb-intro-bg, var(--herb-field)) center/cover no-repeat,var(--herb-field) center/cover no-repeat;image-rendering:pixelated;cursor:pointer;overflow:hidden}
 .herb-fiction{position:absolute;top:8px;left:10px;background:#26372eea;color:#f8e8c8;padding:4px 8px;border:1px solid #bd9e69;font-size:.75em}
 .herb-intro-pixel{width:clamp(100px,28vh,240px);aspect-ratio:1;position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:var(--herb-portraits) no-repeat 0 0;background-size:400% 200%;image-rendering:pixelated;border:4px double #ac9867;box-shadow:0 7px 20px #29281277}
 .herb-intro-dialog{position:absolute;bottom:4%;left:4%;right:4%;background:#26352eea;border:3px double #c3a36f;color:#f5e8d0;padding:9px 15px}
