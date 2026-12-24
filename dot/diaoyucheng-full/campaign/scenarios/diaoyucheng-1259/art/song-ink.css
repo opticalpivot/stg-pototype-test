@@ -19,10 +19,10 @@ body[data-campaign-theme="diaoyucheng-1259"]:not([data-info-board]) :is(#feed,#r
 }
 body[data-campaign-theme="diaoyucheng-1259"] :is(.avg-text,.avg-text.narr,.avg-prompt,.karin-speech,.karin-cue,.karin-name,#dlg-text,#dlg-name,#replay-time,#replay-scouts,#end-text,#sheet p,#sheet small,#sheet summary,#stage-name){color:var(--song-ink)!important;text-shadow:none!important}
 body[data-campaign-theme="diaoyucheng-1259"] :is(.avg-name,#phase){background:#634b3a!important;color:#fff3db!important;border-color:#8c785a!important}
-body[data-campaign-theme="diaoyucheng-1259"] :is(.avg-choice,.avg-btn,.file-button,#karin-avg button,#sheet button,#start-replay,dialog button){
+body[data-campaign-theme="diaoyucheng-1259"] :is(.avg-choice,.avg-btn,.file-button,#karin-avg button:not(.herb-game button),#sheet button,#start-replay,dialog button){
  background:#efe0c2!important;color:#302c25!important;border:1px solid #8d7858!important;border-radius:2px!important;text-shadow:none!important;box-shadow:none!important
 }
-body[data-campaign-theme="diaoyucheng-1259"] :is(.avg-choice,.avg-btn,#karin-avg button):is(:hover,:focus-visible){background:#d9bd8e!important;color:#302c25!important}
+body[data-campaign-theme="diaoyucheng-1259"] :is(.avg-choice,.avg-btn,#karin-avg button:not(.herb-game button)):is(:hover,:focus-visible){background:#d9bd8e!important;color:#302c25!important}
 body[data-campaign-theme="diaoyucheng-1259"] :is(#karin-avg,#replay-dialog){border-color:#a18a65!important;border-radius:3px!important}
 body[data-campaign-theme="diaoyucheng-1259"] #karin-avg :is(header,[data-status]){background:#41433be8!important;color:#f9eacf!important;border:1px solid #9a8765!important;border-radius:2px!important}
 body[data-campaign-theme="diaoyucheng-1259"] #karin-avg[data-paused=true] [data-status]{background:#704f3c!important;color:#fff0d9!important}

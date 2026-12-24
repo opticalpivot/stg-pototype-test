@@ -536,7 +536,7 @@ body[data-ui-style="bohemian"] :is(#adj-name,.rep-t){color:#684532;text-shadow:n
 body[data-ui-style="bohemian"] #adj-pt{background-size:cover;background-position:50% 15%;background-color:#b9ad89;border-color:#81684d}
 body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
 </style>
-<link rel="stylesheet" href="wagon/run.css?v=wagon4"><link rel="stylesheet" href="mist-archer/run.css?v=mist4b"><link rel="stylesheet" href="pok-a-tok/run.css?v=pok11"><link rel="stylesheet" href="knight-duel/run.css?v=duel4"><link rel="stylesheet" href="golden-road/run.css?v=gold-road2">
+<link rel="stylesheet" href="wagon/run.css?v=wagon4"><link rel="stylesheet" href="mist-archer/run.css?v=mist4b"><link rel="stylesheet" href="pok-a-tok/run.css?v=pok11"><link rel="stylesheet" href="knight-duel/run.css?v=duel4"><link rel="stylesheet" href="golden-road/run.css?v=gold-road2"><link rel="stylesheet" href="herb-encounter/run.css?v=herb6">
 <body data-replay="">
 <div id="safe-probe"></div>
 <div id="stage">
@@ -3878,6 +3878,8 @@ const ART_PROFILES={
   embroidery:{zoom:2.0,tilt:.28,yaw:.045,parallax:30,thick:5,light:.1,shadow:.4,shade:.9,relief:1,spec:0,thread:{raise:1},gloss:{col:[255,240,214],w:.03,amp:.22,exp:10,gain:.5,grain:0}},
   // Byzantine glass tesserae: subdued stone relief, separate per-face normal/reflectivity texture.
   mosaic:{zoom:2.15,tilt:.30,yaw:.05,parallax:25,thick:6,light:.035,shadow:.5,shade:.45,relief:1,spec:0,mosaic:true,gloss:{col:[255,226,158],w:.01,amp:.7,exp:18,gain:.8,grain:0}},
+  // Southern Song silk: matte ink and a very broad, quiet natural silk sheen.
+  'song-ink':{zoom:2.05,tilt:.25,yaw:.035,parallax:24,thick:4,light:.045,shadow:.25,shade:.65,relief:.7,meshCap:.35,reliefScale:.4,spec:0,gloss:{col:[247,231,198],w:.035,amp:.19,exp:8,gain:.55,grain:0}},
   default:{zoom:1.8,tilt:.2,yaw:0,parallax:0,thick:4,light:0,shadow:0}
 };
 // Tester-adjustable (Settings → 事件鏡頭), kept in localStorage. relief = how much the ground undulates, motion = tilt / drift /
@@ -3891,7 +3893,7 @@ const FOCUS_MS={get in(){return 1900*focusPrefs.time/100;},get hold(){return 750
 const eventFocus={phase:'idle',since:0,t0:0,e:0,where:null,zoom:1,seed:0,pending:null,pendingAt:0,preview:false};
 const focusEnabled=()=>{try{return focusPrefs.on&&new URLSearchParams(location.search).get('focus')!=='off'&&localStorage.getItem('dispatch-event-focus')!=='off';}catch(e){return focusPrefs.on;}};
 function artProfile(){
-  const gk=bohemianDepth?.gloss,key=gk==='kawanakajima'?'kawanakajima':gk==='mural'?'mural':gk==='embroidery'?'embroidery':gk==='mosaic'?'mosaic':gk==='bohemian'?'bohemianGold':activeScenario?.style==='bohemian'?'bohemian':styleId;
+  const gk=bohemianDepth?.gloss,key=gk==='kawanakajima'?'kawanakajima':gk==='mural'?'mural':gk==='embroidery'?'embroidery':gk==='mosaic'?'mosaic':gk==='song-ink'?'song-ink':gk==='bohemian'?'bohemianGold':activeScenario?.style==='bohemian'?'bohemian':styleId;
   const b=ART_PROFILES[key]||ART_PROFILES.default,m=focusPrefs.motion/100,r=focusPrefs.relief/100;
   return {...b,zoom:1+(b.zoom-1)*m,tilt:b.tilt*m,yaw:b.yaw*m,parallax:b.parallax*m,thick:b.thick*(.5+.5*m),relief:r,shade:(b.shade||0)*r,spec:(b.spec||0)+focusPrefs.spec/100,pom:focusPrefs.pom/100,g:{col:[255,244,214],w:.008,amp:1,exp:16,gain:1.6,grain:0,...b.gloss}};
 }
@@ -4133,8 +4135,8 @@ function layerShadow(l) {   // 1/4-resolution dark copy of the layer's alpha; up
 }
 function reliefTiles(c,src,hf,p,e,sway,px,fine) {   // draw an image (ground, or a same-aspect overlay such as the thread sheen) as height-shifted tiles
   // P5 experiment (POM-lite): pom > 0 cuts the ground into finer tiles (smoother, less 'paper steps') and pushes the height shift deeper.
-  const dens=1+Math.min(2,p.pom||0)*(fine??clamp(e,0,1)),   // finer only as the shift (which grows with e) gets big enough to show; the wide view stays cheap
-    NX=Math.round(36*dens),NY=Math.round(25*dens),tw=900/NX,th=620/NY,iw=src.naturalWidth||src.width,ih=src.naturalHeight||src.height,sw=iw/NX,sh=ih/NY,amp=p.parallax*(p.relief??1)*(1+1.2*(p.pom||0));
+  const dens=1+Math.min(p.meshCap??2,p.pom||0)*(fine??clamp(e,0,1)),   // finer only as the shift (which grows with e) gets big enough to show; the wide view stays cheap
+    NX=Math.round(36*dens),NY=Math.round(25*dens),tw=900/NX,th=620/NY,iw=src.naturalWidth||src.width,ih=src.naturalHeight||src.height,sw=iw/NX,sh=ih/NY,amp=p.parallax*(p.relief??1)*(1+1.2*(p.pom||0))*(p.reliefScale??1);
   const at=(x,y)=>hf.f[Math.min(hf.h-1,Math.max(0,Math.round(y/620*(hf.h-1))))*hf.w+Math.min(hf.w-1,Math.max(0,Math.round(x/900*(hf.w-1))))];
   for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){
     const h=at((i+.5)*tw,(j+.5)*th),dx=sway*amp*h*e*px,dy=-amp*.55*h*e*px;
@@ -5041,7 +5043,7 @@ for(const id of illustratedMapStyles)MAPSTYLE.register({id:id+'-illustration',ex
  decor: id==='bohemian'?MAPSTYLE.hook(id,'decor'):()=>{}
 });
 const hasMapIllustration=()=>campaignFieldOptions.mapArtMode==='illustration'&&bohemianPaper?.complete&&bohemianPaper.naturalWidth>0;
-const originalTheme=theme;theme=function(){const t=originalTheme();if(!activeScenario)return t;const paper=activeScenario.style==='bohemian'?{frame:'#454935',outside:'#b0aa86'}:styleId==='ancient-japan'&&document.body.dataset.uiStyle==='ukiyo-e'?{frame:'#243b47',outside:'#cbb888'}:null;return{...t,...paper,...(document.body.dataset.campaignTheme==='bonampak'?{frame:'#285952',outside:'#984b34'}:{}),marker(env,r,o){if(piecesReady())pieceMarker(env,r,o);else if(battleIconsReady())illustratedMarker(env,r,o);else t.marker(env,r,o);},arrow(env,a,b){if(!piecesReady())t.arrow(env,a,b);},plan(env,from,to,badge){if(piecesReady()&&badge.scout)drawScoutCoin(env,'ps'+(Number(badge.num)-1),to);else t.plan(env,piecesReady()?null:from,to,badge);},ghost(env,d,badge){if(piecesReady()&&badge.scout)drawScoutCoin(env,d.unitId,d.target,.75);else t.ghost(env,d,badge);},draft(env,p){if(piecesReady()&&selected.startsWith('ps'))drawScoutCoin(env,selected,p);else t.draft(env,p);},range(env,p,radius){if(!piecesReady())t.range(env,p,radius);},terrain(env){const m=activeScenario,mapStyle=m.style==='bohemian'?'bohemian':styleId==='ancient-japan'&&m.style==='ukiyo-e'?'ukiyo-e':styleId==='ancient-japan'?'ancient-japan':'basic',cache=scenarioTerrainCache;
+const originalTheme=theme;theme=function(){const t=originalTheme();if(!activeScenario)return t;const paper=activeScenario.style==='bohemian'?{frame:'#454935',outside:'#b0aa86'}:styleId==='ancient-japan'&&document.body.dataset.uiStyle==='ukiyo-e'?{frame:'#243b47',outside:'#cbb888'}:null;return{...t,...paper,...(document.body.dataset.campaignTheme==='bonampak'?{frame:'#285952',outside:'#984b34'}:document.body.dataset.campaignTheme==='diaoyucheng-1259'?{frame:'#363830',outside:'#d5bb8f'}:{}),marker(env,r,o){if(piecesReady())pieceMarker(env,r,o);else if(battleIconsReady())illustratedMarker(env,r,o);else t.marker(env,r,o);},arrow(env,a,b){if(!piecesReady())t.arrow(env,a,b);},plan(env,from,to,badge){if(piecesReady()&&badge.scout)drawScoutCoin(env,'ps'+(Number(badge.num)-1),to);else t.plan(env,piecesReady()?null:from,to,badge);},ghost(env,d,badge){if(piecesReady()&&badge.scout)drawScoutCoin(env,d.unitId,d.target,.75);else t.ghost(env,d,badge);},draft(env,p){if(piecesReady()&&selected.startsWith('ps'))drawScoutCoin(env,selected,p);else t.draft(env,p);},range(env,p,radius){if(!piecesReady())t.range(env,p,radius);},terrain(env){const m=activeScenario,mapStyle=m.style==='bohemian'?'bohemian':styleId==='ancient-japan'&&m.style==='ukiyo-e'?'ukiyo-e':styleId==='ancient-japan'?'ancient-japan':'basic',cache=scenarioTerrainCache;
 if(cache.map!==m||cache.style!==mapStyle){const image=document.createElement('canvas');image.width=1800;image.height=1240;const c=image.getContext('2d');c.scale(1800/(m.cols*m.cell),1240/(m.rows*m.cell));MAPSTYLE.render(c,m,hasMapIllustration()?mapStyle+'-illustration':mapStyle,{cell:m.cell,objects:!battleIconsReady()&&!piecesReady()});cache.map=m;cache.style=mapStyle;cache.canvas=image;}
 drawTerrainArt(env.ctx,cache.canvas);
   const c=env.ctx;
@@ -5109,7 +5111,7 @@ const uiStyle=campaignFieldOptions.uiStyle??(['ukiyo-e','bohemian'].includes(m.s
 if(uiStyle)document.body.dataset.uiStyle=uiStyle;else delete document.body.dataset.uiStyle;
 for(const side of [0,1])Object.assign(bases[side],SCENARIO.world(m,m.objects.find(o=>o.type==='base'+side)));
 for(const key of Object.keys(places))delete places[key];for(const o of m.objects){const key=o.type==='base0'?'camp':o.type==='base1'?'enemy-camp':'point:'+o.id;places[key]={...SCENARIO.world(m,o),label:o.name};}
-roadPaths.splice(0);$('#start-card').hidden=true;setStyle(uiStyle==='bohemian'?'wargame':(uiStyle||['ancient-japan','ukiyo-e'].includes(m.style))?'ancient-japan':'wargame',false);init();setMapMode('big');$('#scenario-summary').textContent='已載入：'+m.name+'\n勝利：'+m.scenario.victory.map(r=>SCENARIO.describe(m,r)).join('；')+'\n失敗：'+m.scenario.defeat.map(r=>SCENARIO.describe(m,r)).join('；')+'\n時限：'+m.scenario.timeLimit+' 秒；超時：'+({win:'勝利',lose:'失敗',draw:'平局'}[m.scenario.timeout]);for(const b of document.querySelectorAll('[data-units]'))b.disabled=true;}
+roadPaths.splice(0);$('#start-card').hidden=true;setStyle(['bohemian','song-ink'].includes(uiStyle)?'wargame':(uiStyle||['ancient-japan','ukiyo-e'].includes(m.style))?'ancient-japan':'wargame',false);init();setMapMode('big');$('#scenario-summary').textContent='已載入：'+m.name+'\n勝利：'+m.scenario.victory.map(r=>SCENARIO.describe(m,r)).join('；')+'\n失敗：'+m.scenario.defeat.map(r=>SCENARIO.describe(m,r)).join('；')+'\n時限：'+m.scenario.timeLimit+' 秒；超時：'+({win:'勝利',lose:'失敗',draw:'平局'}[m.scenario.timeout]);for(const b of document.querySelectorAll('[data-units]'))b.disabled=true;}
 function restoreDefaultScenario(){activeScenario=null;campaignFieldOptions={};dispatchEvent(new Event('battle-interlude-ready'));loadScenarioArtwork();delete document.body.dataset.uiStyle;originalWorld.bases.forEach((b,i)=>Object.assign(bases[i],b));for(const key of Object.keys(places))delete places[key];Object.assign(places,JSON.parse(JSON.stringify(originalWorld.places)));roadPaths.splice(0,roadPaths.length,...originalWorld.roads.map(p=>p.map(v=>({...v}))));for(const b of document.querySelectorAll('[data-units]'))b.disabled=false;$('#scenario-summary').textContent='預設戰場';$('#split-note').textContent='只能在開局、經過時間 00:00 且時間尚未流動前使用。';init();}
 function chooseScenario(){const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.onchange=async()=>{if(!input.files[0])return;try{applyScenario(JSON.parse(await input.files[0].text()));closeSheet(false);}catch(e){const message='戰場匯入失敗：'+e.message;$('#scenario-error').textContent=message;$('#start-scenario-error').textContent=message;toast(message);}};input.click();}
 $('#load-scenario').onclick=chooseScenario;$('#start-load-scenario').onclick=chooseScenario;$('#reset-scenario').onclick=restoreDefaultScenario;
@@ -5142,4 +5144,5 @@ layout();init();setAdjutant(adjutantId,false);layout();showStart();requestAnimat
 <script src="pok-a-tok/run.js?v=pok11"></script>
 <script src="knight-duel/run.js?v=duel4"></script>
 <script src="golden-road/run.js?v=gold-road2"></script>
-<script src="interlude.js?v=gold-road2"></script></html>
+<script src="herb-encounter/run.js?v=herb6"></script>
+<script src="interlude.js?v=diaoyu-herb1"></script></html>

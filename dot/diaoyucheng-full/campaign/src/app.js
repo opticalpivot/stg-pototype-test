@@ -30,17 +30,18 @@ function renderStage(){
   frame.id='battle-frame';
   frame.title='戰場：'+map.name;
   frame.style.visibility='hidden';
-  frame.src='../battle/index.html?v=diaoyu1';
+  frame.src='../battle/index.html?v=diaoyu-herb1';
   readyTimer=setTimeout(()=>{if(currentEpoch===epoch)showError('戰場載入逾時，請重新開始。');},15000);
   frame.addEventListener('load',()=>{
    if(currentEpoch!==epoch)return;
    clearTimeout(readyTimer);
    try {
     const battle=frame.contentWindow;
-    if(['nagakute-survey','bonampak','hastings','manzikert-1071','diaoyucheng-1259'].includes(campaign.config.theme)){
+    const themeStyle=CAMPAIGN_THEME_STYLES[campaign.config.theme];
+    if(themeStyle){
      const style=battle.document.createElement('link');
      style.rel='stylesheet';
-     style.href=new URL(campaign.config.theme==='diaoyucheng-1259'?'scenarios/diaoyucheng-1259/art/song-ink.css?v=diaoyu1':campaign.config.theme==='manzikert-1071'?'scenarios/manzikert-1071/art/mosaic.css?v=manz-focus2':campaign.config.theme==='hastings'?'scenarios/hastings/art/bayeux.css?v=emb4':campaign.config.theme==='bonampak'?'scenarios/bonampak/art/mural.css?v=bon3':'scenarios/nagakute/art/survey.css?v=nag-survey1',location.href).href;
+     style.href=new URL(themeStyle,location.href).href;
      battle.document.body.dataset.campaignTheme=campaign.config.theme;
      battle.document.head.append(style);
     }
@@ -53,7 +54,7 @@ function renderStage(){
      $('#replay-dialog').showModal();
     });
     battle.addEventListener('dispatch-battle-replay-complete',()=>{if(currentEpoch===epoch)continueStory();});
-    const fieldOptions={...stage.fieldOptions,sideGame:stage.battlefield==='sudomer'?'wagon':stage.battlefield==='hachimanbara'?'mist':stage.battlefield==='clearing'?'pok':stage.battlefield==='ridge'?'duel':stage.battlefield==='return-road'&&campaign.config.theme==='manzikert-1071'?'gold':undefined};
+    const fieldOptions={...stage.fieldOptions,sideGame:stage.battlefield==='sudomer'?'wagon':stage.battlefield==='hachimanbara'?'mist':stage.battlefield==='clearing'?'pok':stage.battlefield==='ridge'?'duel':stage.battlefield==='return-road'&&campaign.config.theme==='manzikert-1071'?'gold':stage.battlefield==='mountain-gate'&&campaign.config.theme==='diaoyucheng-1259'?'herb':undefined};
     const scene=campaign.config.interludes?.scenes[stage.id];
     if(scene){
      const url=p=>new URL(p,location.href).href;
@@ -127,12 +128,12 @@ async function showScenarios() {
  const list=document.createElement('div');
  list.className='scenario-list';
  const lab=document.createElement('a');
- lab.href='sidegames/?v=gold-road2';lab.textContent='小遊戲測試台（戰中小遊戲／AVG）';
+ lab.href='sidegames/?v=cards3';lab.className='scenario-lab-link';lab.textContent='小遊戲測試台（戰中小遊戲／AVG）';
  menu.append(heading,lab,list);
  $('#content').append(menu);
  heading.focus();
  try {
-  catalog??=await readJSON('scenarios/catalog.json?v=diaoyu1');
+  catalog??=await readJSON('scenarios/catalog.json?v=diaoyu-herb1');
   if(menuEpoch!==epoch)return;
   for(const item of catalog){
    const card=document.createElement('button');
