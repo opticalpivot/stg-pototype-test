@@ -2,11 +2,13 @@
 const pick=document.querySelector('#lab-pick'), start=document.querySelector('#lab-start');
 const status=document.querySelector('#lab-status'), resume=document.querySelector('#lab-resume');
 const content=new Map(), base=new URL('../',location.href);
+const cards=[...document.querySelectorAll('.lab-card')];
+let lastFocus=null;
 let paused=false;
 const host=SideGameHost.create({
  isAvailable:()=>true,isRunning:()=>!paused,
  statusText:()=>({paused,label:paused?'Ⅱ 模擬暫停':'▶ 測試中'}),
- returnFocus:()=>resume.hidden?start.focus():resume.focus()
+ returnFocus:()=>resume.hidden?(lastFocus??start).focus():resume.focus()
 });
 const launch=document.querySelector('#karin-launch');
 document.querySelector('main').append(launch);
@@ -41,16 +43,18 @@ async function build(){
   }
   if(group.children.length)pick.append(group);
  });
- for(const opt of [...pick.options].slice(0,6))opt.disabled=!content.has(opt.value);
+ for(const card of cards)card.disabled=!content.has(card.dataset.game);
  if(!content.size)throw new Error('no scenes');
- const value=new URLSearchParams(location.search).get('game');
- if(value&&content.has(value))pick.value=value;else if(!content.has(pick.value))pick.value=content.keys().next().value;
- pick.disabled=start.disabled=false;
- status.textContent=errors?'部分劇本未能載入，可以先試其他內容。':'選好內容後即可開始。';
+ // ?game= keeps working: an AVG episode is preselected in the list, a mini-game card gets the focus.
+ const value=new URLSearchParams(location.search).get('game'), card=cards.find(c=>c.dataset.game===value);
+ if(value&&content.has(value)&&!card)pick.value=value;
+ pick.disabled=start.disabled=!pick.options.length;
+ status.textContent=errors?'部分劇本未能載入，可以先試其他內容。':'選一個小遊戲或一段 AVG。';
+ card?.focus();
 }
-document.querySelector('form').onsubmit=e=>{
- e.preventDefault();
- const choice=content.get(pick.value);if(!choice)return;
+function run(key,from){
+ const choice=content.get(key);if(!choice)return;
+ lastFocus=from;
  const {scene,chapter,next,theme,wagon,mist,pok,duel,gold}=choice;
  paused=false;resume.hidden=true;
  if(theme==='manzikert-1071')document.body.dataset.campaignTheme=theme;else delete document.body.dataset.campaignTheme;
@@ -73,6 +77,8 @@ document.querySelector('form').onsubmit=e=>{
  status.textContent='目前測試：'+meta.title+'。可隨時收起，回到這裡切換或重玩。';
  launch.click();
 };
+document.querySelector('form').onsubmit=e=>{e.preventDefault();run(pick.value,start);};
+for(const card of cards)card.onclick=()=>run(card.dataset.game,card);
 resume.onclick=()=>{
  paused=false;resume.hidden=true;status.textContent='模擬暫停已解除。';host.refresh();
  if(launch.getAttribute('aria-expanded')==='false')launch.click();
