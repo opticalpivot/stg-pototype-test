@@ -3674,7 +3674,7 @@ function drawTableOperator(env){
   else{p=(t-.72)/.28;p=p*p*(3-2*p);x=target.x;y=target.y+(690-target.y)*p;}
   const c=env.ctx;c.save();c.translate(x,y);
   c.shadowColor='#20140955';c.shadowBlur=12;c.shadowOffsetX=7;c.shadowOffsetY=8;
-  if((activeScenario?.style==='bohemian'||document.body.dataset.campaignTheme==='bonampak')&&bohemianHand?.complete&&bohemianHand.naturalWidth){
+  if(bohemianHand?.complete&&bohemianHand.naturalWidth){
     const [ax,ay]=campaignFieldOptions.moveHandAnchor||[.18,.12];
     const width=145,height=width*bohemianHand.naturalHeight/bohemianHand.naturalWidth;
     c.shadowBlur=0;c.shadowOffsetX=0;c.shadowOffsetY=0;

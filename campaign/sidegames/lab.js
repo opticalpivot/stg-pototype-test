@@ -18,7 +18,7 @@ function normalize(s){
   nodes:Object.fromEntries(Object.entries(s.nodes).map(([k,n])=>[k,n.background?{...n,background:toURL(n.background)}:n]))};
 }
 async function build(){
- const catalog=await read('scenarios/catalog.json?v=emb4');
+ const catalog=await read('scenarios/catalog.json?v=manz-gold1');
  const options=catalog.filter(item=>item.interludes);
  const batches=await Promise.allSettled(options.map(item=>read(item.interludes)));
  let errors=0;
@@ -52,6 +52,7 @@ document.querySelector('form').onsubmit=e=>{
  const choice=content.get(pick.value);if(!choice)return;
  const {scene,chapter,next,theme,wagon,mist,pok,duel}=choice;
  paused=false;resume.hidden=true;
+ if(theme==='manzikert-1071')document.body.dataset.campaignTheme=theme;else delete document.body.dataset.campaignTheme;
  document.body.dataset.uiStyle=theme==='sudomer-1420'?'bohemian':theme==='kawanakajima'?'ukiyo-e':'sengoku';
  const meta={title:chapter?.title??(duel?'山脊對練・騎士一騎戰':pok?'石環球戲・Pok-a-Tok':mist?'霧中一騎':wagon?'雙塘運補':'飯糰三路'),portrait:scene.characters[scene.lead].image,background:scene.background};
  const shared={affinity:50,applied:new Set(),update:()=>{}};

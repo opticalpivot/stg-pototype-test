@@ -30,17 +30,17 @@ function renderStage(){
   frame.id='battle-frame';
   frame.title='戰場：'+map.name;
   frame.style.visibility='hidden';
-  frame.src='../battle/index.html?v=info1';
+  frame.src='../battle/index.html?v=manz-gold1';
   readyTimer=setTimeout(()=>{if(currentEpoch===epoch)showError('戰場載入逾時，請重新開始。');},15000);
   frame.addEventListener('load',()=>{
    if(currentEpoch!==epoch)return;
    clearTimeout(readyTimer);
    try {
     const battle=frame.contentWindow;
-    if(['nagakute-survey','bonampak','hastings'].includes(campaign.config.theme)){
+    if(['nagakute-survey','bonampak','hastings','manzikert-1071'].includes(campaign.config.theme)){
      const style=battle.document.createElement('link');
      style.rel='stylesheet';
-     style.href=new URL(campaign.config.theme==='hastings'?'scenarios/hastings/art/bayeux.css?v=emb4':campaign.config.theme==='bonampak'?'scenarios/bonampak/art/mural.css?v=bon3':'scenarios/nagakute/art/survey.css?v=nag-survey1',location.href).href;
+     style.href=new URL(campaign.config.theme==='manzikert-1071'?'scenarios/manzikert-1071/art/mosaic.css?v=manz-gold1':campaign.config.theme==='hastings'?'scenarios/hastings/art/bayeux.css?v=emb4':campaign.config.theme==='bonampak'?'scenarios/bonampak/art/mural.css?v=bon3':'scenarios/nagakute/art/survey.css?v=nag-survey1',location.href).href;
      battle.document.body.dataset.campaignTheme=campaign.config.theme;
      battle.document.head.append(style);
     }
@@ -132,7 +132,7 @@ async function showScenarios() {
  $('#content').append(menu);
  heading.focus();
  try {
-  catalog??=await readJSON('scenarios/catalog.json?v=emb4');
+  catalog??=await readJSON('scenarios/catalog.json?v=manz-gold1');
   if(menuEpoch!==epoch)return;
   for(const item of catalog){
    const card=document.createElement('button');

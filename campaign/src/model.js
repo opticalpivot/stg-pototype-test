@@ -5,7 +5,7 @@ const INTERLUDE = typeof module === 'object' && module.exports ? require('./inte
 function validate(c){
  const errors=[],add=s=>errors.push(s),plain=o=>o&&typeof o==='object'&&!Array.isArray(o);
  if(!plain(c)||c.format!=='dispatch-campaign'||c.version!==2)return ['需要 dispatch-campaign v2 設定'];
- if(c.theme!==undefined&&!['bohemian','nagakute-survey','bonampak','hastings'].includes(c.theme))add('未知的戰役主題');
+ if(c.theme!==undefined&&!['bohemian','nagakute-survey','bonampak','hastings','manzikert-1071'].includes(c.theme))add('未知的戰役主題');
  for(const k of ['stories','battlefields'])if(!plain(c[k]))add('缺少 '+k);
  if(errors.length)return errors;
  if(!Array.isArray(c.stages)||!c.stages.length)return ['缺少 stages'];
