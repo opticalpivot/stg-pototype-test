@@ -182,3 +182,14 @@ body[data-info-board][data-campaign][data-desktop="1"] #pause-pill[data-phase="e
 body[data-info-board][data-campaign][data-desktop="1"] #rail .chip .cn{display:block;text-overflow:ellipsis}
 body[data-info-board][data-campaign][data-desktop="1"] #rail .chip .cn::before{display:inline-block;vertical-align:middle;margin-right:6px}
 body[data-info-board][data-campaign][data-info-small="1"] #rail .chip .cn::before{margin-right:3px}
+
+/* The whole-map viewport stays fixed; wheel and pinch only change the canvas camera. */
+body[data-info-board] #map{touch-action:none}
+body[data-map-zoomed] #map{cursor:grab}
+body[data-map-dragging] #map{cursor:grabbing}
+body[data-info-board][data-campaign][data-desktop="1"] #map-zoom-reset{
+ position:absolute;z-index:5;min-width:48px;min-height:32px;padding:4px 9px;
+ background:var(--clean-panel)!important;color:var(--clean-ink)!important;border:1px solid var(--clean-line)!important;
+ border-radius:2px!important;box-shadow:0 2px 4px #0004!important;font:600 12px/1 system-ui,sans-serif;letter-spacing:0;
+}
+body[data-info-board][data-info-small="1"] #map-zoom-reset{min-height:28px;padding:3px 6px}
