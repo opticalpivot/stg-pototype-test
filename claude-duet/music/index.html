@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>長久手配樂試聽</title>
+<style>
+body{margin:0;background:#f1eadb;color:#2c261d;font:16px/1.6 system-ui,sans-serif}
+main{max-width:34rem;margin:0 auto;padding:1.25rem}
+h1{font-size:1.35rem;margin:.2em 0}
+.states{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:1rem 0}
+button{font:inherit;padding:.9rem;border:1px solid #8a7a5c;border-radius:.4rem;background:#fbf6ea;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#5b3a2a;color:#fff}
+button:disabled{opacity:.45;cursor:default}
+#stop{width:100%}
+label{display:block;margin:1rem 0}
+input{width:100%}
+ul{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.2rem .8rem;font-size:.9rem}
+li{opacity:.35}
+li.on{opacity:1;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>長久手配樂試聽<small>（功能開發測試用）</small></h1>
+<p>同一段旋律分成幾條音軌，按下方按鈕切換情境。音樂不會從頭重播，只有樂器淡入淡出。一輪約 48 秒，自動循環。</p>
+<div class="states" id="states"></div>
+<button id="stop" disabled>停止</button>
+<label>音量<input id="volume" type="range" min="0" max="100" value="70"></label>
+<p id="status" role="status">載入中…</p>
+<ul id="stems"></ul>
+<p><small>這一頁只供試聽，音樂還沒有接進戰場。</small></p>
+</main>
+<script>
+(() => {
+'use strict';
+const BASE = 'nagakute/', FADE = 1.2;
+const NAMES = {flute:'笛（主旋律）', koto:'箏', bass:'低音', drum:'平時鼓', war:'交戰鼓', pad:'對話鋪底', play:'小遊戲節奏'};
+const $ = id => document.getElementById(id);
+let data, buffers, context, master, nodes = null, state = null;
+
+async function load() {
+  const response = await fetch(BASE + 'music.json');
+  if (!response.ok) throw new Error('music.json ' + response.status);
+  data = await response.json();
+  context = new (window.AudioContext || window.webkitAudioContext)();
+  master = context.createGain();
+  master.gain.value = $('volume').value / 100;
+  master.connect(context.destination);
+  buffers = Object.fromEntries(await Promise.all(Object.entries(data.stems).map(async ([name, file]) => {
+    const r = await fetch(BASE + file);
+    if (!r.ok) throw new Error(file + ' ' + r.status);
+    return [name, await context.decodeAudioData(await r.arrayBuffer())];
+  })));
+  for (const [id, s] of Object.entries(data.states)) {
+    const b = document.createElement('button');
+    b.textContent = s.label; b.dataset.state = id; b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => play(id);
+    $('states').append(b);
+  }
+  for (const name of Object.keys(data.stems)) {
+    const li = document.createElement('li');
+    li.dataset.stem = name; li.textContent = NAMES[name] || name;
+    $('stems').append(li);
+  }
+  $('status').textContent = '選一個情境開始播放。';
+}
+
+function start(gains) {
+  // All stems start on the same clock tick and share the loop window, so they stay in step.
+  const when = context.currentTime + .05;
+  nodes = Object.fromEntries(Object.entries(buffers).map(([name, buffer]) => {
+    const source = context.createBufferSource(), gain = context.createGain();
+    Object.assign(source, {buffer, loop: true, loopStart: data.loopStart, loopEnd: data.loopEnd});
+    gain.gain.setValueAtTime(0, context.currentTime);
+    gain.gain.linearRampToValueAtTime(gains[name] || 0, when + .3);
+    source.connect(gain).connect(master);
+    source.start(when, data.loopStart);
+    return [name, {source, gain}];
+  }));
+}
+
+function play(id) {
+  context.resume();
+  const gains = data.states[id].gains;
+  if (!nodes) start(gains);
+  else for (const [name, {gain}] of Object.entries(nodes)) {
+    const g = gain.gain, now = context.currentTime, current = g.value;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(current, now);
+    g.linearRampToValueAtTime(gains[name] || 0, now + FADE);
+  }
+  state = id;
+  show();
+}
+
+function stop() {
+  if (!nodes) return;
+  for (const {source, gain} of Object.values(nodes)) { source.stop(); source.disconnect(); gain.disconnect(); }
+  nodes = null; state = null;
+  show();
+}
+
+function show() {
+  const gains = state ? data.states[state].gains : {};
+  for (const b of $('states').children) b.setAttribute('aria-pressed', String(b.dataset.state === state));
+  for (const li of $('stems').children) li.classList.toggle('on', !!gains[li.dataset.stem]);
+  $('stop').disabled = !state;
+  $('status').textContent = state ? '播放中：' + data.states[state].label : '已停止。';
+}
+
+$('stop').onclick = stop;
+$('volume').oninput = () => { if (master) master.gain.value = $('volume').value / 100; };
+window.musicLab = {
+  ready: load().catch(error => { $('status').textContent = '載入失敗：' + error.message; throw error; }),
+  info: () => ({state, data, buffers, nodes, context, master})
+};
+})();
+</script>
+</body>
+</html>
