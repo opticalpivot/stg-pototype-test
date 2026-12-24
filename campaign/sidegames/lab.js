@@ -32,6 +32,7 @@ async function build(){
    if(id==='sudomer-1420'&&!content.has('wagon'))content.set('wagon',{scene,theme:id,wagon:true});
    if(id==='bonampak'&&!content.has('pok'))content.set('pok',{scene,theme:id,pok:true});
    if(id==='hastings'&&!content.has('duel'))content.set('duel',{scene,theme:id,duel:true});
+   if(id==='manzikert-1071'&&!content.has('gold'))content.set('gold',{scene,theme:id,gold:true});
    chapters.forEach((chapter,j)=>{
     const name=id+':'+key+':'+j;
     content.set(name,{scene,chapter,next:chapters[j+1]?.start,theme:id});
@@ -40,7 +41,7 @@ async function build(){
   }
   if(group.children.length)pick.append(group);
  });
- for(const opt of [...pick.options].slice(0,5))opt.disabled=!content.has(opt.value);
+ for(const opt of [...pick.options].slice(0,6))opt.disabled=!content.has(opt.value);
  if(!content.size)throw new Error('no scenes');
  const value=new URLSearchParams(location.search).get('game');
  if(value&&content.has(value))pick.value=value;else if(!content.has(pick.value))pick.value=content.keys().next().value;
@@ -50,14 +51,14 @@ async function build(){
 document.querySelector('form').onsubmit=e=>{
  e.preventDefault();
  const choice=content.get(pick.value);if(!choice)return;
- const {scene,chapter,next,theme,wagon,mist,pok,duel}=choice;
+ const {scene,chapter,next,theme,wagon,mist,pok,duel,gold}=choice;
  paused=false;resume.hidden=true;
  if(theme==='manzikert-1071')document.body.dataset.campaignTheme=theme;else delete document.body.dataset.campaignTheme;
  document.body.dataset.uiStyle=theme==='sudomer-1420'?'bohemian':theme==='kawanakajima'?'ukiyo-e':'sengoku';
- const meta={title:chapter?.title??(duel?'山脊對練・騎士一騎戰':pok?'石環球戲・Pok-a-Tok':mist?'霧中一騎':wagon?'雙塘運補':'飯糰三路'),portrait:scene.characters[scene.lead].image,background:scene.background};
+ const meta={title:chapter?.title??(gold?'金石回營路':duel?'山脊對練・騎士一騎戰':pok?'石環球戲・Pok-a-Tok':mist?'霧中一騎':wagon?'雙塘運補':'飯糰三路'),portrait:scene.characters[scene.lead].image,background:scene.background};
  const shared={affinity:50,applied:new Set(),update:()=>{}};
  const entry=chapter?{title:chapter.title,delay:0,mount:(surface,api)=>BattleAvgMount(scene,chapter,next??null,shared,surface,api)}
-   :(duel?KnightDuel:pok?PokATok:mist?MistArchery:wagon?SudomerWagon:RiceLanes).entry({delay:0,background:meta.background,portrait:meta.portrait,isBattleRunning:()=>!paused});
+   :(gold?GoldenRoad:duel?KnightDuel:pok?PokATok:mist?MistArchery:wagon?SudomerWagon:RiceLanes).entry({delay:0,background:meta.background,portrait:meta.portrait,isBattleRunning:()=>!paused});
  host.configure(meta,[entry]);
  if(chapter&&scene.affection){
   const meter=document.createElement('meter'), label=document.createElement('span');

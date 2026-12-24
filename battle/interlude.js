@@ -99,6 +99,7 @@
        campaignFieldOptions.sideGame==='mist'?window.MistArchery:
        campaignFieldOptions.sideGame==='pok'?window.PokATok:
        campaignFieldOptions.sideGame==='duel'?window.KnightDuel:
+       campaignFieldOptions.sideGame==='gold'?window.GoldenRoad:
        campaignFieldOptions.adjutant==='nagakute'?window.RiceLanes:null;
      if(adapter&&current.chapters){
        const initial=entries[0].delay;
