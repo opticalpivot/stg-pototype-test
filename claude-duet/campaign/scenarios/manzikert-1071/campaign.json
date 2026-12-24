@@ -450,7 +450,20 @@
         "moveHandAnchor": [
           0.025,
           0.04
-        ]
+        ],
+        "depthArt": {
+          "gloss": "mosaic",
+          "ground": "scenarios/manzikert-1071/art/depth/ground.webp",
+          "height": "scenarios/manzikert-1071/art/depth/height.webp",
+          "material": "scenarios/manzikert-1071/art/depth/glass-ground.webp",
+          "layers": [
+            {
+              "src": "scenarios/manzikert-1071/art/depth/buildings.webp",
+              "material": "scenarios/manzikert-1071/art/depth/glass-buildings.webp",
+              "depth": 0.62
+            }
+          ]
+        }
       }
     },
     {
