@@ -26,7 +26,7 @@
     "title": "第四次川中島之戰",
     "subtitle": "1561 · 八幡原晨霧",
     "summary": "偵查霧中的兩處渡點，搶下土堤，同時守住通往雨宮渡口的退路。",
-    "config": "scenarios/kawanakajima/campaign.json?v=iw1",
+    "config": "scenarios/kawanakajima/campaign.json?v=map2",
     "battlefields": {
       "hachimanbara": "scenarios/kawanakajima/battlefield.json"
     },

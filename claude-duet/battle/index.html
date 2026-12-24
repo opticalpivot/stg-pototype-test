@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#192021"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>本陣軍報 · 戰場引擎</title>
-<link rel="stylesheet" href="interlude.css?v=info1"><link rel="stylesheet" href="info-board.css?v=info1"><style>
+<link rel="stylesheet" href="interlude.css?v=info1"><link rel="stylesheet" href="info-board.css?v=zoom1"><style>
 :root{--ink:#e6dcc6;--gold:#edca86;--line:#72694f;--panel:rgba(24,31,30,.93)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -541,6 +541,8 @@ body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
 <div id="safe-probe"></div>
 <div id="stage">
 <canvas id="map" aria-label="軍議地圖"></canvas>
+<div id="info-left-surface" aria-hidden="true" hidden></div>
+<button id="map-zoom-reset" type="button" aria-label="回到整幅地圖" title="回到整幅地圖" hidden></button>
 <div id="landmark-tooltip" role="tooltip" hidden></div>
 
 <div id="clock"><div id="battle-caption" hidden></div><button id="info-report" type="button" aria-controls="reports" aria-expanded="true" hidden>軍報 ▴</button><button id="pause-pill" type="button"></button><button id="advance" class="primary" type="button"></button><button id="auto-scout" type="button" aria-pressed="false"></button><button id="mapmode" type="button" hidden>✕ 返回</button><div id="hint" role="status"><span id="hint-text"></span><button id="reform" type="button" hidden>♻ 整隊（保留80%）</button><button id="end-chip" type="button" hidden>⚑ 戰事結束・開啟結果</button></div></div>
@@ -676,6 +678,47 @@ function locationName(point){const place=Object.values(places).find(p=>dist(p,po
 let pendingUnitCount = 2, mapMode = 'mini', preciseFlow = false, prevMode = 'mini', plans = {}, endMin = false, game, selected = 'p1', last = 0, simulationRemainder = 0, dirty = false, entrySeq = 0, toastTimer = 0, sheetResume = false;
 const feed = {focus:0,seenId:0,pauseId:0};   // which telegram is highlighted on the map / last one read / the one that stopped the clock
 const view = {w:0,h:0,dpr:1,scale:1,ox:0,oy:0,sr:0};
+// Manual flat camera is presentation-only. Keep the whole-map layout and world coordinates separate.
+const mapCamera={zoom:1,x:450,y:310,base:null,returning:null};
+const MAP_ZOOM_MAX=2.5;
+function cameraContains(p){const c=view.clip;return !!c&&p.x>=c.x&&p.x<=c.x+c.w&&p.y>=c.y&&p.y<=c.y+c.h;}
+function cameraInputEnabled(){return !!mapCamera.base&&!!game&&!game.over&&!game.reveal&&eventFocus.phase==='idle'&&!mapCamera.returning&&$('#sheet').hidden&&$('#start-card').hidden&&!avgOpen();}
+function cameraControls(){
+  const shown=!!mapCamera.base&&mapCamera.zoom>1.001&&!!game&&!game.over&&!game.reveal&&eventFocus.phase==='idle'&&!mapCamera.returning;
+  const reset=$('#map-zoom-reset');reset.hidden=!shown;
+  document.body.toggleAttribute('data-map-zoomed',shown);
+  if(shown){const c=mapCamera.base.clip;reset.textContent='↺ '+mapCamera.zoom.toFixed(1)+'×';reset.style.right=(view.w-c.x-c.w+7)+'px';reset.style.top=(c.y+7)+'px';}
+}
+function applyMapCamera(){
+  const b=mapCamera.base;if(!b)return;
+  const c=b.clip,S=b.scale*mapCamera.zoom;
+  view.scale=S;
+  if(mapCamera.zoom<=1){mapCamera.zoom=1;mapCamera.x=450;mapCamera.y=310;view.ox=b.ox;view.oy=b.oy;}
+  else{
+    // The visible rectangle is fixed by layout. Prevent panning past all four map edges.
+    view.ox=clamp(c.x+c.w/2-mapCamera.x*S,c.x+c.w-900*S,c.x);
+    view.oy=clamp(c.y+c.h/2-mapCamera.y*S,c.y+c.h-620*S,c.y);
+    mapCamera.x=(c.x+c.w/2-view.ox)/S;mapCamera.y=(c.y+c.h/2-view.oy)/S;
+  }
+  cameraControls();
+}
+function resetMapCamera(redraw=true){
+  mapCamera.zoom=1;mapCamera.x=450;mapCamera.y=310;mapCamera.returning=null;
+  applyMapCamera();cameraControls();
+  if(redraw&&game){renderBubble();draw();}
+}
+function setCameraBase(scale,ox,oy,clip){
+  mapCamera.base={scale,ox,oy,clip:{...clip}};
+  if(game?.over||game?.reveal)resetMapCamera(false);else applyMapCamera();
+}
+function cameraTransform(from,to,zoom){
+  const b=mapCamera.base;if(!b)return;
+  const worldX=(from.x-view.ox)/view.scale,worldY=(from.y-view.oy)/view.scale;
+  mapCamera.zoom=clamp(zoom,1,MAP_ZOOM_MAX);
+  const S=b.scale*mapCamera.zoom,c=b.clip;
+  mapCamera.x=worldX+(c.x+c.w/2-to.x)/S;mapCamera.y=worldY+(c.y+c.h/2-to.y)/S;
+  applyMapCamera();$('#landmark-tooltip').hidden=true;renderBubble();draw();
+}
 const TASK_TEXT = {'移動':'正在行軍','固守':'正在固守','接敵攻擊':'正在接敵','混戰':'陷入苦戰','待命':'原地待命','已撤離':'已撤離戰場','脫離戰鬥':'正在脫離戰鬥','撤離移動':'正在撤離','已抵達':'已到達目標','潰逃':'潰逃中','已整隊':'整隊完畢'};
 const short = id => id.startsWith('ps')?'探子'+(Number(id.slice(2))+1):id.startsWith('es')?'敵探子'+(Number(id.slice(2))+1):id.startsWith('p')?'第'+id.slice(1)+'隊':'敵軍第'+id.slice(1)+'隊';
 const r50 = n => Math.round(n/50)*50;
@@ -1768,6 +1811,7 @@ function closeSheet(resume=true) {
 }
 
 function init() {
+  resetMapCamera(false);cancelCameraGesture();
   BattleSideFlow.reset();infoReportOpen=true;infoReportSeen=0;infoHistory=null;
   game=fresh();
   if(campaignFieldOptions.speed)game.speed=campaignFieldOptions.speed;
@@ -1932,6 +1976,7 @@ function suggestionsFor(own,acceptedOwn,previous,arrival,accepted) {
 }
 function finish(msg) {
   if (game.over || BattleSideFlow.holdEnding(msg)) return;
+  resetMapCamera(false);cancelCameraGesture();
   game.over = true; game.paused = true; game.result = msg;
   log(msg); recordHistory();
   const lines=[...adj().say[msg.startsWith('我軍')?'win':msg.startsWith('敵軍')?'lose':'draw']()];
@@ -3298,7 +3343,8 @@ function refresh() {
     const commander=activeScenario&&!isScout?activeScenario.scenario.units.find(unit=>unit.id===id)?.name:null;
     setTxt(b.children[0].children[0],label);
     setTxt(b.children[0].children[1],commander?' '+commander:'');
-    const ic=theme().icon(st),bg=ic.img?'url('+ic.img+')':'';setTxt(b.children[1],ic.text||'');if(b.children[1].dataset.bg!==bg){b.children[1].dataset.bg=bg;b.children[1].style.backgroundImage=bg;}b.children[1].classList.toggle('px',!!ic.img);
+    const rosterStatus={ready:'待命',moving:'行軍',holding:'固守',combat:'交戰',routing:'潰退',withdrawing:'撤離',pending:'待報',failed:'失敗',regroup:'整隊',arrived:'抵達',planned:'擬令',inactive:'無兵',repeat:'循環',unknown:'未知'};
+    const ic=infoBoard()?{text:rosterStatus[st.state]||'待報'}:theme().icon(st),bg=ic.img?'url('+ic.img+')':'';setTxt(b.children[1],ic.text||'');if(b.children[1].dataset.bg!==bg){b.children[1].dataset.bg=bg;b.children[1].style.backgroundImage=bg;}b.children[1].classList.toggle('px',!!ic.img);
     setTxt(b.children[2],isScout?(st.marker||'斥候'):u&&u.n>0?(theme().strengthText?theme().strengthText(u,strengthKnown(u)):(strengthKnown(u)?Math.ceil(u.n)+'人':'？')):'—');
     b.title=st.label;b.setAttribute('aria-label',name(id)+'，'+st.label);
   }
@@ -3874,18 +3920,42 @@ function eventFocusStart(entry,opts={}) {
   // Deliberately plays even with the system's reduced-motion setting on (tester request); opt out with ?focus=off.
   if(!view.clip||!view.clip.w)return;
   if(avgOpen()){Object.assign(eventFocus,{pending:entry,pendingAt:0});return;}   // plays once the panel is closed
+  cancelCameraGesture();
+  if(mapCamera.base&&mapCamera.zoom>1.001){
+    // Return to the whole map first; the existing 2.5D camera then starts from its normal baseline.
+    mapCamera.returning={entry,opts,start:performance.now(),zoom:mapCamera.zoom,x:mapCamera.x,y:mapCamera.y};
+    Object.assign(eventFocus,{phase:'return',e:0,where:null,pending:null,preview:!!opts.preview});
+    cameraControls();renderBubble();return;
+  }
   // An old report must not suggest an exact spot: the older the news, the less we close in.
   const age=Math.max(0,game.time-(entry.observedAt??entry.time??game.time)),p=artProfile();
   eventFocus.zoom=1.35+(p.zoom-1.35)*(1-clamp(age/300,0,1));
   Object.assign(eventFocus,{pending:null,preview:!!opts.preview,phase:'in',since:performance.now(),t0:performance.now(),where:{x:entry.where.x,y:entry.where.y},seed:Math.random()*6.28});
 }
 function eventFocusRelease(immediate) {
+  if(eventFocus.phase==='return'){
+    resetMapCamera(false);Object.assign(eventFocus,{phase:'idle',e:0,where:null,pending:null,preview:false});renderBubble();return;
+  }
   if(eventFocus.phase==='idle'||eventFocus.phase==='out')return;
   if(immediate){Object.assign(eventFocus,{phase:'idle',e:0,where:null,pending:null,preview:false});return;}
   Object.assign(eventFocus,{phase:'out',since:performance.now()-(1-eventFocus.e)*FOCUS_MS.out});
 }
 function eventFocusTick(now) {
   const f=eventFocus;
+  if(f.phase==='return'){
+    const r=mapCamera.returning;
+    if(!r||game.reveal||game.over||(!game.paused&&!f.preview)||avgOpen()){
+      resetMapCamera(false);Object.assign(f,{phase:'idle',e:0,where:null,preview:false});
+      if(r&&avgOpen()&&game.paused&&!game.over&&!game.reveal){f.pending=r.entry;f.pendingAt=0;}
+      return;
+    }
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const t=clamp((now-r.start)/(reduced?1:260),0,1),e=easeInOut(t);
+    mapCamera.zoom=r.zoom+(1-r.zoom)*e;mapCamera.x=r.x+(450-r.x)*e;mapCamera.y=r.y+(310-r.y)*e;
+    applyMapCamera();renderBubble();
+    if(t>=1){resetMapCamera(false);Object.assign(f,{phase:'idle',e:0,where:null});eventFocusStart(r.entry,r.opts);}
+    return;
+  }
   if(f.pending){   // waiting for the player to leave the AVG / side game
     if(!game.paused||game.reveal||game.over){f.pending=null;}
     else if(!avgOpen()){if(!f.pendingAt)f.pendingAt=now+450;else if(now>=f.pendingAt){const e=f.pending;f.pending=null;eventFocusStart(e);}}
@@ -4139,7 +4209,7 @@ function draw() {
   try{drawScene();}finally{ctx=real;view.dpr=dpr;view.scale=saved.scale;view.ox=saved.ox;view.oy=saved.oy;}
   // Composite the flat picture back through the perspective strips.
   const T=theme();
-  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=T.frame;ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=view.cleanFrame||T.frame;ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.beginPath();ctx.rect(clip.x,clip.y,clip.w,clip.h);ctx.clip();
   ctx.fillStyle=T.frame;ctx.fillRect(clip.x,clip.y,clip.w,clip.h);
@@ -4163,7 +4233,7 @@ function draw() {
 function drawScene() {
   if(!game||!view.w)return;
   const T=theme(),env=makeEnv(T);
-  ctx.setTransform(view.dpr,0,0,view.dpr,0,0);ctx.fillStyle=T.frame;ctx.fillRect(0,0,view.w,view.h);
+  ctx.setTransform(view.dpr,0,0,view.dpr,0,0);ctx.fillStyle=view.cleanFrame||T.frame;ctx.fillRect(0,0,view.w,view.h);
   ctx.save();ctx.beginPath();ctx.rect(view.clip.x,view.clip.y,view.clip.w,view.clip.h);ctx.clip();
   ctx.fillStyle=T.outside;ctx.fillRect(view.clip.x,view.clip.y,view.clip.w,view.clip.h);
   ctx.setTransform(view.dpr*view.scale,0,0,view.dpr*view.scale,view.dpr*view.ox,view.dpr*view.oy);
@@ -4215,7 +4285,7 @@ function updateLandmarkTooltip(event) {
   const tip=$('#landmark-tooltip');
   const {x,y}=canvasPoint(event), clip=view.clip;
   let nearest=null, radius=24;
-  if(game&&clip&&eventFocus.phase==='idle'&&$('#sheet').hidden&&$('#start-card').hidden&&
+  if(game&&clip&&eventFocus.phase==='idle'&&!cameraGesture.dragged&&$('#sheet').hidden&&$('#start-card').hidden&&
     x>=clip.x&&x<=clip.x+clip.w&&y>=clip.y&&y<=clip.y+clip.h){
     for(const point of Object.values(places)){
       const screen=toScreen(point), distance=Math.hypot(screen.x-x,screen.y-y);
@@ -4235,10 +4305,63 @@ function canvasPoint(event) {
   const bounds=canvas.getBoundingClientRect();
   return {x:(event.clientX-bounds.left)*view.w/bounds.width,y:(event.clientY-bounds.top)*view.h/bounds.height};
 }
+// Pointer gestures: taps still use the original order path; drags and pinches never issue orders.
+const cameraGesture={pointers:new Map(),dragged:false,suppressClick:false,start:null};
+function cancelCameraGesture(){
+  if(cameraGesture.pointers.size)cameraGesture.suppressClick=true;
+  for(const id of cameraGesture.pointers.keys())if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);
+  cameraGesture.pointers.clear();cameraGesture.dragged=false;cameraGesture.start=null;
+  document.body.removeAttribute('data-map-dragging');
+}
+function cameraDrag(){cameraGesture.dragged=true;cameraGesture.suppressClick=true;document.body.setAttribute('data-map-dragging','');$('#landmark-tooltip').hidden=true;}
+function pair(points){const [a,b]=points;return {mid:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},dist:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};}
+canvas.addEventListener('wheel',event=>{
+  const p=canvasPoint(event);
+  if(!mapCamera.base||!cameraContains(p))return;
+  event.preventDefault();
+  if(!cameraInputEnabled())return;
+  const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?view.h:1);
+  if(delta)cameraTransform(p,p,mapCamera.zoom*Math.exp(-delta*.0018));
+},{passive:false});
+canvas.addEventListener('pointerdown',event=>{
+  if(event.button!==0||!cameraInputEnabled())return;
+  const p=canvasPoint(event);if(!cameraContains(p))return;
+  const g=cameraGesture;
+  if(!g.pointers.size){g.dragged=false;g.suppressClick=false;g.start=p;}
+  g.pointers.set(event.pointerId,p);
+  try{canvas.setPointerCapture(event.pointerId);}catch(e){}
+  if(g.pointers.size>1)cameraDrag();
+});
+canvas.addEventListener('pointermove',event=>{
+  const g=cameraGesture,prev=g.pointers.get(event.pointerId);if(!prev)return;
+  if(!cameraInputEnabled()){cancelCameraGesture();return;}
+  const p=canvasPoint(event),oldPair=g.pointers.size>1?pair([...g.pointers.values()]):null;
+  g.pointers.set(event.pointerId,p);
+  if(oldPair){const next=pair([...g.pointers.values()]);cameraDrag();cameraTransform(oldPair.mid,next.mid,mapCamera.zoom*next.dist/oldPair.dist);return;}
+  if(!g.dragged&&Math.hypot(p.x-g.start.x,p.y-g.start.y)<6)return;
+  const from=g.dragged?prev:g.start;cameraDrag();
+  if(mapCamera.zoom>1)cameraTransform(from,p,mapCamera.zoom);
+});
+function cameraPointerEnd(event){
+  const g=cameraGesture;if(!g.pointers.has(event.pointerId))return;
+  const p=canvasPoint(event);
+  // A touch tap after a multi-touch gesture may not produce a native click (reproduced in Chromium touch emulation).
+  // Make a short single-pointer touch release authoritative; suppress any compatibility click.
+  const tap=event.type==='pointerup'&&event.pointerType==='touch'&&g.pointers.size===1&&!g.dragged&&g.start&&Math.hypot(p.x-g.start.x,p.y-g.start.y)<6&&cameraInputEnabled();
+  if(event.type!=='pointerup'||event.pointerType==='touch'||(g.start&&Math.hypot(p.x-g.start.x,p.y-g.start.y)>=6))g.suppressClick=true;
+  g.pointers.delete(event.pointerId);
+  if(!g.pointers.size){g.dragged=false;g.start=null;document.body.removeAttribute('data-map-dragging');}
+  if(tap)mapTap(p.x,p.y);
+}
+canvas.addEventListener('pointerup',cameraPointerEnd);
+canvas.addEventListener('pointercancel',cameraPointerEnd);
+canvas.addEventListener('lostpointercapture',cameraPointerEnd);
 canvas.addEventListener('click',event=>{
+  if(cameraGesture.suppressClick){cameraGesture.suppressClick=false;return;}
   const {x,y}=canvasPoint(event);
   mapTap(x,y);
 });
+$('#map-zoom-reset').onclick=()=>{if(cameraInputEnabled()){cancelCameraGesture();resetMapCamera();}};
 $('#advance').onclick=togglePlay;$('#auto-scout').onclick=toggleAutoScout;
 for(const b of document.querySelectorAll('[data-style-id]'))b.onclick=()=>setStyle(b.dataset.styleId);
 $('#rep-toggle').onclick=()=>{histOpen=!histOpen;renderReports();};
@@ -4321,6 +4444,7 @@ $('#info-report').onclick=()=>{infoReportOpen=!infoReportOpen;updateInfoReport()
 function arrangeInfoBoard(active){
   const body=document.body,clock=$('#clock'),tools=$('#desktop-tools'),hint=$('#hint');
   body.toggleAttribute('data-info-board',active);
+  $('#info-left-surface').hidden=!active;
   $('#info-report').hidden=$('#battle-caption').hidden=!active;
   for(const id of ['#reform','#end-chip'])if($(id).parentElement!==(active?tools:hint))(active?tools:hint).append($(id));
   const launch=$('#karin-launch');
@@ -4360,6 +4484,8 @@ layout=function(){
   arrangeCommandDock(dialogue);
   document.body.dataset.board=dialogue?'dialogue':'original';
   const info=infoBoard();arrangeInfoBoard(info);
+  if(!info){mapCamera.base=null;resetMapCamera(false);cancelCameraGesture();}
+  view.cleanFrame=info?getComputedStyle(document.body).getPropertyValue('--clean-bg').trim():'';
   if(!desktop){
     for(const id of ['#replay-top','#replay-side','#desktop-help','#desktop-tools'])applyBox($(id),null);
     mobileLayout();return;
@@ -4371,14 +4497,20 @@ layout=function(){
     const sx=w-pad-right,center=left+2*pad,width=sx-pad-center;
     const speech=small?Math.min(118,Math.max(94,Math.round(h*.28))):Math.min(205,Math.max(170,Math.round(h*.25)));
     const y=pad,fy=h-pad-speech,clockBar=$('#clock'),panel=$('#feed');
-    Object.assign(clockBar.style,{left:pad+'px',right:'auto',top:y+'px',width:left+'px',height:'auto',bottom:'auto'});
-    const reportY=Math.round(clockBar.getBoundingClientRect().bottom)+pad;
-    applyBox(panel,{left:center,top:fy,width,height:speech});
-    for(const [key,val] of Object.entries({x:pad-center-panel.clientLeft,y:reportY-fy-panel.clientTop,w:left,h:Math.max(64,h-reportY-pad)}))panel.style.setProperty('--info-r'+key,val+'px');
-    applyBox($('#command-dock'),{left:sx,top:y,width:right,height:h-y-pad});
+    // Keep the original map scale and position; use the actual gutters for continuous side columns.
     const mapH=Math.max(40,fy-y-pad),scale=Math.min(width/900,mapH/620),mw=900*scale,mh=620*scale;
     const ox=center+(width-mw)/2,oy=y+(mapH-mh)/2;
+    const leftW=Math.max(left,Math.floor(ox-2*pad)),rightX=Math.ceil(ox+mw+pad),rightW=w-pad-rightX;
+    const feedY=small?fy:Math.max(fy,Math.ceil(oy+mh+pad));
+    const feedH=h-pad-feedY;
+    applyBox($('#info-left-surface'),{left:pad,top:y,width:leftW,height:h-y-pad});
+    Object.assign(clockBar.style,{left:pad+'px',right:'auto',top:y+'px',width:leftW+'px',height:'auto',bottom:'auto'});
+    const reportY=Math.round(clockBar.getBoundingClientRect().bottom);
+    applyBox(panel,{left:ox,top:feedY,width:mw,height:feedH});
+    for(const [key,val] of Object.entries({x:pad-ox-panel.clientLeft,y:reportY-feedY-panel.clientTop,w:leftW,h:Math.max(0,h-reportY-pad)}))panel.style.setProperty('--info-r'+key,val+'px');
+    applyBox($('#command-dock'),{left:rightX,top:y,width:rightW,height:h-y-pad});
     Object.assign(view,{w,h,dpr,scale,sr:0,clip:{x:ox,y:oy,w:mw,h:mh},ox,oy});
+    setCameraBase(scale,ox,oy,view.clip);
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
     $('#rail').style.flexDirection='column';$('#rail').style.flexWrap='nowrap';
     if(game){renderBubble();draw();}
@@ -4445,7 +4577,7 @@ renderBubble=function(){
   const bubble=$('#bubble');
   const pending=dialogueBoard()?null:plans[selected],draft=game.draft;
   const target=draft||(game.paused&&pending?pending.target:null);
-  if(!target||game.over||game.reveal||!$('#start-card').hidden||!$('#sheet').hidden){bubble.hidden=true;return;}
+  if(!target||game.over||game.reveal||eventFocus.phase==='return'||(mapCamera.zoom>1&&!cameraContains(toScreen(target)))||!$('#start-card').hidden||!$('#sheet').hidden){bubble.hidden=true;return;}
   const scout=selected.startsWith('ps');
   const key=JSON.stringify([selected,draft,pending,game.paused,mapMode,scout&&!!scoutLoop(selected)]);
   if(bubble.dataset.desktopKey!==key){

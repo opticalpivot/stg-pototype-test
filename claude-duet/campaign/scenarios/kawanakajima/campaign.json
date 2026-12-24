@@ -367,7 +367,7 @@
         "draw": "draw"
       },
       "fieldOptions": {
-        "mapArt": "scenarios/kawanakajima/art/battle-map.webp",
+        "mapArt": "scenarios/kawanakajima/art/battle-map-v2.webp",
         "pieces": "scenarios/kawanakajima/art/pieces.webp",
         "depthArt": {
           "gloss": "kawanakajima",
