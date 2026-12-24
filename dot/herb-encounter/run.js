@@ -20,7 +20,7 @@ const TACTICS={power:{label:'破陣',cost:1,type:'enemy'},heal:{label:'包紮',c
 const IMPACT=0.94;
 // Retro screen shake: the entire battle view briefly shifts vertically when a friendly unit loses HP.
 // Driven by combat time, not independent timers, so pause/resume cannot duplicate damage or animation.
-function screenShakeOffset(ev,speed=1,amplitude=7){
+function screenShakeOffset(ev,speed=1,amplitude=14){
  if(!ev?.applied)return 0;
  let elapsed=Infinity;
  for(const h of ev.hits||[]){
@@ -185,7 +185,7 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
  function draw(){
   if(mode!=='play')return;
   txt('[data-round]',s.round);txt('[data-score]',s.score);q('[data-score-meter]').value=s.score;txt('[data-med]',Math.max(0,s.med-s.orders.filter(o=>o.kind==='med'&&s.phase==='plan').length));
-  const amplitude=reducedMotion.matches?2:clamp(Math.round(play.clientHeight*.014),3,7);
+  const amplitude=reducedMotion.matches?4:clamp(Math.round(play.clientHeight*.028),6,14);
   const screenY=screenShakeOffset(s.event,speed,amplitude);
   play.style.transform=screenY?'translateY('+screenY+'px)':'';stage.dataset.screenShake=String(screenY!==0);
   stage.dataset.mass=String(s.event?.kind==='all');stage.dataset.phase=s.phase;stage.dataset.round=s.round;stage.dataset.actor=s.actor||'';stage.dataset.pose=s.event?(s.event.age<IMPACT?'action':'impact'):'idle';
