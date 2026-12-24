@@ -127,7 +127,7 @@ function createGame(random=Math.random){
  return {s,by,alive,targetType,available,choose,undo,update,retreat,stopMass};
 }
 const source=(typeof document!=='undefined'&&document.currentScript?.src)||'';
-const art=name=>{const path=['allies.webp','enemies.webp'].includes(name)?name+'?v=herb3':name;return source?new URL(path,source).href:path;};
+const art=name=>{const path=['allies.webp','enemies.webp'].includes(name)?name+'?v=herb3':name==='portraits.webp'?name+'?v=herb7':name;return source?new URL(path,source).href:path;};
 function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
  return {kind:'mini',title:'山徑遇敵',delay,notify:true,waitLabel:'採藥小隊準備中',mount(surface,api){
  const g=createGame(),s=g.s,ac=new AbortController(),opts={signal:ac.signal};
