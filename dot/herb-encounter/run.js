@@ -18,6 +18,19 @@ const ENEMIES=[
 ];
 const TACTICS={power:{label:'破陣',cost:1,type:'enemy'},heal:{label:'包紮',cost:1,type:'ally'},ward:{label:'整隊防守',cost:1,type:'none'},rally:{label:'鼓舞全隊',cost:2,type:'none'}};
 const IMPACT=0.94;
+// Retro screen shake: the entire battle view briefly shifts vertically when a friendly unit loses HP.
+// Driven by combat time, not independent timers, so pause/resume cannot duplicate damage or animation.
+function screenShakeOffset(ev,speed=1,amplitude=7){
+ if(!ev?.applied)return 0;
+ let elapsed=Infinity;
+ for(const h of ev.hits||[]){
+  if(h.heal||h.amount<=0||!h.id.startsWith('a'))continue;
+  const t=(ev.age-(h.at??IMPACT))/Math.max(1,speed);
+  if(t>=0)elapsed=Math.min(elapsed,t);
+ }
+ const pulse=[1,0,.8,0,.45,0];
+ return Math.round((pulse[Math.floor(elapsed/.04)]||0)*amplitude);
+}
 function createGame(random=Math.random){
  const make=(arr,side)=>arr.map((u,i)=>({id:(side?'e':'a')+i,side,i,name:u[0],max:u[1],hp:u[1],atk:u[2],armor:u[3],speed:u[4],skill:u[5],sp:2,guard:false}));
  const a=make(ALLIES,0),e=make(ENEMIES,1),units=[...a,...e],by=id=>units.find(u=>u.id===id);
@@ -128,6 +141,7 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
  stage.style.setProperty('--herb-portraits','url("'+art('portraits.webp')+'")');
  api.backdrop(background||art('field.webp'));
  const unitsUI=new Map();
+ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
  for(const u of s.units){
   const b=document.createElement('button');b.type='button';b.className='herb-unit';b.dataset.unit=u.id;
   b.innerHTML='<div class="herb-unit-stat"><b data-unit-name></b><span data-hp></span><span class="herb-hp" role="meter" aria-valuemin="0"><i></i></span></div><span class="herb-sprite" aria-hidden="true"></span><span class="herb-damage" data-damage hidden></span>';
@@ -171,6 +185,9 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
  function draw(){
   if(mode!=='play')return;
   txt('[data-round]',s.round);txt('[data-score]',s.score);q('[data-score-meter]').value=s.score;txt('[data-med]',Math.max(0,s.med-s.orders.filter(o=>o.kind==='med'&&s.phase==='plan').length));
+  const amplitude=reducedMotion.matches?2:clamp(Math.round(play.clientHeight*.014),3,7);
+  const screenY=screenShakeOffset(s.event,speed,amplitude);
+  play.style.transform=screenY?'translateY('+screenY+'px)':'';stage.dataset.screenShake=String(screenY!==0);
   stage.dataset.mass=String(s.event?.kind==='all');stage.dataset.phase=s.phase;stage.dataset.round=s.round;stage.dataset.actor=s.actor||'';stage.dataset.pose=s.event?(s.event.age<IMPACT?'action':'impact'):'idle';
   stage.dataset.hp=s.units.map(u=>u.hp).join(',');stage.dataset.health=s.a.reduce((n,u)=>n+u.hp,0);
   const fieldWidth=q('.herb-field').clientWidth;
@@ -244,6 +261,6 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
  return {resume(){shown=true;if(mode==='play'&&wait){pause.hidden=false;draw();}else start();},suspend(){shown=false;stop();if(mode==='play')wait=true;},interrupt(dismiss){stop();if(mode==='play')wait=true;dismiss();},destroy(){shown=false;stop();ac.abort();}};
  }};
 }
-const api={createGame,entry};
+const api={createGame,entry,screenShakeOffset};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.HerbEncounter=api;
 })(typeof self!=='undefined'?self:globalThis);
