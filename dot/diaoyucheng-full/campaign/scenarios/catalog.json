@@ -67,11 +67,11 @@
     "id": "diaoyucheng-1259",
     "title": "釣魚城之戰",
     "subtitle": "1259 · 霧中山門",
-    "summary": "守住山城的兩條坡道與山門，先等斥候回報再調動守軍；南宋絹本水墨風格。",
-    "config": "scenarios/diaoyucheng-1259/campaign.json?v=diaoyu1",
+    "summary": "守住山城的兩條坡道與山門，先等斥候回報再調動守軍；南宋梁楷減筆體水墨風格。",
+    "config": "scenarios/diaoyucheng-1259/campaign.json?v=jianbi1",
     "battlefields": {
       "mountain-gate": "scenarios/diaoyucheng-1259/battlefield.json?v=diaoyu1"
     },
-    "interludes": "scenarios/diaoyucheng-1259/interlude.json?v=diaoyu1"
+    "interludes": "scenarios/diaoyucheng-1259/interlude.json?v=jianbi1"
   }
 ]

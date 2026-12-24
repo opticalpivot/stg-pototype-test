@@ -6,5 +6,5 @@ const CAMPAIGN_THEME_STYLES={
  'bonampak':'scenarios/bonampak/art/mural.css?v=bon3',
  'hastings':'scenarios/hastings/art/bayeux.css?v=emb4',
  'manzikert-1071':'scenarios/manzikert-1071/art/mosaic.css?v=manz-focus2',
- 'diaoyucheng-1259':'scenarios/diaoyucheng-1259/art/song-ink.css?v=diaoyu-herb1'
+ 'diaoyucheng-1259':'scenarios/diaoyucheng-1259/art/song-ink.css?v=jianbi1'
 };

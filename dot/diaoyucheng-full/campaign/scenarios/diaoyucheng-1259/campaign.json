@@ -399,7 +399,7 @@
       },
       "fieldOptions": {
         "uiStyle": "song-ink",
-        "mapArt": "scenarios/diaoyucheng-1259/art/map.webp",
+        "mapArt": "scenarios/diaoyucheng-1259/art/map-jianbi.webp",
         "mapArtMode": "illustration",
         "moveHand": "scenarios/diaoyucheng-1259/art/hand.webp",
         "adjutantName": "軍務書記 阿凜 (夏凜)",
@@ -410,24 +410,24 @@
         "pieces": "scenarios/diaoyucheng-1259/art/pieces.webp",
         "battleIcons": "scenarios/diaoyucheng-1259/art/icons.webp",
         "moveHandAnchor": [
-          0.093,
-          0.078
+          0.089,
+          0.070
         ],
         "depthArt": {
           "gloss": "song-ink",
-          "ground": "scenarios/diaoyucheng-1259/art/depth/ground.webp",
-          "height": "scenarios/diaoyucheng-1259/art/depth/height.webp",
+          "ground": "scenarios/diaoyucheng-1259/art/depth-jianbi/ground.webp",
+          "height": "scenarios/diaoyucheng-1259/art/depth-jianbi/height.webp",
           "layers": [
             {
-              "src": "scenarios/diaoyucheng-1259/art/depth/hill.webp",
+              "src": "scenarios/diaoyucheng-1259/art/depth-jianbi/hill.webp",
               "depth": 0.4
             },
             {
-              "src": "scenarios/diaoyucheng-1259/art/depth/village.webp",
+              "src": "scenarios/diaoyucheng-1259/art/depth-jianbi/village.webp",
               "depth": 0.55
             },
             {
-              "src": "scenarios/diaoyucheng-1259/art/depth/trees.webp",
+              "src": "scenarios/diaoyucheng-1259/art/depth-jianbi/trees.webp",
               "depth": 0.67
             }
           ]

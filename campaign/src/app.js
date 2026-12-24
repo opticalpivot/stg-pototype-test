@@ -133,7 +133,7 @@ async function showScenarios() {
  $('#content').append(menu);
  heading.focus();
  try {
-  catalog??=await readJSON('scenarios/catalog.json?v=diaoyu-herb1');
+  catalog??=await readJSON('scenarios/catalog.json?v=jianbi1');
   if(menuEpoch!==epoch)return;
   for(const item of catalog){
    const card=document.createElement('button');
