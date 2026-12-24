@@ -3827,6 +3827,8 @@ const ART_PROFILES={
   // stitches cast a soft shadow on the linen (always on in the event view) and carry a faint wool sheen along the stitch direction
   // (only while the gloss strength is above 0). The linen stays matte.
   embroidery:{zoom:2.0,tilt:.28,yaw:.045,parallax:30,thick:5,light:.1,shadow:.4,shade:.9,relief:1,spec:0,thread:{raise:1},gloss:{col:[255,240,214],w:.03,amp:.22,exp:10,gain:.5,grain:0}},
+  // Byzantine glass tesserae: subdued stone relief, separate per-face normal/reflectivity texture.
+  mosaic:{zoom:2.15,tilt:.30,yaw:.05,parallax:25,thick:6,light:.035,shadow:.5,shade:.45,relief:1,spec:0,mosaic:true,gloss:{col:[255,226,158],w:.01,amp:.7,exp:18,gain:.8,grain:0}},
   default:{zoom:1.8,tilt:.2,yaw:0,parallax:0,thick:4,light:0,shadow:0}
 };
 // Tester-adjustable (Settings → 事件鏡頭), kept in localStorage. relief = how much the ground undulates, motion = tilt / drift /
@@ -3840,7 +3842,7 @@ const FOCUS_MS={get in(){return 1900*focusPrefs.time/100;},get hold(){return 750
 const eventFocus={phase:'idle',since:0,t0:0,e:0,where:null,zoom:1,seed:0,pending:null,pendingAt:0,preview:false};
 const focusEnabled=()=>{try{return focusPrefs.on&&new URLSearchParams(location.search).get('focus')!=='off'&&localStorage.getItem('dispatch-event-focus')!=='off';}catch(e){return focusPrefs.on;}};
 function artProfile(){
-  const gk=bohemianDepth?.gloss,key=gk==='kawanakajima'?'kawanakajima':gk==='mural'?'mural':gk==='embroidery'?'embroidery':gk==='bohemian'?'bohemianGold':activeScenario?.style==='bohemian'?'bohemian':styleId;
+  const gk=bohemianDepth?.gloss,key=gk==='kawanakajima'?'kawanakajima':gk==='mural'?'mural':gk==='embroidery'?'embroidery':gk==='mosaic'?'mosaic':gk==='bohemian'?'bohemianGold':activeScenario?.style==='bohemian'?'bohemian':styleId;
   const b=ART_PROFILES[key]||ART_PROFILES.default,m=focusPrefs.motion/100,r=focusPrefs.relief/100;
   return {...b,zoom:1+(b.zoom-1)*m,tilt:b.tilt*m,yaw:b.yaw*m,parallax:b.parallax*m,thick:b.thick*(.5+.5*m),relief:r,shade:(b.shade||0)*r,spec:(b.spec||0)+focusPrefs.spec/100,pom:focusPrefs.pom/100,g:{col:[255,244,214],w:.008,amp:1,exp:16,gain:1.6,grain:0,...b.gloss}};
 }
@@ -3908,7 +3910,7 @@ let bohemianDepth=null;
 function loadDepthArt(spec) {
   if(!spec||!Array.isArray(spec.layers))return null;
   const load=src=>{const img=new Image();img.src=src;return img;};
-  const art={gloss:spec.gloss||null,ground:load(spec.ground),layers:spec.layers.map(l=>({depth:l.depth,img:load(l.src)})),height:null};
+  const art={gloss:spec.gloss||null,ground:load(spec.ground),layers:spec.layers.map(l=>({depth:l.depth,img:load(l.src),material:l.material?load(l.material):null})),material:spec.material?load(spec.material):null,height:null};
   if(spec.height){   // gentle relief: read once into a Float32 grid (0..1); without it the ground simply stays flat
     const img=load(spec.height);
     img.onload=()=>{try{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const g=c.getContext('2d');g.drawImage(img,0,0);
@@ -3922,6 +3924,25 @@ function drawTerrainArt(c,flat) {
   const e=focusEase(),p=artProfile();
   if(e<=0.001||!p.parallax||!depthReady()){c.drawImage(flat,0,0,900,620);return;}
   const px=1/view.scale,sway=focusSway();
+  if(p.mosaic){
+    // At the barely visible ends keep the flat art; avoid initializing the effect for a subpixel shift.
+    if(e<.055){c.drawImage(flat,0,0,900,620);return;}
+    const art=bohemianDepth,ground=glassSurface(art.ground,art.material,p,e,sway);
+    if(art.height){
+      // A continuous plate behind subtle relief tiles prevents cracks; keep the road at ground level.
+      c.drawImage(ground,0,0,900,620);
+      // The glass plate only moves a few pixels. Cap mesh density without reducing the chosen relief amplitude.
+      const meshPom=Math.min(.35,p.pom||0),parallax=p.parallax*.38*(1+1.2*(p.pom||0))/(1+1.2*meshPom);
+      drawReliefGround(c,ground,art.height,{...p,spec:0,pom:meshPom,parallax},e,sway,px);
+    }else c.drawImage(ground,0,0,900,620);
+    for(const l of art.layers){
+      const dx=sway*p.parallax*l.depth*e*px,dy=-p.parallax*.55*l.depth*e*px;
+      const sh=layerShadow(l);
+      if(sh){c.save();c.globalAlpha=p.shadow*e;c.drawImage(sh,dx+5*l.depth*e*px,dy+8*l.depth*e*px,900,620);c.restore();}
+      c.drawImage(glassSurface(l.img,l.material,p,e,sway),dx,dy,900,620);
+    }
+    return;
+  }
   if(bohemianDepth.height)drawReliefGround(c,bohemianDepth.ground,bohemianDepth.height,p,e,sway,px);
   else c.drawImage(p.thread?threadGround(bohemianDepth.ground,p):bohemianDepth.ground,0,0,900,620);
   if(p.thread)drawThread(c,bohemianDepth.ground,p,e,sway,px,bohemianDepth.height);
@@ -3934,6 +3955,45 @@ function drawTerrainArt(c,flat) {
     c.drawImage(l.img,dx,dy,900,620);
     if(p.spec>0&&e>.01){const sc=layerSpec(l,p,sway,e);if(sc){c.save();c.globalCompositeOperation='overlay';c.globalAlpha=Math.min(1,p.spec*e);c.drawImage(sc,dx,dy,900,620);c.restore();}}
   }
+}
+// Material RG = per-tessera tilt, B = reflectivity. Keep normals once per tile direction,
+ // not once per pixel per frame; changing camera ease only recomposites the cached light.
+function prepareGlass(src,material){
+  if(src.glass)return src.glass;
+  if(!material?.complete||!material.naturalWidth||!src.naturalWidth)return null;
+  try{
+    const w=material.naturalWidth,h=material.naturalHeight,m=document.createElement('canvas');m.width=w;m.height=h;
+    const mc=m.getContext('2d');mc.drawImage(material,0,0);
+    const map=mc.getImageData(0,0,w,h).data,n=w*h,ids=new Uint16Array(n),reflect=new Float32Array(n),normals=[],codes=new Map();
+    for(let i=0;i<n;i++){
+      const o=i*4,code=(map[o]<<8)|map[o+1];let id=codes.get(code);
+      if(id===undefined){const x=map[o]/127.5-1,y=map[o+1]/127.5-1,z=1/Math.hypot(x,y,1);id=normals.length;codes.set(code,id);normals.push([x*z,y*z,z]);}
+      ids[i]=id;reflect[i]=map[o+2]/255;
+    }
+    const paint=document.createElement('canvas');paint.width=src.naturalWidth;paint.height=src.naturalHeight;
+    const im=mc.createImageData(w,h),diff=new Float32Array(normals.length),shine=new Float32Array(normals.length);
+    return src.glass={w,h,ids,reflect,normals,m,mc,paint,im,diff,shine,lightKey:'',key:''};
+  }catch(_){return null;}
+}
+function glassSurface(src,material,p,e,sway){
+  if(!material?.complete||!material.naturalWidth||e<1/32)return src;
+  const T=prepareGlass(src,material);if(!T)return src;
+  // A few degrees per step are enough for individual tile glints; ease only changes opacity.
+  const k=Math.round(sway*8),u=Math.round(e*16),f=Math.round(p.spec*20),r=Math.round(p.relief*20);
+  const lightKey=[k,f,r].join(':'),key=lightKey+':'+u;
+  if(T.key===key)return T.paint;
+  if(T.lightKey!==lightKey){
+    const a=-2.35+k/8*.65,lx=Math.cos(a)*.65,ly=Math.sin(a)*.65,lz=.76;
+    const hx=lx+k/8*.92,hy=ly+.40,hz=lz+.8,ih=1/Math.hypot(hx,hy,hz),{normals,diff,shine,ids,reflect,im,mc}=T,d=im.data;
+    for(let i=0;i<normals.length;i++){const [nx,ny,nz]=normals[i];diff[i]=(nx*lx+ny*ly+nz*lz-lz)*.34*(r/20);shine[i]=f?Math.pow(Math.max(0,(nx*hx+ny*hy+nz*hz)*ih),p.g.exp)*(f/20)*.7:0;}
+    for(let i=0,o=0;i<ids.length;i++,o+=4){const b=reflect[i],id=ids[i],delta=diff[id]*b+Math.min(.36,shine[id]*b);
+      d[o]=delta>=0?255:38;d[o+1]=delta>=0?229:30;d[o+2]=delta>=0?170:23;d[o+3]=Math.min(100,Math.abs(delta)*255);}
+    mc.putImageData(im,0,0);T.lightKey=lightKey;
+  }
+  const {paint,m}=T,g=paint.getContext('2d');
+  g.globalAlpha=1;g.globalCompositeOperation='copy';g.drawImage(src,0,0);
+  g.globalCompositeOperation='source-atop';g.globalAlpha=u/16;g.drawImage(m,0,0,paint.width,paint.height);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  T.key=key;return paint;
 }
 // Embroidery: derive a 'thread' mask from the picture itself (anything that differs from the linen colour), at 1/3 resolution.
 // threadMaps builds (a) a soft shadow canvas for the linen beside the stitches, (b) the mask used for the wool sheen.
@@ -4011,8 +4071,8 @@ function reliefTiles(c,src,hf,p,e,sway,px,fine) {   // draw an image (ground, or
 function drawReliefGround(c,ground,hf,p,e,sway,px) {
   reliefTiles(c,p.thread?threadGround(ground,p):ground,hf,p,e,sway,px);
   if(!((p.shade>0)||(p.spec>0))||e<=0.01)return;
-  const w=hf.w,h=hf.h;if(!shadeCanvas){shadeCanvas=document.createElement('canvas');shadeCanvas.width=w;shadeCanvas.height=h;shadeCanvas.az=NaN;}
-  if(p.spec>0&&(!specCanvas||specCanvas.width!==w)){specCanvas=document.createElement('canvas');specCanvas.width=w;specCanvas.height=h;specCanvas.vx=NaN;specCanvas.vy=NaN;}
+  const w=hf.w,h=hf.h;if(!shadeCanvas||shadeCanvas.hf!==hf){shadeCanvas=document.createElement('canvas');shadeCanvas.width=w;shadeCanvas.height=h;shadeCanvas.az=NaN;shadeCanvas.hf=hf;}
+  if(p.spec>0&&(!specCanvas||specCanvas.hf!==hf)){specCanvas=document.createElement('canvas');specCanvas.width=w;specCanvas.height=h;specCanvas.vx=NaN;specCanvas.vy=NaN;specCanvas.hf=hf;}
   const az=-2.35+sway*.5;
   if(!(Math.abs(az-shadeCanvas.az)<.045)){   // relight only when the light has moved enough to see (keeps frames cheap)
   shadeCanvas.az=az;
@@ -4050,8 +4110,14 @@ function draw() {
   const f=eventFocus;
   if(bohemianDepth&&!bohemianDepth.warm&&depthReady()){   // build the stitch/shadow canvases ahead of time, not on the first zoom frame
     const art=bohemianDepth;art.warm=true;setTimeout(()=>{if(bohemianDepth!==art)return;const p=artProfile();if(p.thread)threadGround(art.ground,p);art.layers.forEach(layerShadow);},200);}
+  if(bohemianDepth?.gloss==='mosaic'&&!bohemianDepth.glassWarm&&depthReady()&&bohemianDepth.material?.complete&&bohemianDepth.layers.every(l=>!l.material||l.material.complete)){
+    const art=bohemianDepth;art.glassWarm=true;
+    // Warm on the flat board, one plate per idle task; no first-time pixel loop during zoom.
+    const warm=fn=>{if(typeof requestIdleCallback==='function')requestIdleCallback(fn,{timeout:750});else setTimeout(fn,40);};
+    for(const [src,mat] of [[art.ground,art.material],...art.layers.map(l=>[l.img,l.material])])warm(()=>{if(bohemianDepth===art&&eventFocus.phase==='idle')glassSurface(src,mat,artProfile(),1,0);});
+  }
   if(f.phase==='idle'||!f.where||!view.clip){drawScene();return;}
-  const e=focusEase(),p=artProfile(),clip=view.clip,dpr=view.dpr,bdpr=Math.min(dpr,FOCUS_RES);   // bdpr: the moving picture is drawn at a capped resolution (hi-dpi screens were too slow)
+  const e=focusEase(),p=artProfile(),clip=view.clip,dpr=view.dpr,bdpr=Math.min(dpr,p.mosaic&&f.phase!=='hold'?.8:FOCUS_RES);   // bdpr: the moving picture is drawn at a capped resolution (hi-dpi screens were too slow)
   if(!focusBuf){focusBuf=document.createElement('canvas');focusBufCtx=focusBuf.getContext('2d');}
   if(focusBuf.width!==Math.round(view.w*bdpr)||focusBuf.height!==Math.round(view.h*bdpr)){focusBuf.width=Math.round(view.w*bdpr);focusBuf.height=Math.round(view.h*bdpr);}
   // Perspective: rows near the top are farther away (narrower). tau is the tilt; row scale s(t)=1-tau(1-t).
