@@ -195,3 +195,18 @@
 
 /* One cursor only: mouse hover takes preference over the keyboard selection. */
 @media(hover:hover){#karin-avg .herb-menu:has(button:hover) button[data-cursor=true]:not(:hover)::before{color:transparent}}
+
+/* FC-style target hand: only the selected row gets a cursor, not a highlight box. */
+#karin-avg .herb-unit[data-target=true],
+#karin-avg .herb-unit[data-target=true]:hover,
+#karin-avg .herb-unit[data-selected=true]{background:transparent;border-color:transparent;outline:none}
+#karin-avg .herb-unit[data-selected=true] .herb-sprite::after{
+ content:'☛';position:absolute;right:100%;top:50%;transform:translateY(-50%);
+ color:#f6eed2;font:900 clamp(15px,2.2vw,25px)/1 monospace;text-shadow:1px 1px #302a1c;pointer-events:none;
+}
+#karin-avg .herb-team-enemies .herb-unit[data-selected=true] .herb-sprite::after{content:'☚';left:100%;right:auto}
+.herb-game[data-mass=true] .herb-bottom{grid-template-columns:21% minmax(0,1fr) 21%}
+.herb-game[data-mass=true] .herb-mass-portrait{display:block;grid-column:3;grid-row:1;justify-self:center;align-self:center;height:90%}
+.herb-game[data-mass=true] .herb-command{grid-column:2;grid-row:1;border-color:transparent;background:transparent;box-shadow:none}
+.herb-game[data-mass=true] .herb-log{text-align:center;align-content:center}
+.herb-game[data-mass=true] .herb-sprite{z-index:5}

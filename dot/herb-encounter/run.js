@@ -31,12 +31,35 @@ function createGame(random=Math.random){
  function nextPlan(){const next=a.find(u=>u.hp>0&&!s.orders.some(o=>o.actor===u.id));if(next){s.actor=next.id;return;}beginRound();}
  function choose(kind,target){
   if(s.phase!=='plan')return false;const u=by(s.actor);if(!available(u,kind)||kind==='skill')return false;
-  if(kind==='all'){for(const p of a.filter(p=>p.hp>0&&!s.orders.some(o=>o.actor===p.id)))s.orders.push({actor:p.id,kind:'attack',target:alive(1)[0]?.id});beginRound();return true;}
+  if(kind==='all'){beginMassRound();return true;}
   const type=targetType(u,kind),t=by(target);if(type!=='none'&&(!t||t.hp<=0||t.side!==(type==='ally'?0:1)))return false;
   s.orders.push({actor:u.id,kind,target:t?.id??null});nextPlan();return true;
  }
  function undo(){if(s.phase!=='plan'||!s.orders.length)return false;const prev=s.orders.pop();s.actor=prev.actor;return true;}
  function foeAction(u){const allies=alive(0);let target=allies[Math.floor(random()*allies.length)];if(u.i===1)target=allies.slice().sort((x,y)=>x.hp-y.hp)[0];let kind='attack';if(u.i===3&&s.round%3===0)kind='power';if(u.i===2&&s.round%2===0)kind='heavy';if(u.i===0&&s.round>=3&&s.round%3===0)kind='guard';return{actor:u.id,target:target?.id??null,kind};}
+ // Total attack is a separate full-party clash. Both lines exchange one attack per living unit.
+ function beginMassRound(){
+  s.phase='resolve';s.orders=[];s.queue=[];for(const u of units)u.guard=false;
+  const left=alive(0),right=alive(1),pairs=[];
+  // Preserve row alignment where possible; surplus fighters engage the nearest available row.
+  for(const group of [left,right]){const opponents=group===left?right:left;
+   for(const u of group){const t=opponents.slice().sort((x,y)=>Math.abs(x.i-u.i)-Math.abs(y.i-u.i)||x.i-y.i)[0];if(t)pairs.push({actor:u.id,target:t.id,at:.9+u.i*.25+u.side*.12,done:false});}
+  }
+  pairs.sort((x,y)=>x.at-y.at);s.actor=left[0].id;
+  s.event={serial:++s.serial,actor:s.actor,targets:[...left,...right].map(u=>u.id),kind:'all',age:0,applied:false,hits:[],pairs,intro:'雙方總攻擊！',report:[],duration:2.95};
+  note(s.event.intro);
+ }
+ function massImpact(ev){
+  for(const hit of ev.pairs){
+   if(hit.done||ev.age<hit.at)continue;hit.done=true;
+   const actor=by(hit.actor),t=by(hit.target);
+   // Already-committed attacks are simultaneous in intent: a fallen fighter still resolves its charge.
+   if(!t||t.hp<=0)continue;
+   const amount=Math.min(t.hp,clamp(Math.round(actor.atk+(random()-.5)*10-t.armor*.45),5,62));t.hp-=amount;
+   ev.hits.push({id:t.id,amount,heal:false,at:hit.at});ev.applied=true;
+  }
+  if(ev.applied)s.score=score();
+ }
  function beginRound(){
   s.phase='resolve';s.event=null;s.actor=null;
   for(const u of units)u.guard=false;
@@ -71,18 +94,18 @@ function createGame(random=Math.random){
   else for(const h of ev.hits)ev.report.push(by(h.id).name+(h.heal?' 恢復 ':' 損失 ')+h.amount+' HP。'+(by(h.id).hp===0?' 倒下了！':''));
   if(!ev.report.length)ev.report.push('行動完成。');note(ev.report.join(' '));s.score=score();
  }
- function update(dt){if(s.phase!=='resolve'||!s.event)return;const ev=s.event;ev.age+=Math.max(0,dt);if(ev.age>=IMPACT&&!ev.applied){ev.applied=true;impact(ev);ev.duration=Math.max(2.05,IMPACT+.28+ev.report.join('').length/27+.38);}if(ev.age>=ev.duration)nextEvent();}
+ function update(dt){if(s.phase!=='resolve'||!s.event)return;const ev=s.event;ev.age+=Math.max(0,dt);if(ev.kind==='all'){massImpact(ev);if(ev.age>=ev.duration)nextEvent();return;}if(ev.age>=IMPACT&&!ev.applied){ev.applied=true;impact(ev);ev.duration=Math.max(2.05,IMPACT+.28+ev.report.join('').length/27+.38);}if(ev.age>=ev.duration)nextEvent();}
  function retreat(){if(s.phase==='done')return;finish('retreat');}
  return {s,by,alive,targetType,available,choose,undo,update,retreat};
 }
 const source=(typeof document!=='undefined'&&document.currentScript?.src)||'';
-const art=name=>source?new URL(name,source).href:name;
+const art=name=>{const path=['allies.webp','enemies.webp'].includes(name)?name+'?v=herb3':name;return source?new URL(path,source).href:path;};
 function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
  return {kind:'mini',title:'山徑遇敵',delay,notify:true,waitLabel:'採藥小隊準備中',mount(surface,api){
  const g=createGame(),s=g.s,ac=new AbortController(),opts={signal:ac.signal};
  const lines=['阿凜：城裡的藥草快用完了，趁山徑安靜，我們出去採一點吧。','士兵：小聲些！前面林子有幾個敵軍巡哨，似乎已發現我們。','阿凜：別慌，逐個照應。受傷就用藥，無法應付時我們先回城。'];
  let mode='intro',introLine=0,chars=0,shown=false,running=false,raf=0,last=0,wait=false,targetKind=null,menuCursor=0,selected=null,renderKey='',finishType='',tactics=false,speed=1;
- surface.innerHTML='<section class="herb-game" aria-label="山徑遇敵"><div class="herb-intro" data-intro><div class="herb-intro-pixel"></div><span class="herb-fiction">虛構情境・釣魚城 1259</span><div class="herb-intro-dialog"><strong data-intro-name>阿凜（夏凜）</strong><p data-intro-text></p><small>點畫面／Enter 繼續 ▷</small><button data-intro-quit type="button">放棄</button></div></div><div class="herb-play" data-play hidden><div class="herb-top"><strong>山徑遇敵</strong><span>回合 <b data-round>1</b></span><label>分數 <b data-score>0</b> / 100 <meter data-score-meter max="100" value="0"></meter></label><span>藥草 × <b data-med>3</b></span></div><div class="herb-field"><div class="herb-team herb-team-allies" data-allies></div><div class="herb-middle"></div><div class="herb-team herb-team-enemies" data-enemies></div><div data-flight class="herb-flight" hidden></div></div><div class="herb-bottom"><div class="herb-active"><div data-portrait class="herb-portrait"></div><b data-actor-name>阿凜（夏凜）</b><small data-actor-sp></small></div><div class="herb-command"><div class="herb-command-head" data-prompt>給阿凜下令</div><div class="herb-menu" data-menu></div><div class="herb-log" data-log hidden aria-live="polite"></div></div></div><div class="herb-footer"><span>點選指令／目標 · 方向鍵＋Enter · Esc 返回</span><button data-speed type="button">演出 1×</button><button data-undo type="button">上一步</button><button data-quit type="button">放棄</button></div></div><div class="herb-overlay" data-pause hidden><div><strong>遭遇戰暫停</strong><p>回合與已選指令已保留。</p><button data-resume type="button">繼續遭遇戰</button></div></div><div class="herb-overlay" data-confirm hidden><div><strong>確定撤退？</strong><p>將結束本輪，不影響原本戰役。</p><button data-keep type="button">繼續挑戰</button> <button data-abandon type="button">確認撤退</button></div></div><div class="herb-overlay herb-result" data-result hidden><div><strong data-result-title></strong><p data-result-message></p><p>小遊戲分數 <b data-result-score></b> / 100</p><button data-done type="button">結束</button></div></div></section>';
+ surface.innerHTML='<section class="herb-game" aria-label="山徑遇敵"><div class="herb-intro" data-intro><div class="herb-intro-pixel"></div><span class="herb-fiction">虛構情境・釣魚城 1259</span><div class="herb-intro-dialog"><strong data-intro-name>阿凜（夏凜）</strong><p data-intro-text></p><small>點畫面／Enter 繼續 ▷</small><button data-intro-quit type="button">放棄</button></div></div><div class="herb-play" data-play hidden><div class="herb-top"><strong>山徑遇敵</strong><span>回合 <b data-round>1</b></span><label>分數 <b data-score>0</b> / 100 <meter data-score-meter max="100" value="0"></meter></label><span>藥草 × <b data-med>3</b></span></div><div class="herb-field"><div class="herb-team herb-team-allies" data-allies></div><div class="herb-middle"></div><div class="herb-team herb-team-enemies" data-enemies></div><div data-flight class="herb-flight" hidden></div></div><div class="herb-bottom"><div class="herb-active"><div data-portrait class="herb-portrait"></div><b data-actor-name>阿凜（夏凜）</b><small data-actor-sp></small></div><div class="herb-command"><div class="herb-command-head" data-prompt>給阿凜下令</div><div class="herb-menu" data-menu></div><div class="herb-log" data-log hidden aria-live="polite"></div></div><div class="herb-mass-portrait herb-portrait" data-mass-portrait hidden></div></div><div class="herb-footer"><span>點選指令／目標 · 方向鍵＋Enter · Esc 返回</span><button data-speed type="button">演出 1×</button><button data-undo type="button">上一步</button><button data-quit type="button">放棄</button></div></div><div class="herb-overlay" data-pause hidden><div><strong>遭遇戰暫停</strong><p>回合與已選指令已保留。</p><button data-resume type="button">繼續遭遇戰</button></div></div><div class="herb-overlay" data-confirm hidden><div><strong>確定撤退？</strong><p>將結束本輪，不影響原本戰役。</p><button data-keep type="button">繼續挑戰</button> <button data-abandon type="button">確認撤退</button></div></div><div class="herb-overlay herb-result" data-result hidden><div><strong data-result-title></strong><p data-result-message></p><p>小遊戲分數 <b data-result-score></b> / 100</p><button data-done type="button">結束</button></div></div></section>';
  const stage=surface.querySelector('.herb-game'),q=sel=>stage.querySelector(sel),intro=q('[data-intro]'),play=q('[data-play]'),menus=q('[data-menu]'),log=q('[data-log]'),pause=q('[data-pause]'),confirm=q('[data-confirm]'),result=q('[data-result]');
  stage.style.setProperty('--herb-field','url("'+art('field.webp')+'")');
  stage.style.setProperty('--herb-allies','url("'+art('allies.webp')+'")');
@@ -94,7 +117,7 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
   const b=document.createElement('button');b.type='button';b.className='herb-unit';b.dataset.unit=u.id;
   b.innerHTML='<div class="herb-unit-stat"><b data-unit-name></b><span data-hp></span><span class="herb-hp" role="meter" aria-valuemin="0"><i></i></span></div><span class="herb-sprite" aria-hidden="true"></span><span class="herb-damage" data-damage hidden></span>';
   b.querySelector('[data-unit-name]').textContent=u.name;b.querySelector('.herb-sprite').style.setProperty('--col',u.i);
-  b.onclick=()=>{if(mode==='play'&&running&&targetKind&&validTarget(u))selectTarget(u.id);};
+  b.onpointerenter=()=>{if(mode==='play'&&running&&validTarget(u)){selected=u.id;draw();}};b.onclick=()=>{if(mode==='play'&&running&&targetKind&&validTarget(u))selectTarget(u.id);};
   (u.side?q('[data-enemies]'):q('[data-allies]')).append(b);unitsUI.set(u.id,b);
  }
  function txt(sel,value){const el=q(sel);let v=String(value);if(el.textContent!==v)el.textContent=v;}
@@ -127,31 +150,34 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
   txt('[data-prompt]',actor.name+'　選擇指令');
   const entries=tactics?[['power','破陣'],['heal','包紮'],['ward','整隊防守'],['rally','鼓舞全隊'],['back','返回']]:[['attack','攻擊'],['all','總攻擊'],['skill','計略'],['guard','固守'],['med','藥草'],['retreat','撤退']];
   for(const [id,label] of entries){const b=document.createElement('button');b.type='button';b.dataset.command=id;b.innerHTML='<span></span><small></small>';b.firstChild.textContent=label;
-   b.lastChild.textContent=TACTICS[id]?TACTICS[id].cost+' SP':id==='skill'?actor.sp+'/2 SP':id==='med'?'剩 '+Math.max(0,s.med-s.orders.filter(o=>o.kind==='med').length):id==='all'?'剩餘隊員總攻':id==='guard'?'減輕傷害':'';
+   b.lastChild.textContent=TACTICS[id]?TACTICS[id].cost+' SP':id==='skill'?actor.sp+'/2 SP':id==='med'?'剩 '+Math.max(0,s.med-s.orders.filter(o=>o.kind==='med').length):id==='all'?'全隊交鋒':id==='guard'?'減輕傷害':'';
    b.disabled=!['retreat','back'].includes(id)&&!g.available(actor,id);b.onclick=()=>chooseCommand(id);menus.append(b);}
  }
  function draw(){
   if(mode!=='play')return;
   txt('[data-round]',s.round);txt('[data-score]',s.score);q('[data-score-meter]').value=s.score;txt('[data-med]',Math.max(0,s.med-s.orders.filter(o=>o.kind==='med'&&s.phase==='plan').length));
-  stage.dataset.phase=s.phase;stage.dataset.round=s.round;stage.dataset.actor=s.actor||'';stage.dataset.pose=s.event?(s.event.age<IMPACT?'action':'impact'):'idle';
+  stage.dataset.mass=String(s.event?.kind==='all');stage.dataset.phase=s.phase;stage.dataset.round=s.round;stage.dataset.actor=s.actor||'';stage.dataset.pose=s.event?(s.event.age<IMPACT?'action':'impact'):'idle';
   stage.dataset.hp=s.units.map(u=>u.hp).join(',');stage.dataset.health=s.a.reduce((n,u)=>n+u.hp,0);
   for(const u of s.units){
    const el=unitsUI.get(u.id),spr=el.querySelector('.herb-sprite'),damage=el.querySelector('[data-damage]'),hp=el.querySelector('[data-hp]'),bar=el.querySelector('.herb-hp'),fill=bar.firstChild;
    const ev=s.event,age=ev?.age||0,isActor=ev?.actor===u.id,isHit=ev?.applied&&ev.hits.some(h=>h.id===u.id&&!h.heal),isMagic=ev&&Boolean(TACTICS[ev.kind]);
-   const pose=u.hp===0?2:isActor&&age>=.56&&age<1.25?1:isHit&&age<IMPACT+.35?2:0;
+   const mass=ev?.kind==='all',massHit=mass&&ev.hits.slice().reverse().find(h=>h.id===u.id&&age-h.at<.32),massAttack=mass&&ev.pairs.find(h=>h.actor===u.id&&age>=h.at-.13&&age<h.at+.16);
+   const pose=u.hp===0?2:mass?(massHit?2:massAttack?1:0):isActor&&age>=.56&&age<1.25?1:isHit&&age<IMPACT+.35?2:0;
    const forward=isActor&&!isMagic&&['attack','heavy'].includes(ev.kind)?(age<.45?0:age<.58?.45:age<1.37?1:age<1.5?.45:0):0;
-   const shake=isHit&&age<IMPACT+.31?Math.round(Math.sin((age-IMPACT)*67)*4*(1-(age-IMPACT)/.31)):0;
-   spr.style.transform='translateX(calc(var(--sprite-size) * '+(forward*(u.side?-1:1))+' + '+shake+'px))';
-   el.dataset.flash=String(isHit&&age<IMPACT+.13);el.dataset.magic=String(Boolean(ev?.applied&&ev.targets.includes(u.id)&&isMagic&&age<IMPACT+.4));
+   const shake=mass?(massHit?Math.round(Math.sin((age-massHit.at)*67)*4):0):isHit&&age<IMPACT+.31?Math.round(Math.sin((age-IMPACT)*67)*4*(1-(age-IMPACT)/.31)):0;
+   const fieldWidth=q('.herb-field').clientWidth;const charge=mass&&ev.targets.includes(u.id)?(age<.32?Math.floor(age/.08)/4:age<2.35?1:Math.max(0,1-Math.floor((age-2.35)/.10)/5))*fieldWidth*.075:0;
+   spr.style.transform='translateX(calc(var(--sprite-size) * '+(forward*(u.side?-1:1))+' + '+(shake+charge*(u.side?-1:1))+'px))';
+   el.dataset.flash=String(mass?Boolean(massHit&&age-massHit.at<.13):isHit&&age<IMPACT+.13);el.dataset.magic=String(Boolean(ev?.applied&&ev.targets.includes(u.id)&&isMagic&&age<IMPACT+.4));
    spr.style.setProperty('--row',pose);el.dataset.pose=pose;el.dataset.dead=String(u.hp===0);el.dataset.current=String(s.actor===u.id);el.dataset.target=String(validTarget(u));el.dataset.selected=String(selected===u.id&&validTarget(u));
    el.dataset.planned=String(s.phase==='plan'&&s.orders.some(o=>o.actor===u.id));el.dataset.guard=String(u.guard);
    el.setAttribute('aria-label',u.name+' HP '+u.hp+'／'+u.max+(validTarget(u)?'，可選擇':''));
    el.disabled=!(running&&validTarget(u));hp.textContent=u.hp;bar.setAttribute('aria-valuemax',u.max);bar.setAttribute('aria-valuenow',u.hp);fill.style.width=(u.hp/u.max*100)+'%';
-   const hit=s.event?.hits.find(x=>x.id===u.id);damage.hidden=!hit||!s.event.applied||s.event.age>IMPACT+.7;damage.textContent=hit?(hit.heal?'+':'−')+hit.amount:'';damage.dataset.heal=String(Boolean(hit?.heal));
+   const hit=mass?ev.hits.slice().reverse().find(x=>x.id===u.id):s.event?.hits.find(x=>x.id===u.id);damage.hidden=!hit||!s.event.applied||(mass?age-hit.at>.55:s.event.age>IMPACT+.7);damage.textContent=hit?(hit.heal?'+':'−')+hit.amount:'';damage.dataset.heal=String(Boolean(hit?.heal));
   }
   const actor=g.by(s.actor)||s.a[0];q('[data-portrait]').style.setProperty('--col',actor.i);q('[data-portrait]').style.setProperty('--row',actor.side);
   txt('[data-actor-name]',actor.name);txt('[data-actor-sp]',!actor.side?'SP '+actor.sp+' / 2':'敵方行動');
   play.dataset.actorSide=actor.side;
+  const mp=q('[data-mass-portrait]');mp.hidden=s.event?.kind!=='all';mp.style.setProperty('--row',1);mp.style.setProperty('--col',s.e.find(u=>u.hp>0)?.i??0);
   const flight=q('[data-flight]'),ev=s.event,age=ev?.age||0,projectile=ev&&['attack','heavy','power'].includes(ev.kind);
   flight.hidden=!projectile||age<.67||age>=IMPACT;
   if(projectile&&!flight.hidden){
@@ -160,7 +186,7 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
   }
   buildMenu();
   if(s.phase==='plan'&&!targetKind){const buttons=[...menus.querySelectorAll('button')];buttons.forEach((b,i)=>{b.dataset.cursor=String(i===menuCursor);});}
-  if(s.phase!=='plan'&&s.event){const ev=s.event;const first=ev.intro.slice(0,Math.floor(ev.age*38));let t=first,remain=Math.max(0,Math.floor((ev.age-IMPACT-.15)*30));for(const line of ev.report){if(remain<=0)break;t+='\n'+line.slice(0,remain);remain-=line.length+4;}txt('[data-log]',t);}
+  if(s.phase!=='plan'&&s.event){const ev=s.event;const first=ev.intro.slice(0,Math.floor(ev.age*38));let t=first,remain=Math.max(0,Math.floor((ev.age-IMPACT-.15)*30));for(const line of ev.report){if(remain<=0)break;t+='\n'+line.slice(0,remain);remain-=line.length+4;}txt('[data-log]',ev.kind==='all'?first:t);}
   q('[data-undo]').disabled=!running||s.phase!=='plan'||(!targetKind&&!tactics&&!s.orders.length);
  }
  function chooseCommand(kind){
