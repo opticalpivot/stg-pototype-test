@@ -1,0 +1,49 @@
+/* Southern Song ink painting on pale silk. The shared board layout and picker remain unchanged. */
+body[data-campaign-theme="diaoyucheng-1259"]{
+ --song-paper:#ead4ac;--song-ink:#302c25;--song-muted:#655745;--song-border:#8a785e;--song-accent:#6e4637;
+ --song-silk:url("ui-paper.webp");--song-karin:url("karin-panel.webp");
+ --panel:#383a34;--gold:#d9bf8e;--line:#8b7d66;--command-backdrop:#3e4039;
+ background:#343630;color:#f4ebda
+}
+body[data-campaign-theme="diaoyucheng-1259"][data-info-board][data-campaign][data-desktop="1"]{
+ --clean-bg:#343630;--clean-panel:#41433b;--clean-ink:#f4ebda;--clean-muted:#d7ccba;--clean-line:#777360;--clean-select:#53584a;--clean-accent:#dfc69a
+}
+/* The silk texture belongs to the text surfaces, not the viewport or replay overlay. */
+body[data-campaign-theme="diaoyucheng-1259"]:is([data-phase="story"],[data-phase="end"]) :is(header,dialog,.avg-box,.avg-card,.avg-panel,.avg-map-cap,.finish),
+body[data-campaign-theme="diaoyucheng-1259"] :is(#sheet,#bubble,#end-card,#replay-top,#replay-side,#replay-events,#dlg,#strip,#toast,#landmark-tooltip),
+body[data-campaign-theme="diaoyucheng-1259"] #karin-avg .karin-script {
+ background:var(--song-paper) var(--song-silk) center/cover!important;color:var(--song-ink)!important;border:1px solid var(--song-border)!important;border-radius:2px!important;box-shadow:none!important;text-shadow:none!important
+}
+body[data-campaign-theme="diaoyucheng-1259"]:not([data-info-board]) :is(#feed,#reports,#clock,#adjbox,#cmdbar,#rail,#mission-status){
+ background:#41433b!important;border-color:#80755f!important;color:#f4ebda!important;text-shadow:none!important;box-shadow:none!important
+}
+body[data-campaign-theme="diaoyucheng-1259"] :is(.avg-text,.avg-text.narr,.avg-prompt,.karin-speech,.karin-cue,.karin-name,#dlg-text,#dlg-name,#replay-time,#replay-scouts,#end-text,#sheet p,#sheet small,#sheet summary,#stage-name){color:var(--song-ink)!important;text-shadow:none!important}
+body[data-campaign-theme="diaoyucheng-1259"] :is(.avg-name,#phase){background:#634b3a!important;color:#fff3db!important;border-color:#8c785a!important}
+body[data-campaign-theme="diaoyucheng-1259"] :is(.avg-choice,.avg-btn,.file-button,#karin-avg button,#sheet button,#start-replay,dialog button){
+ background:#efe0c2!important;color:#302c25!important;border:1px solid #8d7858!important;border-radius:2px!important;text-shadow:none!important;box-shadow:none!important
+}
+body[data-campaign-theme="diaoyucheng-1259"] :is(.avg-choice,.avg-btn,#karin-avg button):is(:hover,:focus-visible){background:#d9bd8e!important;color:#302c25!important}
+body[data-campaign-theme="diaoyucheng-1259"] :is(#karin-avg,#replay-dialog){border-color:#a18a65!important;border-radius:3px!important}
+body[data-campaign-theme="diaoyucheng-1259"] #karin-avg :is(header,[data-status]){background:#41433be8!important;color:#f9eacf!important;border:1px solid #9a8765!important;border-radius:2px!important}
+body[data-campaign-theme="diaoyucheng-1259"] #karin-avg[data-paused=true] [data-status]{background:#704f3c!important;color:#fff0d9!important}
+body[data-campaign-theme="diaoyucheng-1259"] #karin-avg [data-reread]{background:none!important;border:0!important;color:#694839!important}
+body[data-campaign-theme="diaoyucheng-1259"] .avg-bg{filter:none!important}
+body[data-campaign-theme="diaoyucheng-1259"] :is(.avg .avg-ch img,#karin-avg img){box-shadow:none!important;border:0!important;filter:none!important}
+body[data-campaign-theme="diaoyucheng-1259"] #adj-pt{background-color:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+body[data-campaign-theme="diaoyucheng-1259"] #adj-text mark.speech-report{background:#e4cda5!important;color:#302c25!important}
+body[data-campaign-theme="diaoyucheng-1259"] #adj-text mark.speech-urgent{background:#714b39!important;color:#fff0dc!important}
+body[data-campaign-theme="diaoyucheng-1259"] #karin-launch,
+body[data-info-board][data-campaign][data-campaign-theme="diaoyucheng-1259"] #command-dock #karin-launch{
+ --ka-ink:#33291e;--ka-rule:#937b55;--ka-base:#e7d0a4;
+ color:var(--ka-ink)!important;background:linear-gradient(90deg,#ead4abd4,#ead4ab74),var(--song-karin),var(--song-silk),var(--ka-base)!important;background-size:cover!important;border:1px solid var(--ka-rule)!important;border-radius:2px!important;box-shadow:none!important
+}
+body[data-campaign-theme="diaoyucheng-1259"] #karin-launch .karin-caption,
+body[data-info-board][data-campaign][data-campaign-theme="diaoyucheng-1259"] #command-dock #karin-launch .karin-caption{background:transparent!important;color:#302c25!important}
+body[data-campaign-theme="diaoyucheng-1259"] #karin-launch [data-fresh]{background:#93472e!important;color:#fff7db!important;border-color:#f1cfa7!important}
+body[data-campaign-theme="diaoyucheng-1259"] button:focus-visible{outline:2px solid #bd8a52!important;outline-offset:-1px}
+body[data-campaign-theme="diaoyucheng-1259"] #replay-bar{background:transparent!important}
+body[data-campaign-theme="diaoyucheng-1259"] #replay-top :is(button,select),body[data-campaign-theme="diaoyucheng-1259"] #replay-side button{background:#f4e2bf!important;color:#302c25!important;border-color:#8d7858!important}
+body[data-campaign-theme="diaoyucheng-1259"]:not([data-campaign]) :is(header,dialog){
+ background:var(--song-paper) var(--song-silk) center/cover!important;color:var(--song-ink)!important;border-color:var(--song-border)!important;text-shadow:none!important
+}
+body[data-campaign-theme="diaoyucheng-1259"]:not([data-campaign]) :is(nav button,.file-button){background:#ead4ac!important;color:#302c25!important;border-color:#8d7858!important}
