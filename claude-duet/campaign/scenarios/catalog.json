@@ -46,7 +46,7 @@
     "title": "博南帕克壁畫中的戰鬥",
     "subtitle": "約 8 世紀末 · 林間空地",
     "summary": "穿過林緣尋找隊伍動向，在空地維持六分鐘優勢；以古典馬雅壁畫為美術參考的假想局部戰場。",
-    "config": "scenarios/bonampak/campaign.json?v=iw1",
+    "config": "scenarios/bonampak/campaign.json?v=map2",
     "battlefields": {
       "clearing": "scenarios/bonampak/battlefield.json?v=pom1"
     },
@@ -57,7 +57,7 @@
     "title": "黑斯廷斯之戰",
     "subtitle": "1066 · 山脊上的旗幟",
     "summary": "守住山脊旗幟並削減對手兵力；亞麻與羊毛線構成的巴約刺繡風格。",
-    "config": "scenarios/hastings/campaign.json?v=iw1",
+    "config": "scenarios/hastings/campaign.json?v=map2",
     "battlefields": {
       "ridge": "scenarios/hastings/battlefield.json?v=emb4"
     },
@@ -68,7 +68,7 @@
     "title": "曼齊刻爾特之戰",
     "subtitle": "1071 · 回營路",
     "summary": "在安納托利亞高地奪回路口、守住營地，讓分散的隊伍重新會合；拜占庭玻璃馬賽克風格。",
-    "config": "scenarios/manzikert-1071/campaign.json?v=manz-gold1",
+    "config": "scenarios/manzikert-1071/campaign.json?v=map2",
     "battlefields": {
       "return-road": "scenarios/manzikert-1071/battlefield.json?v=manz-gold1"
     },

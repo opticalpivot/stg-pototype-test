@@ -382,7 +382,7 @@
       },
       "fieldOptions": {
         "uiStyle": "bohemian",
-        "mapArt": "scenarios/hastings/art/battle-map.webp",
+        "mapArt": "scenarios/hastings/art/battle-map-v2.webp",
         "mapArtMode": "illustration",
         "moveHand": "scenarios/hastings/art/hand.webp",
         "moveHandAnchor": [

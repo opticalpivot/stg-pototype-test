@@ -368,7 +368,7 @@
         "draw": "draw"
       },
       "fieldOptions": {
-        "mapArt": "scenarios/bonampak/art/battle-map.webp",
+        "mapArt": "scenarios/bonampak/art/battle-map-v2.webp",
         "mapArtMode": "illustration",
         "depthArt": {
           "gloss": "mural",

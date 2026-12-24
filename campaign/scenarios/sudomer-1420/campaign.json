@@ -101,7 +101,7 @@
       },
       "images": {
         "ponds": "scenarios/sudomer-1420/art/ponds-ink.webp",
-        "chart": "scenarios/sudomer-1420/art/board-ink.webp",
+        "chart": "scenarios/sudomer-1420/art/board-ink-v2.webp",
         "z": "scenarios/sudomer-1420/art/figure-0.webp",
         "m": "scenarios/sudomer-1420/art/figure-1.webp",
         "p": "scenarios/sudomer-1420/art/figure-2.webp"
@@ -872,7 +872,7 @@
         "adjutant": "female",
         "adjutantName": "車隊書記 瑪爾凱塔 (夏凜)",
         "portrait": "scenarios/sudomer-1420/art/figure-adjutant.webp",
-        "mapArt": "scenarios/sudomer-1420/art/board-ink.webp",
+        "mapArt": "scenarios/sudomer-1420/art/board-ink-v2.webp",
         "pieces": "scenarios/sudomer-1420/art/pieces-v2.webp",
         "mapSprites": "scenarios/sudomer-1420/art/map-sprites.webp",
         "moveHand": "scenarios/sudomer-1420/art/hand-ink.webp",

@@ -390,7 +390,7 @@
       },
       "fieldOptions": {
         "uiStyle": "bohemian",
-        "mapArt": "scenarios/manzikert-1071/art/battle-map.webp",
+        "mapArt": "scenarios/manzikert-1071/art/battle-map-v2.webp",
         "mapArtMode": "illustration",
         "moveHand": "scenarios/manzikert-1071/art/hand.webp",
         "adjutantName": "軍務書記 卡琳娜 (夏凜)",
