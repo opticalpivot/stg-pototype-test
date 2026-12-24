@@ -127,7 +127,7 @@ function createGame(random=Math.random){
  return {s,by,alive,targetType,available,choose,undo,update,retreat,stopMass};
 }
 const source=(typeof document!=='undefined'&&document.currentScript?.src)||'';
-const art=name=>{const path=['allies.webp','enemies.webp'].includes(name)?name+'?v=herb3':name;return source?new URL(path,source).href:path;};
+const art=name=>{const path=['allies.webp','enemies.webp'].includes(name)?name+'?v=herb3':name==='portraits.webp'?name+'?v=herb7':name;return source?new URL(path,source).href:path;};
 function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
  return {kind:'mini',title:'山徑遇敵',delay,notify:true,waitLabel:'採藥小隊準備中',mount(surface,api){
  const g=createGame(),s=g.s,ac=new AbortController(),opts={signal:ac.signal};
@@ -136,6 +136,7 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
  surface.innerHTML='<section class="herb-game" aria-label="山徑遇敵"><div class="herb-intro" data-intro><div class="herb-intro-pixel"></div><span class="herb-fiction">虛構情境・釣魚城 1259</span><div class="herb-intro-dialog"><strong data-intro-name>阿凜（夏凜）</strong><p data-intro-text></p><small>點畫面／Enter 繼續 ▷</small><button data-intro-quit type="button">放棄</button></div></div><div class="herb-play" data-play hidden><div class="herb-top"><strong>山徑遇敵</strong><span>回合 <b data-round>1</b></span><label>分數 <b data-score>0</b> / 100 <meter data-score-meter max="100" value="0"></meter></label><span>藥草 × <b data-med>3</b></span></div><div class="herb-field"><div class="herb-team herb-team-allies" data-allies></div><div class="herb-middle"></div><div class="herb-team herb-team-enemies" data-enemies></div></div><div class="herb-bottom"><div class="herb-active"><div data-portrait class="herb-portrait"></div><b data-actor-name>阿凜（夏凜）</b><small data-actor-sp></small></div><div class="herb-command"><div class="herb-command-head" data-prompt>給阿凜下令</div><div class="herb-menu" data-menu></div><div class="herb-log" data-log hidden aria-live="polite"></div><button type="button" data-stop-mass hidden>停止總攻擊</button></div><div class="herb-mass-portrait herb-portrait" data-mass-portrait hidden></div></div><div class="herb-footer"><span>點選指令／目標 · 方向鍵＋Enter · Esc 返回</span><button data-speed type="button">演出 1×</button><button data-undo type="button">上一步</button><button data-quit type="button">放棄</button></div></div><div class="herb-overlay" data-pause hidden><div><strong>遭遇戰暫停</strong><p>回合與已選指令已保留。</p><button data-resume type="button">繼續遭遇戰</button></div></div><div class="herb-overlay" data-confirm hidden><div><strong>確定撤退？</strong><p>將結束本輪，不影響原本戰役。</p><button data-keep type="button">繼續挑戰</button> <button data-abandon type="button">確認撤退</button></div></div><div class="herb-overlay herb-result" data-result hidden><div><strong data-result-title></strong><p data-result-message></p><p>小遊戲分數 <b data-result-score></b> / 100</p><button data-done type="button">結束</button></div></div></section>';
  const stage=surface.querySelector('.herb-game'),q=sel=>stage.querySelector(sel),intro=q('[data-intro]'),play=q('[data-play]'),menus=q('[data-menu]'),log=q('[data-log]'),pause=q('[data-pause]'),confirm=q('[data-confirm]'),result=q('[data-result]');
  stage.style.setProperty('--herb-field','url("'+art('field.webp')+'")');
+ stage.style.setProperty('--herb-intro-bg','url("'+art('intro-jianbi.webp')+'")');
  stage.style.setProperty('--herb-allies','url("'+art('allies.webp')+'")');
  stage.style.setProperty('--herb-enemies','url("'+art('enemies.webp')+'")');
  stage.style.setProperty('--herb-portraits','url("'+art('portraits.webp')+'")');
@@ -257,7 +258,7 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true}={}){
   }
  },{...opts,capture:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&running){stop();if(mode==='play'){wait=true;pause.hidden=false;}}else if(shown&&mode==='intro')start();},opts);
- Promise.all(['allies.webp','enemies.webp','portraits.webp','field.webp'].map(n=>new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(true);im.onerror=()=>resolve(false);im.src=art(n);}))).then(v=>{if(!ac.signal.aborted)stage.dataset.assets=String(v.every(Boolean));});
+ Promise.all(['allies.webp','enemies.webp','portraits.webp','field.webp','intro-jianbi.webp'].map(n=>new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(true);im.onerror=()=>resolve(false);im.src=art(n);}))).then(v=>{if(!ac.signal.aborted)stage.dataset.assets=String(v.every(Boolean));});
  return {resume(){shown=true;if(mode==='play'&&wait){pause.hidden=false;draw();}else start();},suspend(){shown=false;stop();if(mode==='play')wait=true;},interrupt(dismiss){stop();if(mode==='play')wait=true;dismiss();},destroy(){shown=false;stop();ac.abort();}};
  }};
 }
