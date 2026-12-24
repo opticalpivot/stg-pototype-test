@@ -1,0 +1,13 @@
+[
+  {
+    "id": "manzikert-1071",
+    "title": "曼齊刻爾特之戰",
+    "subtitle": "1071 · 回營路",
+    "summary": "在安納托利亞高地奪回路口、守住營地，讓分散的隊伍重新會合；拜占庭玻璃馬賽克風格。",
+    "config": "scenarios/manzikert-1071/campaign.json?v=gold1",
+    "battlefields": {
+      "return-road": "scenarios/manzikert-1071/battlefield.json?v=gold1"
+    },
+    "interludes": "scenarios/manzikert-1071/interlude.json?v=gold1"
+  }
+]
