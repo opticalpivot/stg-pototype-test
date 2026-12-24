@@ -30,7 +30,7 @@ function renderStage(){
   frame.id='battle-frame';
   frame.title='戰場：'+map.name;
   frame.style.visibility='hidden';
-  frame.src='../battle/index.html?v=manz-focus2';
+  frame.src='../battle/index.html?v=gold-road2';
   readyTimer=setTimeout(()=>{if(currentEpoch===epoch)showError('戰場載入逾時，請重新開始。');},15000);
   frame.addEventListener('load',()=>{
    if(currentEpoch!==epoch)return;
@@ -53,7 +53,7 @@ function renderStage(){
      $('#replay-dialog').showModal();
     });
     battle.addEventListener('dispatch-battle-replay-complete',()=>{if(currentEpoch===epoch)continueStory();});
-    const fieldOptions={...stage.fieldOptions,sideGame:stage.battlefield==='sudomer'?'wagon':stage.battlefield==='hachimanbara'?'mist':stage.battlefield==='clearing'?'pok':stage.battlefield==='ridge'?'duel':undefined};
+    const fieldOptions={...stage.fieldOptions,sideGame:stage.battlefield==='sudomer'?'wagon':stage.battlefield==='hachimanbara'?'mist':stage.battlefield==='clearing'?'pok':stage.battlefield==='ridge'?'duel':stage.battlefield==='return-road'&&campaign.config.theme==='manzikert-1071'?'gold':undefined};
     const scene=campaign.config.interludes?.scenes[stage.id];
     if(scene){
      const url=p=>new URL(p,location.href).href;
@@ -127,7 +127,7 @@ async function showScenarios() {
  const list=document.createElement('div');
  list.className='scenario-list';
  const lab=document.createElement('a');
- lab.href='sidegames/?v=duel4';lab.textContent='小遊戲測試台（戰中小遊戲／AVG）';
+ lab.href='sidegames/?v=gold-road2';lab.textContent='小遊戲測試台（戰中小遊戲／AVG）';
  menu.append(heading,lab,list);
  $('#content').append(menu);
  heading.focus();
