@@ -1,8 +1,8 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>釣魚城・山徑遇敵（功能開發測試用）</title>
-<link rel="stylesheet" href="../../battle/interlude.css"><link rel="stylesheet" href="run.css?v=herb1">
+<link rel="stylesheet" href="../../battle/interlude.css"><link rel="stylesheet" href="run.css?v=herb2">
 <style>html,body{margin:0;height:100%;background:#333d31;color:#f2e3c7;font:16px system-ui,sans-serif}main{max-width:820px;margin:1em auto;padding:1em;background:#4b533e;border:3px double #b9a075}h1{font-size:1.4em;margin:.25em 0}main button{background:#e6cea0;border:1px solid #b29760;color:#302b23;padding:.5em .8em;font:inherit;cursor:pointer}p{line-height:1.6}#karin-avg [data-side-header]{display:flex;gap:5px;align-items:center}#karin-avg [data-side-header] button{font-size:12px;padding:4px;min-height:26px}@media(max-height:520px){#karin-avg [data-side-header] button{font-size:10px;min-height:24px;padding:1px 4px}}</style>
-<main><h1>釣魚城・山徑遇敵（功能開發測試用）</h1><p>虛構小隊遭遇戰：夏凜與三名宋軍士兵出城採藥，途中遇到敵方巡哨。每回合依序下令，再結算雙方行動。點指令與目標，或方向鍵＋Enter；選擇總攻擊可安排剩餘隊員一起攻擊。分數獨立，不影響戰役。</p><button id="again">重新挑戰</button> <button id="resume" hidden>解除模擬軍報</button><p id="status" role="status">獨立測試，不影響戰役。</p></main>
-<script src="../../battle/side-game-host.js"></script><script src="run.js?v=herb1"></script>
+<main><h1>釣魚城・山徑遇敵（功能開發測試用）</h1><p>虛構小隊遭遇戰：夏凜與四名宋軍士兵出城採藥，途中遇到敵方巡哨。每回合依序下令，再結算雙方行動。點指令與目標，或方向鍵＋Enter；選擇總攻擊可安排剩餘隊員一起攻擊。分數獨立，不影響戰役。</p><button id="again">重新挑戰</button> <button id="resume" hidden>解除模擬軍報</button><p id="status" role="status">獨立測試，不影響戰役。</p></main>
+<script src="../../battle/side-game-host.js"></script><script src="run.js?v=herb2"></script>
 <script>
 'use strict';
 let paused=false;const again=document.querySelector('#again'),resume=document.querySelector('#resume'),status=document.querySelector('#status');
