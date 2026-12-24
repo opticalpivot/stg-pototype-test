@@ -2,37 +2,65 @@
 const pick=document.querySelector('#lab-pick'), start=document.querySelector('#lab-start');
 const status=document.querySelector('#lab-status'), resume=document.querySelector('#lab-resume');
 const content=new Map(), base=new URL('../',location.href);
+const cards=[], games=new Map();
+let lastFocus=null;
 let paused=false;
 const host=SideGameHost.create({
  isAvailable:()=>true,isRunning:()=>!paused,
  statusText:()=>({paused,label:paused?'Ⅱ 模擬暫停':'▶ 測試中'}),
- returnFocus:()=>resume.hidden?start.focus():resume.focus()
+ returnFocus:()=>resume.hidden?(lastFocus??start).focus():resume.focus()
 });
 const launch=document.querySelector('#karin-launch');
 document.querySelector('main').append(launch);
 const toURL=p=>new URL(p,base).href;
+// Same theme stylesheet the battle would load for that scenario; only active while the game panel is open.
+let theme=null;
+let themeOf=new Map();
+const panel=()=>document.querySelector('#karin-avg');
+const applyTheme=()=>{const on=theme&&panel()&&!panel().hidden;if(on)document.body.dataset.campaignTheme=theme;else delete document.body.dataset.campaignTheme;};
+new MutationObserver(applyTheme).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
 const read=async p=>{const r=await fetch(toURL(p));if(!r.ok)throw new Error(String(r.status));return r.json();};
 function normalize(s){
  return {...s,background:toURL(s.background),
   characters:Object.fromEntries(Object.entries(s.characters).map(([k,c])=>[k,{...c,image:toURL(c.image)}])),
   nodes:Object.fromEntries(Object.entries(s.nodes).map(([k,n])=>[k,n.background?{...n,background:toURL(n.background)}:n]))};
 }
+// Mini-games are listed in games.json: adding one there gives it a card here (see campaign/docs/SIDE_GAME_HOST.md).
+const add=(tag,attrs)=>new Promise((done,fail)=>{const el=Object.assign(document.createElement(tag),attrs);el.onload=done;el.onerror=fail;document.head.append(el);});
+async function loadGames(){
+ const list=await read('sidegames/games.json?v=cards3');
+ await Promise.all(list.map(async game=>{
+  games.set(game.id,game);
+  const card=document.createElement('button');card.type='button';card.className='lab-card';card.dataset.game=game.id;card.disabled=true;
+  const img=Object.assign(document.createElement('img'),{src:`thumbs/${game.id}.webp`,alt:'',width:480,height:300});
+  card.append(img,Object.assign(document.createElement('strong'),{textContent:game.name}),Object.assign(document.createElement('small'),{textContent:game.campaign}));
+  card.onclick=()=>run(game.id,card);
+  cards.push(card);document.querySelector('.lab-games').append(card);
+  try{
+   if(game.css)await add('link',{rel:'stylesheet',href:new URL(game.css,location.href).href});
+   await add('script',{src:new URL(game.script,location.href).href});
+   game.ready=!!window[game.global];
+  }catch(_){game.ready=false;}
+ }));
+}
 async function build(){
+ await loadGames();
  const catalog=await read('scenarios/catalog.json?v=manz-gold1');
  const options=catalog.filter(item=>item.interludes);
  const batches=await Promise.allSettled(options.map(item=>read(item.interludes)));
+ const themes=new Map(await Promise.all(options.map(async item=>{
+  const name=(await read(item.config).catch(()=>({}))).theme, href=CAMPAIGN_THEME_STYLES[name];
+  if(href)await add('link',{rel:'stylesheet',href:toURL(href)}).catch(()=>{});
+  return [item.id,name];
+ })));
+ themeOf=themes;
  let errors=0;
  batches.forEach((b,i)=>{
   if(b.status==='rejected'){errors++;return;}
   const {id,title}=options[i], group=document.createElement('optgroup');group.label=title;
   for(const [key,s] of Object.entries(b.value.scenes)){
    const scene=normalize(s), chapters=scene.chapters??[{title:scene.title,start:scene.start}];
-   if(id==='nagakute'&&!content.has('rice'))content.set('rice',{scene,theme:id});
-   if(id==='kawanakajima'&&!content.has('mist'))content.set('mist',{scene,theme:id,mist:true});
-   if(id==='sudomer-1420'&&!content.has('wagon'))content.set('wagon',{scene,theme:id,wagon:true});
-   if(id==='bonampak'&&!content.has('pok'))content.set('pok',{scene,theme:id,pok:true});
-   if(id==='hastings'&&!content.has('duel'))content.set('duel',{scene,theme:id,duel:true});
-   if(id==='manzikert-1071'&&!content.has('gold'))content.set('gold',{scene,theme:id,gold:true});
+   for(const game of games.values())if(game.scenario===id&&game.ready&&!content.has(game.id))content.set(game.id,{scene,theme:id,game});
    chapters.forEach((chapter,j)=>{
     const name=id+':'+key+':'+j;
     content.set(name,{scene,chapter,next:chapters[j+1]?.start,theme:id});
@@ -41,24 +69,27 @@ async function build(){
   }
   if(group.children.length)pick.append(group);
  });
- for(const opt of [...pick.options].slice(0,6))opt.disabled=!content.has(opt.value);
+ for(const card of cards)card.disabled=!content.has(card.dataset.game);
+ if([...games.keys()].some(id=>!content.has(id)))errors++;
  if(!content.size)throw new Error('no scenes');
- const value=new URLSearchParams(location.search).get('game');
- if(value&&content.has(value))pick.value=value;else if(!content.has(pick.value))pick.value=content.keys().next().value;
- pick.disabled=start.disabled=false;
- status.textContent=errors?'部分劇本未能載入，可以先試其他內容。':'選好內容後即可開始。';
+ // ?game= keeps working: an AVG episode is preselected in the list, a mini-game card gets the focus.
+ const value=new URLSearchParams(location.search).get('game'), card=cards.find(c=>c.dataset.game===value);
+ if(value&&content.has(value)&&!card)pick.value=value;
+ pick.disabled=start.disabled=!pick.options.length;
+ status.textContent=errors?'部分劇本未能載入，可以先試其他內容。':'選一個小遊戲或一段 AVG。';
+ card?.focus();
 }
-document.querySelector('form').onsubmit=e=>{
- e.preventDefault();
- const choice=content.get(pick.value);if(!choice)return;
- const {scene,chapter,next,theme,wagon,mist,pok,duel,gold}=choice;
+function run(key,from){
+ const choice=content.get(key);if(!choice)return;
+ lastFocus=from;
+ const {scene,chapter,next,theme:scenario,game}=choice;
+ theme=themeOf.get(scenario)??null;
  paused=false;resume.hidden=true;
- if(theme==='manzikert-1071')document.body.dataset.campaignTheme=theme;else delete document.body.dataset.campaignTheme;
- document.body.dataset.uiStyle=theme==='sudomer-1420'?'bohemian':theme==='kawanakajima'?'ukiyo-e':'sengoku';
- const meta={title:chapter?.title??(gold?'金石回營路':duel?'山脊對練・騎士一騎戰':pok?'石環球戲・Pok-a-Tok':mist?'霧中一騎':wagon?'雙塘運補':'飯糰三路'),portrait:scene.characters[scene.lead].image,background:scene.background};
+ document.body.dataset.uiStyle=scenario==='sudomer-1420'?'bohemian':scenario==='kawanakajima'?'ukiyo-e':'sengoku';
+ const meta={title:chapter?.title??game.title,portrait:scene.characters[scene.lead].image,background:scene.background};
  const shared={affinity:50,applied:new Set(),update:()=>{}};
  const entry=chapter?{title:chapter.title,delay:0,mount:(surface,api)=>BattleAvgMount(scene,chapter,next??null,shared,surface,api)}
-   :(gold?GoldenRoad:duel?KnightDuel:pok?PokATok:mist?MistArchery:wagon?SudomerWagon:RiceLanes).entry({delay:0,background:meta.background,portrait:meta.portrait,isBattleRunning:()=>!paused});
+   :window[game.global].entry({delay:0,background:meta.background,portrait:meta.portrait,isBattleRunning:()=>!paused});
  host.configure(meta,[entry]);
  if(chapter&&scene.affection){
   const meter=document.createElement('meter'), label=document.createElement('span');
@@ -72,7 +103,9 @@ document.querySelector('form').onsubmit=e=>{
  host.header.append(report);
  status.textContent='目前測試：'+meta.title+'。可隨時收起，回到這裡切換或重玩。';
  launch.click();
-};
+ applyTheme();
+}
+document.querySelector('form').onsubmit=e=>{e.preventDefault();run(pick.value,start);};
 resume.onclick=()=>{
  paused=false;resume.hidden=true;status.textContent='模擬暫停已解除。';host.refresh();
  if(launch.getAttribute('aria-expanded')==='false')launch.click();

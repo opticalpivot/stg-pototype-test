@@ -37,10 +37,11 @@ function renderStage(){
    clearTimeout(readyTimer);
    try {
     const battle=frame.contentWindow;
-    if(['nagakute-survey','bonampak','hastings','manzikert-1071'].includes(campaign.config.theme)){
+    const themeStyle=CAMPAIGN_THEME_STYLES[campaign.config.theme];
+    if(themeStyle){
      const style=battle.document.createElement('link');
      style.rel='stylesheet';
-     style.href=new URL(campaign.config.theme==='manzikert-1071'?'scenarios/manzikert-1071/art/mosaic.css?v=manz-focus2':campaign.config.theme==='hastings'?'scenarios/hastings/art/bayeux.css?v=emb4':campaign.config.theme==='bonampak'?'scenarios/bonampak/art/mural.css?v=bon3':'scenarios/nagakute/art/survey.css?v=nag-survey1',location.href).href;
+     style.href=new URL(themeStyle,location.href).href;
      battle.document.body.dataset.campaignTheme=campaign.config.theme;
      battle.document.head.append(style);
     }
@@ -127,7 +128,7 @@ async function showScenarios() {
  const list=document.createElement('div');
  list.className='scenario-list';
  const lab=document.createElement('a');
- lab.href='sidegames/?v=gold-road2';lab.textContent='小遊戲測試台（戰中小遊戲／AVG）';
+ lab.href='sidegames/?v=cards3';lab.className='scenario-lab-link';lab.textContent='小遊戲測試台（戰中小遊戲／AVG）';
  menu.append(heading,lab,list);
  $('#content').append(menu);
  heading.focus();
