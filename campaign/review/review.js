@@ -54,7 +54,7 @@
  function viewRows(){
   const real=M.frame(fixture,t);
   if(mode==='truth')return real;
-  const known=M.knowledge(fixture,t);return [...(known.own||[]),...known.known].map(c=>{const u=fixture.units.find(r=>r.id===c.id);return {...u,...c,flags:c.task==='混戰'?1:c.task==='潰逃'?2:0};});
+  const known=M.knowledge(fixture,t);return [...(known.own||[]),...known.known].map(c=>{const u=fixture.units.find(r=>r.id===c.id);return {...u,...c,flags:(c.task==='混戰'?1:c.task==='潰逃'?2:0)|(c.holding?16:0)};});
  }
  function drawBoard(){
   if(!map)return;
@@ -71,7 +71,7 @@
    const selected=(active||ambientEvent)?.focus?.includes(u.id),next=look.find(v=>v.id===u.id),ang=next&&Math.hypot(next.x-u.x,next.y-u.y)>2?Math.atan2(next.x-u.x,u.y-next.y):u.side?-Math.PI/2:Math.PI/2;
    if(selected){ring(u.x,u.y,u.scout?23:32,'#ffda68');ring(u.x,u.y,u.scout?27:36,'#71603c',[4,4]);}
    if(u.scout){piece(u.side?7:6,u.x,u.y,25,ang);if(selected)label(u.name,u.x,u.y-20,'center',10);return;}
-   piece(u.side?1:0,u.x,u.y,46,ang);const unitIndex=Number(u.id.slice(1))-1;if(Number.isInteger(unitIndex)&&unitIndex>=0&&unitIndex<3)piece((u.side?12:8)+unitIndex,u.x-Math.sin(ang)*2.1,u.y+Math.cos(ang)*2.1,46,ang);if(u.flags&1)ring(u.x,u.y,25,'#a53227');if(u.flags&2)ring(u.x,u.y,25,'#ad793e',[5,3]);
+   piece(u.side?1:0,u.x,u.y,46,ang);const unitIndex=Number(u.id.slice(1))-1;if(Number.isInteger(unitIndex)&&unitIndex>=0&&unitIndex<3)piece((u.side?12:8)+unitIndex,u.x-Math.sin(ang)*2.1,u.y+Math.cos(ang)*2.1,46,ang);if(u.flags&16)ring(u.x,u.y,30,'#4a6a56',[3,3]);if(u.flags&1)ring(u.x,u.y,25,'#a53227');if(u.flags&2)ring(u.x,u.y,25,'#ad793e',[5,3]);
    const id=(u.side?'敵':'')+u.id.slice(1)+'隊',displayName=u.name.replace(/隊$/,'').replace('預備','');
    label(selected?displayName:id,u.x,u.y-29,'center',11);
    ctx.save();ctx.fillStyle='#d8cda7';ctx.fillRect(u.x-20,u.y+26,40,4);ctx.fillStyle=u.side?'#9d543f':'#3b6358';ctx.fillRect(u.x-20,u.y+26,40*Math.min(1,u.n/u.initial),4);ctx.restore();

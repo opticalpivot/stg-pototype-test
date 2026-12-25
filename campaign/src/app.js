@@ -32,7 +32,7 @@ function renderStage(){
   frame.id='battle-frame';
   frame.title='戰場：'+map.name;
   frame.style.visibility='hidden';
-  frame.src='../battle/index.html?v=review4';
+  frame.src='../battle/index.html?v=hold2';
   const loading=document.createElement('div');
   loading.className='finish';
   loading.setAttribute('role','status');
@@ -108,7 +108,7 @@ $('#start-review').onclick=()=>{
  try{fixture=gameFrame.contentWindow.DispatchReview?.exportFixture();}catch(error){console.warn('回顧紀錄無法匯出',error);}
  if(!fixture){$('#start-replay').click();return;}
  fixture.reviewPack=campaign.config.reviewPack||null;
- const currentEpoch=epoch,frame=document.createElement('iframe');frame.id='review-frame';frame.title='戰場重現';frame.src='review/index.html?live=1&v=review4';
+ const currentEpoch=epoch,frame=document.createElement('iframe');frame.id='review-frame';frame.title='戰場重現';frame.src='review/index.html?live=1&v=hold2';
  const origin=location.origin;
  let timeout;
  const fallback=()=>{if(currentEpoch!==epoch)return;if(reviewCleanup){reviewCleanup();reviewCleanup=null;}frame.remove();gameFrame.hidden=false;$('#start-replay').click();};

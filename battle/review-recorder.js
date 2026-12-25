@@ -9,7 +9,7 @@ function current(){
  if(recording?.owner!==game)recording={owner:game,knowledge:[],reports:[],decisions:[],pointEvents:[],owners:{},key:''};
  return recording;
 }
-const concise=(c)=>({id:c.id,x:Math.round(c.x),y:Math.round(c.y),at:round(c.at||0),n:Math.round(c.n),task:c.task,unknown:!!c.nUnknown});
+const concise=(c)=>({id:c.id,x:Math.round(c.x),y:Math.round(c.y),at:round(c.at||0),n:Math.round(c.n),task:c.task,holding:!!c.holding,unknown:!!c.nUnknown});
 function captureKnowledge(){
  const r=current();if(!r)return;
  const own=Object.values(game.own[0]).map(concise),known=Object.values(game.intel[0]).map(concise),key=JSON.stringify([known,own]);
@@ -40,9 +40,9 @@ function exportFixture(){
  const special=new Set([...r.knowledge,...r.reports,...r.decisions,...r.pointEvents].map(x=>round(x.time)));
  let previous=null,nextSample=0;
  for(const [i,h] of game.history.entries()){
-  const t=round(h.time),changed=previous&&meta.some((u,j)=>{const k=j*stride;return (h.data[k+4]&7)!==(previous[k+4]&7)||h.data[k+5]!==previous[k+5];});
+  const t=round(h.time),changed=previous&&meta.some((u,j)=>{const k=j*stride;return (h.data[k+4]&23)!==(previous[k+4]&23)||h.data[k+5]!==previous[k+5];});
   if(i===0||i===game.history.length-1||t>=nextSample||changed||special.has(t)){
-   const data=meta.flatMap((u,j)=>{const k=j*stride;return [Math.round(h.data[k]??0),Math.round(h.data[k+1]??0),Math.round(h.data[k+2]??0),Math.round(h.data[k+3]??0),(h.data[k+4]??0)&7,h.data[k+5]??-1];});
+   const data=meta.flatMap((u,j)=>{const k=j*stride;return [Math.round(h.data[k]??0),Math.round(h.data[k+1]??0),Math.round(h.data[k+2]??0),Math.round(h.data[k+3]??0),(h.data[k+4]??0)&23,h.data[k+5]??-1];});
    if(samples.at(-1)?.[0]===t)samples[samples.length-1]=[t,data];else samples.push([t,data]);
    if(t>=nextSample)nextSample=t+5;
   }
