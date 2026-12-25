@@ -45,7 +45,7 @@ async function loadGames(){
 }
 async function build(){
  await loadGames();
- const catalog=await read('scenarios/catalog.json?v=jianbi1');
+ const catalog=await read('scenarios/catalog.json?v=jianbi1-public5');
  const options=catalog.filter(item=>item.interludes);
  const batches=await Promise.allSettled(options.map(item=>read(item.interludes)));
  const themes=new Map(await Promise.all(options.map(async item=>{
@@ -69,6 +69,16 @@ async function build(){
   }
   if(group.children.length)pick.append(group);
  });
+ // Public Pages intentionally excludes two battle campaigns; retain only mini-game presentation context.
+ const miniOnly=await read('sidegames/minigame-contexts.json?v=public5').catch(()=>[]);
+ for(const ctx of miniOnly){
+  const href=CAMPAIGN_THEME_STYLES[ctx.theme];
+  if(href)await add('link',{rel:'stylesheet',href:toURL(href)}).catch(()=>{});
+  themeOf.set(ctx.id,ctx.theme);
+  if(typeof music!=='undefined')music.set(ctx.id,ctx.music);
+  const scene={lead:'karin',background:toURL(ctx.background),characters:{karin:{image:toURL(ctx.portrait)}}};
+  for(const game of games.values())if(game.scenario===ctx.id&&game.ready&&!content.has(game.id))content.set(game.id,{scene,theme:ctx.id,game});
+ }
  for(const card of cards)card.disabled=!content.has(card.dataset.game);
  if([...games.keys()].some(id=>!content.has(id)))errors++;
  if(!content.size)throw new Error('no scenes');

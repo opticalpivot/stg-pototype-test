@@ -226,7 +226,7 @@ $('#file').onchange=async e=>{
 };
 (async()=>{
   try{
-    catalog=await getJSON(BASE+'scenarios/catalog.json');
+    catalog=await getJSON(BASE+'scenarios/catalog.json?v=public5');
     const sel=$('#scenario');
     for(const c of catalog)sel.append(el('option',{value:c.id},c.title));
     const want=new URLSearchParams(location.search).get('s');

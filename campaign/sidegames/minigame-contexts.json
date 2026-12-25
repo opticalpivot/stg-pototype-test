@@ -1,0 +1,16 @@
+[
+  {
+    "id": "nagakute",
+    "theme": "nagakute-survey",
+    "music": "nagakute",
+    "background": "scenarios/nagakute/art/survey-pavilion.webp",
+    "portrait": "../shared/assets/sengoku-adjutant.webp"
+  },
+  {
+    "id": "hastings",
+    "theme": "hastings",
+    "music": "hastings",
+    "background": "scenarios/hastings/art/camp.webp",
+    "portrait": "scenarios/hastings/portraits/karin.webp"
+  }
+]

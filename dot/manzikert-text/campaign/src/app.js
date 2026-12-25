@@ -128,12 +128,12 @@ async function showScenarios() {
  const list=document.createElement('div');
  list.className='scenario-list';
  const lab=document.createElement('a');
- lab.href='sidegames/?v=cards3';lab.className='scenario-lab-link';lab.textContent='小遊戲測試台（戰中小遊戲／AVG）';
+ lab.href='sidegames/?v=cards3-public5';lab.className='scenario-lab-link';lab.textContent='小遊戲測試台（戰中小遊戲／AVG）';
  menu.append(heading,lab,list);
  $('#content').append(menu);
  heading.focus();
  try {
-  catalog??=await readJSON('scenarios/catalog.json?v=jianbi1');
+  catalog??=await readJSON('scenarios/catalog.json?v=jianbi1-public5');
   if(menuEpoch!==epoch)return;
   for(const item of catalog){
    const card=document.createElement('button');

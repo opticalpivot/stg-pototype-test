@@ -6,7 +6,7 @@
  const live=new URLSearchParams(location.search).get('live')==='1';
  const notify=type=>{if(live&&parent!==window)parent.postMessage({type},location.origin);};
  async function loadFixture(){
-  if(!live){const res=await fetch('fixture.json?v=review1');if(!res.ok)throw Error('無法讀取戰場紀錄');const fixture=await res.json();try{const pack=await fetch('../scenarios/nagakute/review.json?v=review4');if(pack.ok)fixture.reviewPack=await pack.json();}catch{}fixture.theme='nagakute-survey';return fixture;}
+  if(!live)throw Error('請先完成五個公開戰役之一再進入戰場重現');
   if(parent===window)throw Error('請從戰役結束畫面開啟這個回顧');
   return new Promise((resolve,reject)=>{
    const timer=setTimeout(()=>{window.removeEventListener('message',receive);reject(Error('戰場紀錄傳送逾時'));},15000);

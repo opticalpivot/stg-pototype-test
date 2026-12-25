@@ -1,16 +1,5 @@
 [
   {
-    "id": "nagakute",
-    "title": "長久手之戰",
-    "subtitle": "1584 · 佛ヶ根",
-    "summary": "由御旗山麓出發，先查明林後動向，再決定從哪條路奪取佛ヶ根。",
-    "config": "scenarios/nagakute/campaign.json?v=map2",
-    "battlefields": {
-      "hotokegane": "scenarios/nagakute/battlefield.json"
-    },
-    "interludes": "scenarios/nagakute/interlude.json?v=iw1"
-  },
-  {
     "id": "kawanakajima",
     "title": "第四次川中島之戰",
     "subtitle": "1561 · 八幡原晨霧",
@@ -40,17 +29,6 @@
       "clearing": "scenarios/bonampak/battlefield.json?v=pom1"
     },
     "interludes": "scenarios/bonampak/interlude.json?v=iw1"
-  },
-  {
-    "id": "hastings",
-    "title": "黑斯廷斯之戰",
-    "subtitle": "1066 · 山脊上的旗幟",
-    "summary": "守住山脊旗幟並削減對手兵力；亞麻與羊毛線構成的巴約刺繡風格。",
-    "config": "scenarios/hastings/campaign.json?v=map2",
-    "battlefields": {
-      "ridge": "scenarios/hastings/battlefield.json?v=emb4"
-    },
-    "interludes": "scenarios/hastings/interlude.json?v=iw1"
   },
   {
     "id": "manzikert-1071",

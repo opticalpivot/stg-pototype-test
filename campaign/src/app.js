@@ -108,7 +108,7 @@ $('#start-review').onclick=()=>{
  try{fixture=gameFrame.contentWindow.DispatchReview?.exportFixture();}catch(error){console.warn('回顧紀錄無法匯出',error);}
  if(!fixture){$('#start-replay').click();return;}
  fixture.reviewPack=campaign.config.reviewPack||null;
- const currentEpoch=epoch,frame=document.createElement('iframe');frame.id='review-frame';frame.title='戰場重現';frame.src='review/index.html?live=1&v=hold2';
+ const currentEpoch=epoch,frame=document.createElement('iframe');frame.id='review-frame';frame.title='戰場重現';frame.src='review/index.html?live=1&v=hold2-public5';
  const origin=location.origin;
  let timeout;
  const fallback=()=>{if(currentEpoch!==epoch)return;if(reviewCleanup){reviewCleanup();reviewCleanup=null;}frame.remove();gameFrame.hidden=false;$('#start-replay').click();};
@@ -166,14 +166,14 @@ async function showScenarios() {
  const list=document.createElement('div');
  list.className='scenario-list';
  const lab=document.createElement('a');
- lab.href='sidegames/?v=music5';lab.className='scenario-lab-link';lab.textContent='小遊戲測試台（戰中小遊戲／AVG）';
+ lab.href='sidegames/?v=music5-public5';lab.className='scenario-lab-link';lab.textContent='小遊戲測試台（戰中小遊戲／AVG）';
  const music=document.createElement('a');
  music.href='music/';music.className='scenario-lab-link';music.textContent='配樂試聽';
  menu.append(heading,lab,' ',music);menu.append(list);
  $('#content').append(menu);
  heading.focus();
  try {
-  catalog??=await readJSON('scenarios/catalog.json?v=review4');
+  catalog??=await readJSON('scenarios/catalog.json?v=review4-public5');
   if(menuEpoch!==epoch)return;
   for(const item of catalog){
    const card=document.createElement('button');
