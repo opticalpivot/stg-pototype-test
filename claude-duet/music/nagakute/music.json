@@ -2,51 +2,54 @@
  "id": "nagakute",
  "bpm": 80,
  "loopStart": 0.5,
- "loopEnd": 48.5,
  "stems": {
-  "flute": "flute.mp3",
-  "koto": "koto.mp3",
-  "bass": "bass.mp3",
-  "drum": "drum.mp3",
-  "war": "war.mp3",
-  "pad": "pad.mp3",
-  "play": "play.mp3"
+  "harmony": {
+   "file": "harmony.mp3",
+   "loopEnd": 48.5,
+   "restart": false
+  },
+  "melody": {
+   "file": "melody.mp3",
+   "loopEnd": 48.5,
+   "restart": false
+  },
+  "war": {
+   "file": "war.mp3",
+   "loopEnd": 48.5,
+   "restart": false
+  },
+  "mini": {
+   "file": "mini.mp3",
+   "loopEnd": 29.59090625,
+   "restart": true
+  }
  },
  "states": {
   "calm": {
    "label": "平時",
    "gains": {
-    "flute": 1,
-    "koto": 1,
-    "bass": 1,
-    "drum": 1
+    "harmony": 1,
+    "melody": 1
    }
   },
   "battle": {
    "label": "交戰",
    "gains": {
-    "flute": 1,
-    "koto": 0.9,
-    "bass": 1,
-    "drum": 1,
+    "harmony": 0.8,
+    "melody": 0.65,
     "war": 1
    }
   },
   "avg": {
    "label": "AVG 對話",
    "gains": {
-    "koto": 0.55,
-    "bass": 0.6,
-    "pad": 1
+    "harmony": 0.55
    }
   },
   "mini": {
-   "label": "小遊戲",
+   "label": "小遊戲（飯糰三路）",
    "gains": {
-    "flute": 0.7,
-    "koto": 1,
-    "bass": 1,
-    "play": 1
+    "mini": 1.5
    }
   }
  }
