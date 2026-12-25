@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#192021"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>本陣軍報 · 戰場引擎</title>
-<link rel="stylesheet" href="interlude.css?v=info1"><link rel="stylesheet" href="info-board.css?v=themed1"><link rel="stylesheet" href="themed-controls.css?v=themed1"><style>
+<link rel="stylesheet" href="interlude.css?v=info1"><link rel="stylesheet" href="info-board.css?v=themed1"><link rel="stylesheet" href="themed-controls.css?v=themed7b"><style>
 :root{--ink:#e6dcc6;--gold:#edca86;--line:#72694f;--panel:rgba(24,31,30,.93)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -3406,7 +3406,17 @@ const THEMED_CONTROL_ICONS={
   fit:'<path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>',
   cancel:'<path d="m5 5 14 14M19 5 5 19"/>'
 };
-function themedControls(){return document.body.dataset.campaignTheme==='manzikert-1071'&&infoBoard();}
+// Theme registry only selects material; the operation and state glyphs stay shared.
+const THEMED_CONTROL_PROFILES=new Set(['manzikert-1071','nagakute-survey','kawanakajima','bohemian','bonampak','hastings','diaoyucheng-1259']);
+function themedControlProfile(dataset=document.body.dataset){
+  const key=dataset.campaignTheme;
+  if(THEMED_CONTROL_PROFILES.has(key))return key;
+  // The campaign adapter uses uiStyle rather than campaignTheme for legacy woodblock/vellum themes.
+  if(!key&&dataset.uiStyle==='ukiyo-e')return 'kawanakajima';
+  if(!key&&dataset.uiStyle==='bohemian')return 'bohemian';
+  return null;
+}
+function themedControls(){return !!themedControlProfile()&&infoBoard();}
 function themedIcon(key) {
   const el=document.createElement('span');
   el.className='themed-icon';el.dataset.symbol=key;el.setAttribute('aria-hidden','true');
@@ -3472,7 +3482,9 @@ function renderCompactRoster(b,u,st,id,isScout){
 
 function refresh() {
   if(!game)return;
-  document.body.toggleAttribute('data-themed-controls',themedControls());
+  const profile=themedControlProfile(),themed=themedControls();
+  document.body.toggleAttribute('data-themed-controls',themed);
+  if(themed)document.body.dataset.controlProfile=profile;else delete document.body.dataset.controlProfile;
   renderMissionStatus();
   const units=Object.values(game.own[0]).sort((a,b)=>Number(a.scout)-Number(b.scout)),troops=units.filter(u=>!u.scout);
   if(!units.some(u=>u.id===selected))selected=troops[0]?.id||'p1';
