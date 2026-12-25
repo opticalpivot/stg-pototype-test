@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#192021"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>本陣軍報 · 戰場引擎</title>
-<link rel="stylesheet" href="interlude.css?v=info1"><link rel="stylesheet" href="info-board.css?v=themed1"><link rel="stylesheet" href="themed-controls.css?v=themed7"><style>
+<link rel="stylesheet" href="interlude.css?v=info1"><link rel="stylesheet" href="info-board.css?v=themed1"><link rel="stylesheet" href="themed-controls.css?v=themed7b"><style>
 :root{--ink:#e6dcc6;--gold:#edca86;--line:#72694f;--panel:rgba(24,31,30,.93)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -3411,8 +3411,10 @@ const THEMED_CONTROL_PROFILES=new Set(['manzikert-1071','nagakute-survey','kawan
 function themedControlProfile(dataset=document.body.dataset){
   const key=dataset.campaignTheme;
   if(THEMED_CONTROL_PROFILES.has(key))return key;
-  // Kawanakajima predates named campaign themes; its explicit woodblock UI style is the fallback.
-  return !key&&dataset.uiStyle==='ukiyo-e'?'kawanakajima':null;
+  // The campaign adapter uses uiStyle rather than campaignTheme for legacy woodblock/vellum themes.
+  if(!key&&dataset.uiStyle==='ukiyo-e')return 'kawanakajima';
+  if(!key&&dataset.uiStyle==='bohemian')return 'bohemian';
+  return null;
 }
 function themedControls(){return !!themedControlProfile()&&infoBoard();}
 function themedIcon(key) {
