@@ -43,6 +43,7 @@ async function load(){
 function begin(name,level,fade){
  const gain=context.createGain(),source=context.createBufferSource(),when=context.currentTime+.05;
  Object.assign(source,{buffer:set.buffers[name],loop:true,loopStart:set.data.loopStart,loopEnd:set.data.stems[name].loopEnd});
+ gain.gain.value=0;   // a new node is at full volume; ramps read this value
  gain.gain.setValueAtTime(0,context.currentTime);
  gain.gain.linearRampToValueAtTime(level,when+fade);
  source.connect(gain).connect(master);
