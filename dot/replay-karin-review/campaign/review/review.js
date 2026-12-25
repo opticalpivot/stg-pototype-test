@@ -1,28 +1,27 @@
 'use strict';
 (async()=>{
- const $=id=>document.getElementById(id),M=ReviewModel;
- const canvas=$('board'),ctx=canvas.getContext('2d'),W=900,H=620;
+ const $=id=>document.getElementById(id),M=ReviewModel,canvas=$('board'),ctx=canvas.getContext('2d'),W=900,H=620;
  const image=src=>new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>resolve(null);i.src=src;});
- let fixture,points,map,pieces;
- try{const res=await fetch('fixture.json?v=review1');if(!res.ok)throw Error('無法讀取戰場紀錄');fixture=await res.json();points=M.derive(fixture);[map,pieces]=await Promise.all([image(fixture.art.map),image(fixture.art.pieces)]);$('portrait').src=fixture.art.portrait;if(!map)throw Error('無法載入顯示用地圖');}
+ let fixture,points,chats,map,pieces;
+ try{const res=await fetch('fixture.json?v=review1');if(!res.ok)throw Error('無法讀取戰場紀錄');fixture=await res.json();points=M.derive(fixture);chats=M.ambient(fixture);[map,pieces]=await Promise.all([image(fixture.art.map),image(fixture.art.pieces)]);$('portrait').src=fixture.art.portrait;if(!map)throw Error('無法載入顯示用地圖');}
  catch(e){$('error').hidden=false;$('error').textContent='載入失敗：'+e.message;return;}
- const speed=50,visited=new Set();
- let t=0,playing=false,commentary=true,mode='truth',active=null,phase='intro',lines=[],lineIdx=0,typed=0,lineAge=0,last=performance.now(),choiceMade=false,openTitle='',frameLast=-1;
- const count=n=>Math.round(n).toLocaleString('zh-TW'),approx=n=>Math.round(n/100)*100;
+ const speeds=[10,20,30],visited=new Set(),heard=new Set();let speed=20;
+ let t=0,playing=false,commentary=true,mode='truth',active=null,phase='intro',lines=[],lineIdx=0,typed=0,lineAge=0,last=performance.now(),choiceMade=false;
  $('seek').max=fixture.duration;
- function setLine(text){$('line').textContent='';lines[lineIdx]=text;typed=0;lineAge=0;drawSpeech();}
+ function hideChoices(){$('answers').replaceChildren();$('answers').hidden=true;$('dialogue').classList.toggle('has-choices',false);}
  function drawSpeech(){
-  const full=lines[lineIdx]||'',chars=Array.from(full);
-  $('line').textContent=chars.slice(0,typed).join('');
+  const chars=Array.from(lines[lineIdx]||'');$('line').textContent=chars.slice(0,typed).join('');
   const done=typed>=chars.length;
-  $('cue').textContent=phase==='running'?'':done?(phase==='question'&&lineIdx===lines.length-1?'請選擇回答':'▼ 點擊繼續'):'▼ 點擊顯示全文';
+  $('cue').textContent=phase==='running'||phase==='free'?'':done?(phase==='question'&&lineIdx===lines.length-1?'':'▼ 點擊繼續'):'▼ 點擊顯示全文';
   if(done&&phase==='question'&&lineIdx===lines.length-1&&active&&!choiceMade)showChoices();
  }
- function talk(nextLines,newPhase){lines=[...nextLines];lineIdx=0;phase=newPhase;typed=0;lineAge=0;$('answers').replaceChildren();drawSpeech();}
+ function talk(nextLines,newPhase){lines=[...nextLines];lineIdx=0;phase=newPhase;typed=0;lineAge=0;hideChoices();drawSpeech();}
  function showChoices(){
   if($('answers').children.length)return;
-  const label=document.createElement('div');label.className='choice-label';label.textContent='你怎麼想？';$('answers').append(label);
+  const label=document.createElement('div');label.className='choice-label';label.textContent='你：';$('answers').append(label);
   active.choices.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c.label;b.dataset.answer=String(i);b.onclick=()=>{choiceMade=true;talk([c.reply],'reply');updateControls();};$('answers').append(b);});
+  const skip=document.createElement('button');skip.textContent='先繼續看吧。';skip.onclick=resumeReview;$('answers').append(skip);
+  $('answers').hidden=false;$('dialogue').classList.toggle('has-choices',true);
  }
  function speechAdvance(){
   const len=Array.from(lines[lineIdx]||'').length;
@@ -30,9 +29,8 @@
   if(lineIdx<lines.length-1){lineIdx++;typed=0;lineAge=0;drawSpeech();return;}
   if(phase==='intro'){startPlay();return;}
   if(phase==='reply'){resumeReview();return;}
-  if(phase==='free'||phase==='end')return;
  }
- function setMode(v){mode=v;$('truth').classList.toggle('selected',v==='truth');$('known').classList.toggle('selected',v==='known');$('truth').setAttribute('aria-pressed',String(v==='truth'));$('known').setAttribute('aria-pressed',String(v==='known'));$('legend').textContent=v==='truth'?'實體棋子＝真實位置　虛線圈＝舊軍報位置':'只顯示本陣已收到的情報，未確認的敵軍不顯示';drawBoard();updateInfo();}
+ function setMode(v){mode=v;$('truth').classList.toggle('selected',v==='truth');$('known').classList.toggle('selected',v==='known');$('truth').setAttribute('aria-pressed',String(v==='truth'));$('known').setAttribute('aria-pressed',String(v==='known'));$('legend').textContent=active?.old&&v==='truth'?'虛線圈：剛收到的軍報位置':v==='known'?'最後收到的軍報位置':' ';drawBoard();}
  function piece(index,x,y,size,angle=0){
   if(pieces){let s=pieces.naturalWidth/4;ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.drawImage(pieces,(index%4)*s,Math.floor(index/4)*s,s,s,-size/2,-size/2,size,size);ctx.restore();}
   else{ctx.fillStyle=index%2?'#965b45':'#597c92';ctx.beginPath();ctx.arc(x,y,size*.35,0,Math.PI*2);ctx.fill();}
@@ -63,47 +61,39 @@
    label(selected?displayName:id,u.x,u.y-29,'center',11);
    ctx.save();ctx.fillStyle='#d8cda7';ctx.fillRect(u.x-20,u.y+26,40,4);ctx.fillStyle=u.side?'#9d543f':'#3b6358';ctx.fillRect(u.x-20,u.y+26,40*Math.min(1,u.n/u.initial),4);ctx.restore();
   });
-  $('map-status').textContent=(active?'檢討暫停 · '+active.tag:playing?'播放中 ×'+speed:'回放暫停')+'　|　'+(mode==='truth'?'真實戰況':'當時情報');
+  $('map-status').textContent=active?'夏凜暫停了回放':playing?'播放中':'回放暫停';
  }
- function updateInfo(){
-  const rows=viewRows(),known=M.knowledge(fixture,t);
-  const sum=side=>rows.filter(u=>u.side===side&&!u.scout).reduce((n,u)=>n+u.n,0);
-  $('own-count').textContent=mode==='known'&&known.own?.some(u=>u.unknown)?'部分未確認':'約 '+count(approx(sum(0)));
-  $('enemy-count').textContent=mode==='known'?(known.known.length?'已知約 '+count(approx(sum(1))):'未確認'):'約 '+count(approx(sum(1)));
-  $('vision-hint').textContent=mode==='truth'?'可以看見真實位置、兵力。這些事後資訊不代表玩家當時知道。':'只顯示截至此時已到達本陣的軍報；棋子是最後已知位置。';
-  if(active){$('event-tag').textContent=active.tag;$('event-title').textContent=active.title;$('event-detail').textContent=active.detail;$('report').textContent=active.report;}
-  else if(t>0){const rr=fixture.reportLog.filter(r=>r.time<=t).at(-1);$('event-tag').textContent='回放中';$('event-title').textContent='隨夏凜觀察戰場';$('event-detail').textContent=rr?'收到軍報 '+M.clock(rr.time):'等待第一封軍報';$('report').textContent=rr?.report||'目前未收到新消息。';}
-  else{$('event-tag').textContent='序章';$('event-title').textContent='一起回顧這場戰鬥';$('event-detail').textContent='固定測試紀錄 · 長久手';$('report').textContent='我們從開局開始看。';}
- }
+
  function updateControls(){
   $('seek').value=t;$('time').textContent=M.clock(t)+' / '+M.clock(fixture.duration);
-  $('play').textContent=playing?'暫停':t===0?'開始回放':t>=fixture.duration?'重播':'繼續回放';
-  $('play').disabled=!!active&&phase!=='reply';
-  $('next-point').disabled=!points.some(p=>p.time>t+0.01);
-  $('skip').disabled=!active&&phase!=='intro';
-  $('commentary').textContent='解說：'+(commentary?'開':'關');$('commentary').setAttribute('aria-pressed',String(commentary));
-  $('speech-mode').textContent=playing?'一起看戰場':active?active.tag:phase==='intro'?'戰後軍議':'回放';
-  $('hint').textContent=active?'解說暫停回放。選回答後點對話，或按略過本段。':playing?'正在播放。重要時點夏凜會自動停下來。':'可拖動時間軸，或點下方檢討點重看。';
-  for(const b of $('milestones').children){b.classList.toggle('current',b.dataset.id===active?.id);b.classList.toggle('done',visited.has(b.dataset.id));}
+  $('play').textContent=active?'繼續看':playing?'暫停':t===0?'開始回放':t>=fixture.duration?'重播':'繼續回放';
+  $('speed').textContent='×'+speed;
+  $('commentary').textContent='聊天：'+(commentary?'開':'關');$('commentary').setAttribute('aria-pressed',String(commentary));
  }
- function open(p){active=p;t=p.time;playing=false;choiceMade=false;visited.add(p.id);setMode('truth');talk(p.lines,'question');updateControls();updateInfo();drawBoard();}
+ function open(p){active=p;t=p.time;playing=false;choiceMade=false;visited.add(p.id);setMode(mode);talk(p.lines,'question');updateControls();drawBoard();}
  function startPlay(){
   if(t>=fixture.duration){restart();return;}
-  active=null;playing=true;talk(['我們先跟著部隊的行動看一看。等到了值得討論的地方，我再請你停一下。'],'running');updateControls();updateInfo();drawBoard();
+  active=null;playing=true;talk(commentary?['好，那就一起慢慢看吧。']:[''],'running');setMode(mode);updateControls();
  }
- function resumeReview(){active=null;if(t>=fixture.duration){playing=false;talk(['今天就看到這裡吧。隨時可以重看我們剛剛聊過的地方。'],'end');}else{playing=true;talk(['好，那我們繼續看接下來發生的事吧。'],'running');}updateControls();updateInfo();drawBoard();}
- function restart(){t=0;playing=false;active=null;visited.clear();setMode('truth');talk(['辛苦了！我們來看一下剛才那場長久手的戰鬥。這是測試用的固定戰役紀錄。','重現時看得到敵我實際位置，但當時的我們不一定知道。等等我會在幾個地方停下來，你也可以告訴我你的想法。'],'intro');updateControls();updateInfo();drawBoard();}
- for(const p of points){const b=document.createElement('button');b.dataset.id=p.id;b.textContent=M.clock(p.time)+'　'+p.tag;b.onclick=()=>open(p);$('milestones').append(b);}
- $('play').onclick=()=>{if(active&&phase==='reply'){resumeReview();return;}if(playing){playing=false;updateControls();drawBoard();return;}if(t>=fixture.duration){restart();return;}startPlay();};
- $('next-point').onclick=()=>{const p=points.find(p=>p.time>t+.01);if(p)open(p);};
- $('seek').oninput=()=>{playing=false;active=null;t=Number($('seek').value);talk(['慢慢看沒關係。想聊的話可以點這附近的檢討點。'],'free');updateControls();updateInfo();drawBoard();};
+ function resumeReview(){active=null;if(t>=fixture.duration){finish();return;}playing=true;talk(commentary?['嗯，我們再看下去吧。']:[''],'running');setMode(mode);updateControls();}
+ function finish(){playing=false;active=null;talk(commentary?['結束了。這樣跟你一起慢慢看剛才發生的事，還挺有意思的呢。']:['回放結束。'],'free');setMode(mode);updateControls();}
+ function restart(){t=0;playing=false;active=null;visited.clear();heard.clear();setMode('truth');talk(commentary?['辛苦了！陪我一起回顧剛才那場戰鬥吧。']:['準備好就開始吧。'],'intro');updateControls();drawBoard();}
+ $('play').onclick=()=>{if(active){resumeReview();return;}if(playing){playing=false;updateControls();drawBoard();return;}if(t>=fixture.duration){restart();return;}startPlay();};
+ $('seek').oninput=()=>{playing=false;active=null;t=Number($('seek').value);for(const p of points){if(p.time<t)visited.add(p.id);else visited.delete(p.id);}for(const c of chats){if(c.time<t)heard.add(c.time);else heard.delete(c.time);}talk(commentary?['慢慢看沒關係。']:[''],'free');setMode(mode);updateControls();drawBoard();};
  $('truth').onclick=()=>setMode('truth');$('known').onclick=()=>setMode('known');$('speech').onclick=speechAdvance;$('speech').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();speechAdvance();}};
- $('skip').onclick=()=>{if(active)resumeReview();else if(phase==='intro')startPlay();};
- $('restart').onclick=restart;
- $('commentary').onclick=()=>{commentary=!commentary;if(!commentary&&active)resumeReview();updateControls();};
+ $('restart').onclick=restart;$('speed').onclick=()=>{speed=speeds[(speeds.indexOf(speed)+1)%speeds.length];updateControls();};
+ $('commentary').onclick=()=>{commentary=!commentary;if(!commentary){if(active)resumeReview();else talk([''],playing?'running':'free');}else if(playing)talk(['好，我們一起看。'],'running');updateControls();};
  restart();
- function tick(now){const dt=Math.min(.12,(now-last)/1000);last=now;const total=Array.from(lines[lineIdx]||'').length;if(typed<total){lineAge+=dt;const next=Math.min(total,Math.floor(lineAge*18));if(next>typed){typed=next;drawSpeech();}}
-  if(playing){const to=Math.min(fixture.duration,t+speed*dt),p=commentary?points.find(p=>!visited.has(p.id)&&p.time>=t-.001&&p.time<=to+.001):null;if(p)open(p);else{t=to;if(t>=fixture.duration){playing=false;talk(['這場戰事重現完畢。你可以回到任何檢討點重看。'],'end');}updateControls();updateInfo();drawBoard();}}
+ function tick(now){
+  const dt=Math.min(.12,(now-last)/1000);last=now;const total=Array.from(lines[lineIdx]||'').length;
+  if(typed<total){lineAge+=dt;const next=Math.min(total,Math.floor(lineAge*18));if(next>typed){typed=next;drawSpeech();}}
+  if(playing){const to=Math.min(fixture.duration,t+speed*dt),p=commentary?points.find(p=>!visited.has(p.id)&&p.time>=t-.001&&p.time<=to+.001):null;
+   if(p)open(p);else{const due=chats.filter(c=>!heard.has(c.time)&&c.time<=to+.001&&c.time>=t-.001);due.forEach(c=>heard.add(c.time));t=to;
+    if(t>=fixture.duration)finish();
+    else if(commentary&&due.length)talk([due.at(-1).text],'running');
+    updateControls();drawBoard();
+   }
+  }
   requestAnimationFrame(tick);
  }
  requestAnimationFrame(tick);
