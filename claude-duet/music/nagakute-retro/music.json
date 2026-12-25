@@ -38,7 +38,7 @@
    }
   },
   "battle": {
-   "label": "交戰 A（笛收小）",
+   "label": "交戰 A（大太鼓）",
    "gains": {
     "harmony": 0.85,
     "melody": 0.3,
@@ -46,11 +46,11 @@
    }
   },
   "bass": {
-   "label": "交戰 B（換 bass）",
+   "label": "交戰 B（bass）",
    "gains": {
     "harmony": 0.85,
-    "low": 1,
-    "war": 1
+    "melody": 0.3,
+    "low": 1
    }
   },
   "avg": {
