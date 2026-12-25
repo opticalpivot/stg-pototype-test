@@ -68,7 +68,7 @@
    const selected=(active||ambientEvent)?.focus?.includes(u.id),next=look.find(v=>v.id===u.id),ang=next&&Math.hypot(next.x-u.x,next.y-u.y)>2?Math.atan2(next.x-u.x,u.y-next.y):u.side?-Math.PI/2:Math.PI/2;
    if(selected){ring(u.x,u.y,u.scout?23:32,'#ffda68');ring(u.x,u.y,u.scout?27:36,'#71603c',[4,4]);}
    if(u.scout){piece(u.side?7:6,u.x,u.y,25,ang);if(selected)label(u.name,u.x,u.y-20,'center',10);return;}
-   piece(u.side?1:0,u.x,u.y,46,ang);if(u.flags&1)ring(u.x,u.y,25,'#a53227');if(u.flags&2)ring(u.x,u.y,25,'#ad793e',[5,3]);
+   piece(u.side?1:0,u.x,u.y,46,ang);const unitIndex=Number(u.id.slice(1))-1;if(Number.isInteger(unitIndex)&&unitIndex>=0&&unitIndex<3)piece((u.side?12:8)+unitIndex,u.x-Math.sin(ang)*2.1,u.y+Math.cos(ang)*2.1,46,ang);if(u.flags&1)ring(u.x,u.y,25,'#a53227');if(u.flags&2)ring(u.x,u.y,25,'#ad793e',[5,3]);
    const id=(u.side?'敵':'')+u.id.slice(1)+'隊',displayName=u.name.replace(/隊$/,'').replace('預備','');
    label(selected?displayName:id,u.x,u.y-29,'center',11);
    ctx.save();ctx.fillStyle='#d8cda7';ctx.fillRect(u.x-20,u.y+26,40,4);ctx.fillStyle=u.side?'#9d543f':'#3b6358';ctx.fillRect(u.x-20,u.y+26,40*Math.min(1,u.n/u.initial),4);ctx.restore();
@@ -88,7 +88,7 @@
   active=null;ambientEvent=null;playing=true;talk(commentary?['好，那就一起慢慢看吧。']:[''],'running');setMode(mode);updateControls();
  }
  function resumeReview(){active=null;ambientEvent=null;if(t>=fixture.duration){finish();return;}playing=true;talk(commentary?['嗯，我們再看下去吧。']:[''],'running');setMode(mode);updateControls();}
- function finish(){playing=false;active=null;ambientEvent=null;talk(commentary?['結束了。這樣跟你一起慢慢看剛才發生的事，還挺有意思的呢。']:['回放結束。'],'free');setMode(mode);updateControls();}
+ function finish(){playing=false;active=null;ambientEvent=null;const finalEvent=M.events(fixture).filter(e=>e.type==='capture'&&Math.abs(e.time-fixture.duration)<.6&&!visited.has(e.type+':'+e.time)).at(-1);talk(commentary?[...(finalEvent?[finalEvent.text]:[]),'結束了。這樣跟你一起慢慢看剛才發生的事，還挺有意思的呢。']:['回放結束。'],'free');setMode(mode);updateControls();}
  function restart(){t=0;playing=false;active=null;ambientEvent=null;visited.clear();heard.clear();setMode('truth');talk(commentary?['辛苦了！陪我一起回顧剛才那場戰鬥吧。']:['準備好就開始吧。'],'intro');updateControls();drawBoard();}
  $('play').onclick=()=>{if(active){resumeReview();return;}if(playing){playing=false;updateControls();drawBoard();return;}if(t>=fixture.duration){restart();return;}startPlay();};
  $('seek').oninput=()=>{playing=false;active=null;ambientEvent=null;t=Number($('seek').value);for(const p of points){if(p.time<t)visited.add(p.id);else visited.delete(p.id);}for(const c of chats){if(c.time<t)heard.add(c.time);else heard.delete(c.time);}talk(commentary?['慢慢看沒關係。']:[''],'free');setMode(mode);updateControls();drawBoard();};

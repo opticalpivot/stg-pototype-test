@@ -105,7 +105,7 @@ $('#start-review').onclick=()=>{
  if(!reviewEnabled||!gameFrame||!lastResult)return;
  const fixture=gameFrame.contentWindow.DispatchReview?.exportFixture();
  if(!fixture){showError('這場沒有陪伴回顧紀錄，請使用原本的戰場重現。');return;}
- const currentEpoch=epoch,frame=document.createElement('iframe');frame.id='review-frame';frame.title='和夏凜一起回顧';frame.src='review/index.html?live=1&v=review3';
+ const currentEpoch=epoch,frame=document.createElement('iframe');frame.id='review-frame';frame.title='和夏凜一起回顧';frame.src='review/index.html?live=1&v=review3b';
  const origin=location.origin;
  const receive=e=>{if(e.origin!==origin||e.source!==frame.contentWindow||e.data?.type!=='dispatch-review-ready'||currentEpoch!==epoch)return;frame.contentWindow.postMessage({type:'dispatch-review-data',fixture},origin);};
  window.addEventListener('message',receive);
@@ -154,7 +154,7 @@ async function showScenarios() {
  lab.href='sidegames/?v=music5';lab.className='scenario-lab-link';lab.textContent='小遊戲測試台（戰中小遊戲／AVG）';
  const music=document.createElement('a');
  music.href='music/';music.className='scenario-lab-link';music.textContent='配樂試聽';
- menu.append(heading,lab,' ',music);if(reviewEnabled){const demo=document.createElement('a');demo.href='review/?v=review3';demo.className='scenario-lab-link';demo.textContent='固定紀錄示範';menu.append(' ',demo);}menu.append(list);
+ menu.append(heading,lab,' ',music);if(reviewEnabled){const demo=document.createElement('a');demo.href='review/?v=review3b';demo.className='scenario-lab-link';demo.textContent='固定紀錄示範';menu.append(' ',demo);}menu.append(list);
  $('#content').append(menu);
  heading.focus();
  try {

@@ -52,7 +52,7 @@
   return base;
  }
  function derive(f){
-  const all=events(f).filter(e=>e.time>=20&&e.time<f.duration-10&&e.type!=='arrival');
+  const all=events(f).filter(e=>e.time>=20&&e.time<=f.duration&&e.type!=='arrival');
   const gap=Math.min(220,Math.max(60,f.duration*.14)),chosen=[];
   // Prefer evidence-rich events, then spread questions across the replay.
   for(const e of [...all].sort((a,b)=>(priority[b.type]||0)-(priority[a.type]||0)||a.time-b.time)){
