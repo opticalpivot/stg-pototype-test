@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#192021"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>本陣軍報 · 戰場引擎</title>
-<link rel="stylesheet" href="interlude.css?v=info1"><link rel="stylesheet" href="info-board.css?v=compact2"><style>
+<link rel="stylesheet" href="interlude.css?v=info1"><link rel="stylesheet" href="info-board.css?v=themed1"><link rel="stylesheet" href="themed-controls.css?v=themed1"><style>
 :root{--ink:#e6dcc6;--gold:#edca86;--line:#72694f;--panel:rgba(24,31,30,.93)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -543,6 +543,11 @@ body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
 <canvas id="map" aria-label="軍議地圖"></canvas>
 <div id="info-left-surface" aria-hidden="true" hidden></div>
 <button id="map-zoom-reset" type="button" aria-label="回到整幅地圖" title="回到整幅地圖" hidden></button>
+<div id="map-zoom-tools" role="group" aria-label="地圖縮放" hidden>
+<button type="button" id="map-zoom-out" aria-label="縮小地圖" title="縮小地圖"></button>
+<button type="button" id="map-zoom-in" aria-label="放大地圖" title="放大地圖"></button>
+<button type="button" id="map-zoom-fit" aria-label="回到整幅地圖" title="回到整幅地圖"></button>
+</div>
 <div id="landmark-tooltip" role="tooltip" hidden></div>
 
 <div id="clock"><div id="battle-caption" hidden></div><button id="info-report" type="button" aria-controls="reports" aria-expanded="true" hidden>軍報 ▴</button><button id="pause-pill" type="button"></button><button id="advance" class="primary" type="button"></button><button id="auto-scout" type="button" aria-pressed="false"></button><button id="mapmode" type="button" hidden>✕ 返回</button><div id="hint" role="status"><span id="hint-text"></span><button id="reform" type="button" hidden>♻ 整隊（保留80%）</button><button id="end-chip" type="button" hidden>⚑ 戰事結束・開啟結果</button></div></div>
@@ -685,7 +690,17 @@ function cameraContains(p){const c=view.clip;return !!c&&p.x>=c.x&&p.x<=c.x+c.w&
 function cameraInputEnabled(){return !!mapCamera.base&&!!game&&!game.over&&!game.reveal&&eventFocus.phase==='idle'&&!mapCamera.returning&&$('#sheet').hidden&&$('#start-card').hidden&&!avgOpen();}
 function cameraControls(){
   const shown=!!mapCamera.base&&mapCamera.zoom>1.001&&!!game&&!game.over&&!game.reveal&&eventFocus.phase==='idle'&&!mapCamera.returning;
-  const reset=$('#map-zoom-reset');reset.hidden=!shown;
+  const reset=$('#map-zoom-reset'),themed=themedControls(),tools=$('#map-zoom-tools');
+  reset.hidden=themed||!shown;
+  const showTools=themed&&cameraInputEnabled();
+  tools.hidden=!showTools;
+  if(showTools){
+    const c=mapCamera.base.clip;
+    tools.style.right=(view.w-c.x-c.w+7)+'px';tools.style.top=(c.y+7)+'px';
+    $('#map-zoom-out').disabled=mapCamera.zoom<=1.001;
+    $('#map-zoom-in').disabled=mapCamera.zoom>=MAP_ZOOM_MAX-.001;
+    $('#map-zoom-fit').disabled=mapCamera.zoom<=1.001;
+  }
   document.body.toggleAttribute('data-map-zoomed',shown);
   if(shown){const c=mapCamera.base.clip;reset.textContent='↺ '+mapCamera.zoom.toFixed(1)+'×';reset.style.right=(view.w-c.x-c.w+7)+'px';reset.style.top=(c.y+7)+'px';}
 }
@@ -988,7 +1003,7 @@ function renderReports() {
   }
   list.scrollTop=info?(histOpen&&infoHistory===histOpen?previousTop:0):grouped&&histOpen&&!atBottom?previousTop:list.scrollHeight;
   infoHistory=info?histOpen:null;
-  $('#feed').dataset.hist=histOpen?'1':'';$('#rep-toggle').textContent=histOpen?'✕ 關閉':'☰ 履歷';
+  $('#feed').dataset.hist=histOpen?'1':'';setThemedButton($('#rep-toggle'),histOpen?'cancel':'history',histOpen?'關閉':'履歷',histOpen?'✕ 關閉':'☰ 履歷');
   $('#rep-toggle').setAttribute('aria-expanded',String(histOpen));
   if((mapMode==='mini'||dialogueBoard())&&!game.reveal&&game.briefings[0])feed.seenId=game.briefings[0].id;
   updateInfoReport();   // what is on screen counts as read
@@ -3376,6 +3391,46 @@ const COMPACT_STATUS={
  returned:'<path d="M3 10h13m-8-5-5 5 5 5m8-5v8h5"/>',
  unknown:'<path d="M8 8a4 4 0 1 1 6 3c-2 1-2 3-2 4m0 3v1"/>'
 };
+// Stable symbols have a shared silhouette; only the material is scenario-specific.
+const THEMED_CONTROL_ICONS={
+  ...COMPACT_STATUS,
+  single:'<path d="M3 12h14m-5-5 5 5-5 5"/><circle cx="21" cy="12" r="1"/>',
+  play:'<path d="M7 4l13 8-13 8z" fill="black" stroke="none"/>',
+  pause:'<path d="M8 5v14M16 5v14" stroke-width="5"/>',
+  scout:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+  gear:'<circle cx="12" cy="12" r="5"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/>',
+  report:'<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h6M9 12h6M9 17h6"/>',
+  history:'<path d="M4 5h16M4 12h16M4 19h16"/>',
+  plus:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/>',
+  minus:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/>',
+  fit:'<path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>',
+  cancel:'<path d="m5 5 14 14M19 5 5 19"/>'
+};
+function themedControls(){return document.body.dataset.campaignTheme==='manzikert-1071'&&infoBoard();}
+function themedIcon(key) {
+  const el=document.createElement('span');
+  el.className='themed-icon';el.dataset.symbol=key;el.setAttribute('aria-hidden','true');
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">'+THEMED_CONTROL_ICONS[key]+'</svg>';
+  el.style.setProperty('--symbol-mask','url("data:image/svg+xml,'+encodeURIComponent(svg)+'")');
+  return el;
+}
+function setThemedButton(el,key,label,fallback=label){
+  if(!themedControls()){if(el.dataset.themedLabel){delete el.dataset.themedLabel;delete el.dataset.symbol;el.replaceChildren(document.createTextNode(fallback));}else setTxt(el,fallback);return;}
+  const signature=key+'|'+label;if(el.dataset.themedLabel===signature)return;
+  el.dataset.themedLabel=signature;el.dataset.symbol=key;
+  el.replaceChildren(themedIcon(key),document.createTextNode(label));
+}
+function actionIcon(el,label){
+  const match=[
+    [/^(?:➜ )?(?:排入)?前往/,'moving'],[/^(?:🛡 )?固守/,'holding'],[/^(?:↩ )?脫戰/,'withdrawing'],
+    [/^整隊/,'regroup'],[/^↻ 循環偵查/,'repeat'],[/^① 單次偵查/,'single'],[/^⌖ 蹲點/,'ambush'],
+    [/^停止循環/,'cancel'],[/^🎯 精確/,'ambush'],[/^✕/,'cancel'],[/^▶ /,'play'],[/^撤銷計畫/,'withdrawing'],
+    [/^💡 建議選點/,'scout']
+  ].find(([rx])=>rx.test(label));
+  if(match){const text=label.replace(/^(?:➜|🛡|↩|↻|①|⌖|🎯|▶|💡|✕)\s*/u,'')||'取消';setThemedButton(el,match[1],text,label);}
+  else setTxt(el,label);
+}
+function strengthLabel(u,known,full){return (known?Math.max(0,Math.round(u.n)):'？')+'/'+Math.max(0,Math.round(full));}
 const compactImageWatches=new WeakSet();
 function compactStatusKey(st){
   if(st.marker?.includes('返營待發'))return 'returned';
@@ -3399,14 +3454,15 @@ function renderCompactPiece(canvas,id,isScout){
   c.closePath();c.fill();
 }
 function renderCompactRoster(b,u,st,id,isScout){
-  const ico=b.children[1],meter=b.children[2],canvas=b.children[3],key=compactStatusKey(st);
-  if(ico.dataset.iconKey!==key){
-    ico.dataset.iconKey=key;ico.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+COMPACT_STATUS[key]+'</svg>';
+  const ico=b.children[1],meter=b.children[2],canvas=b.children[3],value=b.children[4],key=compactStatusKey(st),themed=themedControls(),iconKey=(themed?'tile:':'')+key;
+  if(ico.dataset.iconKey!==iconKey){
+    ico.dataset.iconKey=iconKey;if(themed)ico.replaceChildren(themedIcon(key));else ico.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+COMPACT_STATUS[key]+'</svg>';
   }
   ico.classList.remove('px');ico.style.backgroundImage='';delete ico.dataset.bg;ico.title=st.label;
   canvas.hidden=false;renderCompactPiece(canvas,id,isScout);
   const known=!!u&&strengthKnown(u),fraction=known?markerInfo(u,false).frac:0;
-  meter.hidden=isScout;meter.toggleAttribute('data-unknown',!known);
+  meter.hidden=isScout;meter.toggleAttribute('data-unknown',!known);value.hidden=!themed||isScout;
+  if(themed&&!isScout){const full=(game.startN&&game.startN[id])||u?.initialN||0;setTxt(value,strengthLabel(u,known,full));value.title=known?'目前／初始兵力（最後回報）':'目前兵力未知／初始兵力';}
   if(!isScout){
     setTxt(meter,'');meter.style.setProperty('--compact-progress',(100*fraction)+'%');
     meter.title=known?'最後回報：約 '+compactReportNumber(u.n)+' 人（開局兵力 '+Math.round(fraction*100)+'%）':'兵力未知，等候軍報';
@@ -3416,6 +3472,7 @@ function renderCompactRoster(b,u,st,id,isScout){
 
 function refresh() {
   if(!game)return;
+  document.body.toggleAttribute('data-themed-controls',themedControls());
   renderMissionStatus();
   const units=Object.values(game.own[0]).sort((a,b)=>Number(a.scout)-Number(b.scout)),troops=units.filter(u=>!u.scout);
   if(!units.some(u=>u.id===selected))selected=troops[0]?.id||'p1';
@@ -3429,7 +3486,8 @@ function refresh() {
       const number=document.createElement('span'),commander=document.createElement('span');
       commander.className='commander';cn.append(number,commander);
       const piece=document.createElement('canvas');piece.className='compact-piece';piece.width=piece.height=48;piece.hidden=true;piece.setAttribute('aria-hidden','true');
-      b.append(cn,ci,cm,piece);b.onclick=()=>selectUnit(u.id);rail.append(b);
+      const value=document.createElement('span');value.className='compact-value';value.hidden=true;
+      b.append(cn,ci,cm,piece,value);b.onclick=()=>selectUnit(u.id);rail.append(b);
     }
     if(typeof layout==='function'&&view.w)layout();   // the roster may need another row
   }
@@ -3443,17 +3501,17 @@ function refresh() {
     setTxt(b.children[0].children[0],label);
     setTxt(b.children[0].children[1],commander?' '+commander:'');
     if(infoBoard()){renderCompactRoster(b,u,st,id,isScout);}
-    else{b.children[3].hidden=true;b.children[2].hidden=false;delete b.children[1].dataset.iconKey;
+    else{b.children[3].hidden=true;b.children[4].hidden=true;b.children[2].hidden=false;delete b.children[1].dataset.iconKey;
     const ic=theme().icon(st),bg=ic.img?'url('+ic.img+')':'';setTxt(b.children[1],ic.text||'');if(b.children[1].dataset.bg!==bg){b.children[1].dataset.bg=bg;b.children[1].style.backgroundImage=bg;}b.children[1].classList.toggle('px',!!ic.img);
     setTxt(b.children[2],isScout?(st.marker||'斥候'):u&&u.n>0?(theme().strengthText?theme().strengthText(u,strengthKnown(u)):(strengthKnown(u)?Math.ceil(u.n)+'人':'？')):'—');
     }
-    b.title=st.label+(infoBoard()&&!isScout?'；'+b.children[2].title:'');b.setAttribute('aria-label',name(id)+'，'+b.title);
+    b.title=st.label+(infoBoard()&&!isScout?'；'+b.children[2].title+(themedControls()?'；'+b.children[4].textContent:''):'');b.setAttribute('aria-label',name(id)+'，'+b.title);
   }
   if(infoBoard()){const art=campaignFieldOptions.mapArt,texture=art?'url('+JSON.stringify(art)+')':'none';if(document.body.style.getPropertyValue('--compact-texture')!==texture)document.body.style.setProperty('--compact-texture',texture);}
   refreshPill();
-  {const a=$('#auto-scout');a.disabled=game.over||game.reveal;a.setAttribute('aria-pressed',String(!!game.autoScout));a.dataset.mode=game.autoScout?'auto':'manual';a.textContent=game.autoScout?'使用手動斥候':'開啟自動斥候';}
+  {const a=$('#auto-scout');a.disabled=game.over||game.reveal;a.setAttribute('aria-pressed',String(!!game.autoScout));a.dataset.mode=game.autoScout?'auto':'manual';setThemedButton(a,'scout','自動斥候',game.autoScout?'使用手動斥候':'開啟自動斥候');if(themedControls())a.setAttribute('aria-label','自動斥候');else a.removeAttribute('aria-label');}
   const planned=Object.keys(plans).length;
-  $('#advance').disabled=game.over||game.reveal;$('#advance').textContent=game.paused?'▶ 繼續'+(planned?' ·'+planned:''):'⏸ 暫停';$('#advance').dataset.state=game.paused?'paused':'running';
+  $('#advance').disabled=game.over||game.reveal;setThemedButton($('#advance'),game.paused?'play':'pause',game.paused?'繼續'+(planned?' ·'+planned:''):'暫停',game.paused?'▶ 繼續'+(planned?' ·'+planned:''):'⏸ 暫停');setThemedButton($('#gear'),'gear','','⚙');$('#advance').dataset.state=game.paused?'paused':'running';
   let hint='';
   if(!game.over&&!game.reveal){
     if(game.pauseReason)hint=game.pauseReason;
@@ -3475,7 +3533,7 @@ function refresh() {
   renderBubble();renderCmdbar();
   const mini=mapMode==='mini'&&!game.reveal;
   $('#feed').hidden=!mini&&!dialogueBoard();document.body.dataset.view=game.reveal?'big':mapMode;
-  refreshModeButton();
+  refreshModeButton();cameraControls();
 }
 // There is no free "big map" switch: the large map only appears for 精確位置, and this button leaves it.
 function refreshModeButton() {
@@ -3521,7 +3579,7 @@ function renderCmdbar() {
   if(bar.dataset.key===key)return;
   bar.dataset.key=key;bar.replaceChildren();
   const cap=document.createElement('div'),row=document.createElement('div');cap.className='cap';row.className='row';
-  const add=(text,fn,cls)=>{const b=document.createElement('button');b.type='button';b.textContent=text;if(cls)b.className=cls;b.onclick=fn;row.append(b);return b;};
+  const add=(text,fn,cls)=>{const b=document.createElement('button');b.type='button';actionIcon(b,text);if(cls)b.className=cls;b.onclick=fn;row.append(b);return b;};
   if(reform&&dialogueBoard()){
     cap.textContent=short(selected)+'：已返營，等待整隊。';
     const button=add('整隊（保留八成）',()=>{
@@ -4471,6 +4529,16 @@ canvas.addEventListener('click',event=>{
   mapTap(x,y);
 });
 $('#map-zoom-reset').onclick=()=>{if(cameraInputEnabled()){cancelCameraGesture();resetMapCamera();}};
+for(const [id,key,step] of [['map-zoom-out','minus',-1],['map-zoom-in','plus',1],['map-zoom-fit','fit',0]]){
+  const button=$('#'+id);button.append(themedIcon(key));
+  button.onclick=()=>{
+    if(!themedControls()||!cameraInputEnabled())return;
+    cancelCameraGesture();
+    if(!step){resetMapCamera();return;}
+    const c=mapCamera.base.clip,p={x:c.x+c.w/2,y:c.y+c.h/2};
+    cameraTransform(p,p,mapCamera.zoom*Math.pow(1.25,step));
+  };
+}
 $('#advance').onclick=togglePlay;$('#auto-scout').onclick=toggleAutoScout;
 for(const b of document.querySelectorAll('[data-style-id]'))b.onclick=()=>setStyle(b.dataset.styleId);
 $('#rep-toggle').onclick=()=>{histOpen=!histOpen;renderReports();};
@@ -4528,7 +4596,7 @@ function frame(t) {
     while(simulationRemainder>=.1&&!game.over&&!game.paused){simulationRemainder-=.1;step(.1);}
   }else simulationRemainder=0;
   tickSpeech(elapsed);
-  eventFocusTick(t);
+  eventFocusTick(t);if(themedControls())cameraControls();
   updateContinueReminder(t);
   if(dirty&&(t-lastRefresh>=120||game.paused||game.over)){dirty=false;lastRefresh=t;refresh();}   // ~8 DOM refreshes a second while time runs
   draw();requestAnimationFrame(frame);
@@ -4547,7 +4615,7 @@ function updateInfoReport(){
   const unread=entries.filter(e=>e.id>infoReportSeen).length;
   const urgent=!!(game.paused&&feed.pauseId&&entries.some(e=>e.id===feed.pauseId&&e.important));
   document.body.dataset.infoOpen=infoReportOpen?'1':'0';
-  button.textContent=(urgent?'！':'')+'軍報'+(!infoReportOpen&&unread?' '+Math.min(99,unread):'')+(infoReportOpen?' ▴':' ▾');
+  const label=(urgent?'！':'')+'軍報'+(!infoReportOpen&&unread?' '+Math.min(99,unread):'')+(infoReportOpen?' ▴':' ▾');setThemedButton(button,'report',label);
   button.dataset.urgent=urgent?'1':'0';button.setAttribute('aria-expanded',String(infoReportOpen));
 }
 $('#info-report').onclick=()=>{infoReportOpen=!infoReportOpen;updateInfoReport();};
@@ -4697,7 +4765,7 @@ renderBubble=function(){
     bubble.dataset.desktopKey=key;bubble.dataset.kind='desktop';bubble.replaceChildren();
     const cap=document.createElement('div'),row=document.createElement('div');cap.className='cap';row.className='row';
     renderRouteCaption(cap,draft?short(selected)+' → '+draft.label:'計畫已擬：'+short(selected)+' → '+pending.label+(pending.routeMode==='direct'?'（直線）':''),!!draft&&!scout);
-    const add=(label,fn,primary,task)=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(primary)b.className='primary';if(task)b.dataset.task=task;b.onclick=e=>{e.stopPropagation();fn();};row.append(b);};
+    const add=(label,fn,primary,task)=>{const b=document.createElement('button');b.type='button';actionIcon(b,label);if(primary)b.className='primary';if(task)b.dataset.task=task;b.onclick=e=>{e.stopPropagation();fn();};row.append(b);};
     if(draft){
       for(const [label,task] of scout?SCOUT_ORDERS:[['➜ 排入前往','移動'],['🛡 固守','固守'],['↩ 脫戰','脫離戰鬥']])add(label,()=>sendDraft(task),task===(scout?DEFAULT_SCOUT_ORDER:'移動'),task);
       if(scout&&scoutLoop(selected))add('停止循環',()=>{stopScoutLoop(selected);setDraft(null);});
