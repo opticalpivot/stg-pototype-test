@@ -26,7 +26,7 @@ li.on{opacity:1;font-weight:600}
 <p>按下方按鈕切換情境。平時、交戰、AVG 是同一段旋律（一輪約 48 秒），切換時只有樂器淡入淡出；小遊戲是另一首（約 29 秒），每次進入從頭播。</p>
 <div class="styles" role="group" aria-label="版本">
 <button data-style="soft" aria-pressed="true">柔和版</button>
-<button data-style="retro" aria-pressed="false">復古版</button>
+<button data-style="retro" aria-pressed="false">SFC 風</button>
 </div>
 <div class="states" id="states"></div>
 <button id="stop" disabled>停止</button>
@@ -39,7 +39,7 @@ li.on{opacity:1;font-weight:600}
 (() => {
 'use strict';
 const BASES = {soft:'nagakute/', retro:'nagakute-retro/'}, FADE = 1.2;
-const NAMES = {harmony:'和聲（箏、低音）', melody:'主旋律（笛、鼓）', war:'交戰（大太鼓）', mini:'小遊戲曲'};
+const NAMES = {harmony:'和聲（箏、低音）', melody:'主旋律（笛、鼓）', war:'大太鼓', low:'bass 旋律', mini:'小遊戲曲'};
 // Decoding at 24 kHz keeps the unpacked audio small in memory.
 const DECODE_RATE = 24000;
 const $ = id => document.getElementById(id);

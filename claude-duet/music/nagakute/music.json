@@ -18,6 +18,11 @@
    "loopEnd": 48.5,
    "restart": false
   },
+  "low": {
+   "file": "low.mp3",
+   "loopEnd": 48.5,
+   "restart": false
+  },
   "mini": {
    "file": "mini.mp3",
    "loopEnd": 29.59090625,
@@ -33,10 +38,18 @@
    }
   },
   "battle": {
-   "label": "交戰",
+   "label": "交戰 A（笛收小）",
    "gains": {
-    "harmony": 0.8,
-    "melody": 0.65,
+    "harmony": 0.85,
+    "melody": 0.3,
+    "war": 1
+   }
+  },
+  "bass": {
+   "label": "交戰 B（換 bass）",
+   "gains": {
+    "harmony": 0.85,
+    "low": 1,
     "war": 1
    }
   },
