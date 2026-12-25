@@ -1,0 +1,41 @@
+/* Weathered Byzantine gold mosaic-inspired theme; mineral pigments and quiet type panels. Scoped to Manzikert. */
+body[data-campaign-theme="manzikert-1071"]{--panel:#293237;--command-backdrop:#293237;--gold:#d6c18e;--mosaic:url("mosaic.webp");--m-ink:#eee8d7;--m-border:#ae996d;background:#282e33;color:var(--m-ink);font-family:"Noto Serif TC",Georgia,serif}
+body[data-campaign-theme="manzikert-1071"] :is(#clock,#feed,#reports,#sheet,#command-dock,#cmdbar,#rail,#adjbox,#dlg,#strip,#bubble,#end-card,#replay-top,#replay-side,#replay-events,#desktop-tools,#mission-status,#hint-text,#landmark-tooltip,#log,#ledger,#start-card,#toast,.avg-box,.karin-script,header,dialog,.avg-card,.avg-panel,.avg-map-cap,.finish){
+ background:linear-gradient(#283237e0,#283237e0),var(--mosaic) center/520px auto!important;color:var(--m-ink)!important;border:1px solid var(--m-border)!important;border-radius:2px!important;box-shadow:inset 0 0 0 2px #ad936829!important;text-shadow:none!important
+}
+body[data-campaign-theme="manzikert-1071"] :is(#feed,#reports,#sheet,#adjbox,#replay-events,.avg-box,.karin-script,header,#replay-top){border-top:2px solid #ae996d!important;}
+body[data-campaign-theme="manzikert-1071"] :is(#stage-name,#adj-name,#adj-text,#dlg-name,#dlg-text,#dlg-meta,#dlg-nav,#sheet small,#sheet p,#sheet summary,#sheet h3,#log p,.order-row strong,.empty,#replay-time,#replay-scouts,#end-text,#mission-status,#cmdbar .cap,#cmdbar .route-caption,#cmdbar .route-cap,#desktop-help,.rep-t,.rep-b,.cap,.avg-text,.avg-prompt,.karin-name,.karin-cue,.karin-speech,#reports::before){color:var(--m-ink)!important;text-shadow:none!important}
+body[data-campaign-theme="manzikert-1071"] :is(button:not(:where(#advance[data-reminder="gold"])),select,.file-button,.chip,.avg-btn,.avg-choice){background:#465158!important;color:#eee8d7!important;border:1px solid #a18d66!important;border-radius:2px!important;box-shadow:none!important;text-shadow:none!important}
+body[data-campaign-theme="manzikert-1071"] :is(button.primary:not(:where(#advance[data-reminder="gold"])),button.active:not(:where(#advance[data-reminder="gold"])),.chip.active,#start-replay,#rep-toggle,#pause-pill[data-phase="running"],.avg-choice:hover){background:#d1bd91!important;color:#242b2e!important;border-color:#cdb98e!important}
+body[data-campaign-theme="manzikert-1071"] :is(#phase,#pause-pill[data-phase="paused"],.avg-name){background:#614a43!important;color:#f0e8d7!important}
+body[data-campaign-theme="manzikert-1071"] .chip :is(.cm,.ci,.cn){color:inherit!important;opacity:1}
+body[data-campaign-theme="manzikert-1071"] .rep{background:#3c4952!important;color:#eee8d7!important;border-left-color:#b49c70!important}
+body[data-campaign-theme="manzikert-1071"] .rep.urgent{border-left-color:#bb8b77!important}
+body[data-campaign-theme="manzikert-1071"] #bubble::after{background:#303b43;border-color:#b49c70}
+body[data-campaign-theme="manzikert-1071"] #adj-pt{background-color:transparent!important;background-size:contain!important;background-repeat:no-repeat!important;border-radius:0!important;box-shadow:none!important}
+body[data-campaign-theme="manzikert-1071"] button:focus-visible{outline:3px solid #d2c7a7!important}
+body[data-campaign-theme="manzikert-1071"] .avg-bg{filter:none!important}
+body[data-campaign-theme="manzikert-1071"] .avg .avg-ch img{border:none!important;box-shadow:none!important;filter:none!important}
+body[data-campaign-theme="manzikert-1071"] :is(.avg-choices,.karin-choices){background:#303b43ee!important}
+body[data-campaign-theme="manzikert-1071"] :is(.karin-choices button:hover,.avg-choices button:hover){background:#d1bd91!important;color:#242b2e!important}
+body[data-campaign-theme="manzikert-1071"] :is(#replay-bar,.avg-stage){background-color:transparent!important}
+body[data-campaign-theme="manzikert-1071"] #karin-avg [data-status]{color:#eee8d7!important;background:#42545b!important;border-color:#b49c70!important}
+body[data-campaign-theme="manzikert-1071"] #karin-avg[data-paused=true] [data-status]{color:#eee8d7!important;background:#614a43!important;border-color:#b8957c!important}
+body[data-info-board][data-campaign][data-campaign-theme="manzikert-1071"] #command-dock #karin-launch{
+ --ka-base:#46535b;--ka-ink:#eee8d7;--ka-rule:#ae996d;--ka-pattern:linear-gradient(90deg,#29343ad9,#40505bc9),var(--mosaic);
+ background:var(--ka-pattern) center/310px auto!important;border:1px solid var(--ka-rule)!important;color:var(--ka-ink)!important;
+}
+body[data-info-board][data-campaign][data-campaign-theme="manzikert-1071"] #command-dock #karin-launch .karin-caption{background:transparent!important;color:#eee8d7!important}
+
+body[data-campaign-theme="manzikert-1071"] :is(#info-report[data-urgent="1"],#advance[data-reminder="gold"]){background:#715044!important;color:#f0e8d7!important;border-color:#d0ba98!important}
+body[data-campaign-theme="manzikert-1071"] :is(#mission-status::before,.commander,#battle-caption){color:#e1ceaa!important}
+body[data-campaign-theme="manzikert-1071"] #rail .chip.active :is(.cn,.cm,.ci,.commander){color:#242b2e!important}
+body[data-campaign-theme="manzikert-1071"][data-board="dialogue"] #clock > #mission-status::before{color:#e2d2b0!important}
+body[data-campaign-theme="manzikert-1071"] .commander,body[data-campaign-theme="manzikert-1071"] #battle-caption{color:#e1ceaa!important}
+
+body[data-campaign-theme="manzikert-1071"] #adj-text mark.speech-report{background:#d2bd90;color:#252c31;font-weight:650}
+body[data-campaign-theme="manzikert-1071"] #adj-text mark.speech-urgent{background:#655047;color:#eee8d7;font-weight:750}
+body[data-campaign-theme="manzikert-1071"] #karin-avg{box-shadow:0 8px 40px #171b2066!important;border-color:#ae996d!important}
+body[data-campaign-theme="manzikert-1071"] #karin-avg header{border-color:#ae996d!important}
+body[data-campaign-theme="manzikert-1071"] #feed #reports .rep.urgent{outline-color:#bc9681!important;border-color:#bc9681!important;border-left:3px solid #bc9681!important}
+body[data-campaign-theme="manzikert-1071"] #karin-launch [data-fresh]{background:#a77554!important;color:#fff4df!important;border-color:#bfad8e!important}
