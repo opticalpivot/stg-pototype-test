@@ -1,26 +1,26 @@
 {
  "id": "sudomer-1420",
- "bpm": 76,
+ "bpm": 92,
  "loopStart": 0.5,
  "stems": {
   "harmony": {
    "file": "harmony.mp3",
-   "loopEnd": 51.0263125,
+   "loopEnd": 47.45653125,
    "restart": false
   },
   "melody": {
    "file": "melody.mp3",
-   "loopEnd": 51.0263125,
+   "loopEnd": 47.45653125,
    "restart": false
   },
   "war": {
    "file": "war.mp3",
-   "loopEnd": 51.0263125,
+   "loopEnd": 47.45653125,
    "restart": false
   },
   "mini": {
    "file": "mini.mp3",
-   "loopEnd": 28.32609375,
+   "loopEnd": 29.3,
    "restart": true
   }
  },
