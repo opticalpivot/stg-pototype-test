@@ -368,10 +368,10 @@
             }
           ]
         },
-        "moveHand": "scenarios/nagakute/art/survey-hand.webp",
+        "moveHand": "scenarios/nagakute/art/karin-hand.webp",
         "moveHandAnchor": [
-          0.015,
-          0.035
+          0.0194,
+          0.0235
         ],
         "adjutant": "nagakute",
         "speed": 3,

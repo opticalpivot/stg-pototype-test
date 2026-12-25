@@ -1,7 +1,10 @@
 'use strict';
 const pick=document.querySelector('#lab-pick'), start=document.querySelector('#lab-start');
 const status=document.querySelector('#lab-status'), resume=document.querySelector('#lab-resume');
-const content=new Map(), base=new URL('../',location.href);
+const content=new Map(), base=new URL('../',location.href), music=new Map();
+CampaignMusic.root(new URL('music/',base).href);
+CampaignMusic.watch(window);
+document.body.dataset.phase='lab';
 const cards=[], games=new Map();
 let lastFocus=null;
 let paused=false;
@@ -45,7 +48,8 @@ async function loadGames(){
 }
 async function build(){
  await loadGames();
- const catalog=await read('scenarios/catalog.json?v=jianbi1');
+ const catalog=await read('scenarios/catalog.json?v=music5');
+ for(const item of catalog)music.set(item.id,item.music);
  const options=catalog.filter(item=>item.interludes);
  const batches=await Promise.allSettled(options.map(item=>read(item.interludes)));
  const themes=new Map(await Promise.all(options.map(async item=>{
@@ -89,8 +93,9 @@ function run(key,from){
  const meta={title:chapter?.title??game.title,portrait:scene.characters[scene.lead].image,background:scene.background};
  const shared={affinity:50,applied:new Set(),update:()=>{}};
  const entry=chapter?{title:chapter.title,delay:0,mount:(surface,api)=>BattleAvgMount(scene,chapter,next??null,shared,surface,api)}
-   :window[game.global].entry({delay:0,background:meta.background,portrait:meta.portrait,isBattleRunning:()=>!paused});
+   :{...window[game.global].entry({delay:0,background:meta.background,portrait:meta.portrait,isBattleRunning:()=>!paused}),kind:'mini'};
  host.configure(meta,[entry]);
+ CampaignMusic.use(music.get(scenario));
  if(chapter&&scene.affection){
   const meter=document.createElement('meter'), label=document.createElement('span');
   meter.min=0;meter.max=100;meter.value=50;meter.setAttribute('aria-label','夏凜好感度');

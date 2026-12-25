@@ -3,7 +3,8 @@
 (function(root){
 'use strict';
 const FADE=1.2, DECODE_RATE=24000, KEY='stg-music';
-const BASE={sfc:id=>'music/'+id+'-sfc/',soft:id=>'music/'+id+'/'};
+let dir='music/';   // pages in a subfolder point this elsewhere
+const BASE={sfc:id=>dir+id+'-sfc/',soft:id=>dir+id+'/'};
 let prefs={on:true,style:'sfc',volume:70};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch{}
 if(!BASE[prefs.style])prefs.style='sfc';
@@ -15,6 +16,7 @@ function wanted(){
  const phase=document.body.dataset.phase;
  if(!id||!phase||phase==='select')return null;
  if(phase==='battle')return panel==='mini'?'mini':panel?'avg':combat?'battle':'calm';
+ if(phase==='lab')return panel==='mini'?'mini':panel?'avg':null;   // test lab: only while something is open
  return phase==='replay'?'calm':'avg';
 }
 function stop(){
@@ -105,7 +107,12 @@ document.addEventListener('visibilitychange',()=>{if(context)document.hidden?con
 unlock(document);
 
 root.CampaignMusic={
- use(next){id=next||null;combat=false;panel=null;loadingKey='';if(!id){stop();set=null;}update();},
+ use(next){
+  id=next||null;combat=false;panel=null;loadingKey='';
+  if(!id||set&&!set.key.startsWith(id+'/')){stop();set=null;}   // never carry one scenario's music into another
+  update();
+ },
+ root(path){dir=path;},
  watch(battle){
   combat=false;panel=null;unlock(battle);controls(battle.document);
   battle.addEventListener('dispatch-battle-combat',({detail})=>{combat=!!detail.active;update();});

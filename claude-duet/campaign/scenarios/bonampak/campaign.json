@@ -389,10 +389,10 @@
             }
           ]
         },
-        "moveHand": "scenarios/bonampak/art/hand.webp",
+        "moveHand": "scenarios/bonampak/art/karin-hand.webp",
         "moveHandAnchor": [
-          0.861,
-          0.222
+          0.9827,
+          0.0293
         ],
         "adjutantName": "札記書記 伊希 (夏凜)",
         "portrait": "scenarios/bonampak/portraits/karin.webp",

@@ -392,7 +392,7 @@
         "uiStyle": "bohemian",
         "mapArt": "scenarios/manzikert-1071/art/battle-map-v2.webp",
         "mapArtMode": "illustration",
-        "moveHand": "scenarios/manzikert-1071/art/hand.webp",
+        "moveHand": "scenarios/manzikert-1071/art/karin-hand.webp",
         "adjutantName": "軍務書記 卡琳娜 (夏凜)",
         "portrait": "scenarios/manzikert-1071/portraits/karin.webp",
         "speed": 3,
@@ -448,8 +448,8 @@
         },
         "battleIcons": "scenarios/manzikert-1071/art/battle-icons.webp",
         "moveHandAnchor": [
-          0.025,
-          0.04
+          0.0214,
+          0.0267
         ],
         "depthArt": {
           "gloss": "mosaic",
