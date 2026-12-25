@@ -875,10 +875,10 @@
         "mapArt": "scenarios/sudomer-1420/art/board-ink-v2.webp",
         "pieces": "scenarios/sudomer-1420/art/pieces-v2.webp",
         "mapSprites": "scenarios/sudomer-1420/art/map-sprites.webp",
-        "moveHand": "scenarios/sudomer-1420/art/hand-ink.webp",
+        "moveHand": "scenarios/sudomer-1420/art/karin-hand.webp",
         "moveHandAnchor": [
-          0.0717,
-          0.0677
+          0.0187,
+          0.0236
         ],
         "depthArt": {
           "gloss": "bohemian",

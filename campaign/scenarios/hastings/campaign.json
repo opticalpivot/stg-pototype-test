@@ -384,10 +384,10 @@
         "uiStyle": "bohemian",
         "mapArt": "scenarios/hastings/art/battle-map-v2.webp",
         "mapArtMode": "illustration",
-        "moveHand": "scenarios/hastings/art/hand.webp",
+        "moveHand": "scenarios/hastings/art/karin-hand.webp",
         "moveHandAnchor": [
-          0.045,
-          0.11
+          0.0209,
+          0.021
         ],
         "adjutantName": "軍務書記 卡琳 (夏凜)",
         "portrait": "scenarios/hastings/portraits/karin.webp",

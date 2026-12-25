@@ -401,7 +401,7 @@
         "uiStyle": "song-ink",
         "mapArt": "scenarios/diaoyucheng-1259/art/map-jianbi.webp",
         "mapArtMode": "illustration",
-        "moveHand": "scenarios/diaoyucheng-1259/art/hand.webp",
+        "moveHand": "scenarios/diaoyucheng-1259/art/karin-hand.webp",
         "adjutantName": "軍務書記 阿凜 (夏凜)",
         "portrait": "scenarios/diaoyucheng-1259/portraits/karin.webp",
         "speed": 3,
@@ -410,8 +410,8 @@
         "pieces": "scenarios/diaoyucheng-1259/art/pieces.webp",
         "battleIcons": "scenarios/diaoyucheng-1259/art/icons.webp",
         "moveHandAnchor": [
-          0.089,
-          0.070
+          0.0226,
+          0.021
         ],
         "depthArt": {
           "gloss": "song-ink",

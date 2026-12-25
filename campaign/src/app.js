@@ -30,7 +30,7 @@ function renderStage(){
   frame.id='battle-frame';
   frame.title='戰場：'+map.name;
   frame.style.visibility='hidden';
-  frame.src='../battle/index.html?v=music3';
+  frame.src='../battle/index.html?v=karinhand1';
   readyTimer=setTimeout(()=>{if(currentEpoch===epoch)showError('戰場載入逾時，請重新開始。');},15000);
   frame.addEventListener('load',()=>{
    if(currentEpoch!==epoch)return;
@@ -135,7 +135,7 @@ async function showScenarios() {
  $('#content').append(menu);
  heading.focus();
  try {
-  catalog??=await readJSON('scenarios/catalog.json?v=jianbi1');
+  catalog??=await readJSON('scenarios/catalog.json?v=karinhand1');
   if(menuEpoch!==epoch)return;
   for(const item of catalog){
    const card=document.createElement('button');
@@ -158,7 +158,7 @@ async function loadScenario(item,list,menuEpoch,selected) {
  $('#phase').textContent='讀取劇本';
  try {
   let [config,maps,interludes]=await Promise.all([
-   readJSON(item.config),
+   readJSON(item.config+(item.config.includes('?')?'&':'?')+'v=karinhand1'),
    Promise.all(Object.entries(item.battlefields).map(async ([id,url])=>[id,await readJSON(url)])),
    item.interludes ? readJSON(item.interludes) : undefined
   ]);

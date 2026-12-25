@@ -158,7 +158,7 @@ async function loadScenario(item,list,menuEpoch,selected) {
  $('#phase').textContent='讀取劇本';
  try {
   let [config,maps,interludes]=await Promise.all([
-   readJSON(item.config),
+   readJSON(item.config+(item.config.includes('?')?'&':'?')+'v=karinhand1'),
    Promise.all(Object.entries(item.battlefields).map(async ([id,url])=>[id,await readJSON(url)])),
    item.interludes ? readJSON(item.interludes) : undefined
   ]);
