@@ -25,8 +25,8 @@ li.on{opacity:1;font-weight:600}
 <h1>長久手配樂試聽<small>（功能開發測試用）</small></h1>
 <p>按下方按鈕切換情境。平時、交戰、AVG 是同一段旋律（一輪約 48 秒），切換時只有樂器淡入淡出；小遊戲是另一首（約 29 秒），每次進入從頭播。</p>
 <div class="styles" role="group" aria-label="版本">
-<button data-style="soft" aria-pressed="true">柔和版</button>
-<button data-style="retro" aria-pressed="false">SFC 風</button>
+<button data-style="sfc" aria-pressed="true">SFC 風（預設）</button>
+<button data-style="soft" aria-pressed="false">柔和版</button>
 </div>
 <div class="states" id="states"></div>
 <button id="stop" disabled>停止</button>
@@ -38,12 +38,12 @@ li.on{opacity:1;font-weight:600}
 <script>
 (() => {
 'use strict';
-const BASES = {soft:'nagakute/', retro:'nagakute-retro/'}, FADE = 1.2;
+const BASES = {sfc:'nagakute-sfc/', soft:'nagakute/'}, FADE = 1.2;
 const NAMES = {harmony:'和聲（箏、低音）', melody:'主旋律（笛、鼓）', war:'交戰（大太鼓、bass）', mini:'小遊戲曲'};
 // Decoding at 24 kHz keeps the unpacked audio small in memory.
 const DECODE_RATE = 24000;
 const $ = id => document.getElementById(id);
-let data, buffers, context, master, nodes = null, state = null, style = 'soft', loading = false;
+let data, buffers, context, master, nodes = null, state = null, style = 'sfc', loading = false;
 const sets = {};
 
 // Each version is downloaded only when it is first picked.
