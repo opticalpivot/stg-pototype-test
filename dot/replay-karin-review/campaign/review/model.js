@@ -14,43 +14,78 @@
  const name=(f,id)=>f.units.find(u=>u.id===id)?.name||id;
  const choice=(label,reply)=>({label,reply});
  // Event analysis is independent of the UI. Text providers can later be replaced by per-scenario/affection packs.
+ function events(f){
+  const out=[],seen=new Set(),near=(a,b,d=33)=>Math.hypot(a.x-b.x,a.y-b.y)<=d;
+  const add=(key,e)=>{if(seen.has(key))return;seen.add(key);out.push(e);};
+  const troops=f.units.filter(u=>!u.scout),index=new Map(f.units.map((u,i)=>[u.id,i]));
+  let prev=null;
+  for(const [time,data] of f.samples){
+   const rows=troops.map(u=>{const k=index.get(u.id)*6;return {...u,x:data[k],y:data[k+1],n:data[k+2],flags:data[k+4],task:data[k+5]};});
+   for(const u of rows.filter(u=>u.side===0&&u.n>0)){
+    const prior=prev?.find(v=>v.id===u.id),foes=rows.filter(v=>v.side===1&&v.n>0&&!(v.flags&6)&&near(u,v));
+    if((u.flags&1)&&!(prior?.flags&1)){
+     const v=foes[0];add('combat:'+u.id,{time,type:'combat',focus:[u.id,...(v?[v.id]:[])],unit:u.id,text:'阿，'+u.name+'這裡已經打起來了呢。'});
+    }
+    if(u.flags&1){const enemies=foes.filter(v=>v.flags&1);for(let i=0;i<enemies.length;i++)for(let j=i+1;j<enemies.length;j++){
+     const a=enemies[i],b=enemies[j],ax=a.x-u.x,ay=a.y-u.y,bx=b.x-u.x,by=b.y-u.y,den=Math.hypot(ax,ay)*Math.hypot(bx,by);
+     if(den>0&&(ax*bx+ay*by)/den<-.25)add('flank:'+u.id,{time,type:'flank',focus:[u.id,a.id,b.id],unit:u.id,text:'咦，你看'+u.name+'。兩邊同時有敵軍接戰，原來是被夾住了啊。'});
+    }}
+    if((u.flags&2)&&!(prior?.flags&2))add('route:'+u.id,{time,type:'route',focus:[u.id],unit:u.id,text:'啊，'+u.name+'開始往回撤了。原來在重現裡看得這麼清楚。'});
+    if(u.task===13&&prior?.task!==13)add('return:'+u.id,{time,type:'return',focus:[u.id],unit:u.id,n:u.n,text:'你看，'+u.name+'回營了。還有大約 '+approx(u.n)+' 人在這裡呢。'});
+    if(prev&&time>20&&!(u.flags&6))for(const p of f.points.filter(p=>(p.type==='place'||p.id.startsWith('point:')))){
+     if(near(u,p,26)&&prior&&!near(prior,p,26))add('arrival:'+u.id+':'+p.id,{time,type:'arrival',focus:[u.id],unit:u.id,point:p.id,text:'喔，'+u.name+'到'+p.name+'附近了呢。'});
+    }
+   }
+   prev=rows;
+  }
+  for(const p of f.pointEvents||[]){const point=f.points.find(o=>o.id===p.id);if(!point)continue;add('capture:'+p.id+':'+p.time,{time:p.time,type:'capture',focus:[],point:{x:point.x,y:point.y},title:point.name,side:p.side,text:'你看，'+(p.side===0?'我軍':'敵軍')+'這時候已經佔領'+point.name+'了呢。'});}
+  for(const k of f.intelTimeline){const c=k.known.find(r=>r.at>0&&k.time-r.at>25);if(c){add('old-intel',{time:k.time,type:'intel',focus:[c.id],old:c,text:'等一下，你看這個位置。斥候是 '+delta(k.time-c.at)+' 前看到這裡的。'});break;}}
+  return out.filter(e=>e.time>0&&e.time<=f.duration).sort((a,b)=>a.time-b.time);
+ }
+ const priority={intel:8,capture:9,flank:9,combat:6,return:6,route:5,arrival:3};
+ function question(e,f){
+  const base={id:e.type+':'+e.time,time:e.time,type:e.type,focus:e.focus,old:e.old,point:e.point,lines:[e.text],choices:[]};
+  if(e.type==='intel'){base.lines.push('切換兩張圖看看。你當時有注意到時間差嗎？');base.choices=[choice('沒有，回放才發現。','對吧，當時我們只能靠一封封軍報。這樣重新看，好像才把事情串起來。'),choice('有，我一直有留意。','原來你有注意到啊。跟實際位置對照起來還是挺有意思的呢。')];}
+  else if(e.type==='capture'){base.lines.push('這個時候你在看哪邊？');base.choices=[choice('我剛好一直注意這裡。','難怪！回來看還是會覺得這個瞬間很特別。'),choice('我那時在忙其他事情。','原來如此。回放的好處就是能補看這些沒注意到的瞬間呢。')];}
+  else if(e.type==='flank'||e.type==='combat'){base.lines.push('你當時有看到這邊已經打起來了嗎？');base.choices=[choice('有，我很緊張。','可以想像。當時只能等消息，現在終於知道那時發生了什麼。'),choice('我那時還沒有收到消息。','啊，難怪。這是重現裡的真實畫面，跟當時我們看到的確實不同。')];}
+  else {base.lines.push('你還記得這一段嗎？');base.choices=[choice('記得，當時一直在注意。','你真的有一直在看呢。那我們再看看後來的情況吧。'),choice('老實說剛才沒注意到。','沒關係。現在重新看到，反而會覺得有趣吧。')];}
+  return base;
+ }
  function derive(f){
-  const points=[],first=f.intelTimeline.find(x=>x.known.length);
-  if(first){
-   const c=first.known[0],real=frame(f,first.time).find(x=>x.id===c.id),age=first.time-c.at;
-   points.push({id:'first-intel',type:'intel-delay',time:first.time,focus:[c.id],old:c,lines:[
-    '欸，等一下。你看這個敵軍，斥候是快兩分鐘前看到的，回到本陣時它早就移動了。',
-    '切換兩張圖看看，落差還真不小呢。你當時有想到這件事嗎？'
-   ],choices:[choice('沒有欸，我看的是軍報。','我也是，回放時才特別有感覺。好，我們繼續看吧。'),choice('有，我一直在想情報是不是太舊。','原來你有注意到啊。實際上差了 '+delta(age)+' ，比想像中還久呢。')]});
+  const all=events(f).filter(e=>e.time>=20&&e.time<f.duration-10&&e.type!=='arrival');
+  const gap=Math.min(220,Math.max(60,f.duration*.14)),chosen=[];
+  // Prefer evidence-rich events, then spread questions across the replay.
+  for(const e of [...all].sort((a,b)=>(priority[b.type]||0)-(priority[a.type]||0)||a.time-b.time)){
+   if(chosen.length>=Math.min(3,Math.max(1,Math.floor(f.duration/300))))break;
+   if(!chosen.some(c=>c.type===e.type)&&chosen.every(c=>Math.abs(c.time-e.time)>=gap))chosen.push(e);
   }
-  const returned=f.reportLog.find(r=>r.title==='潰兵返營'&&r.unitId==='p1');
-  if(returned){
-   const unit=frame(f,returned.time).find(u=>u.id===returned.unitId);
-   points.push({id:'regroup',type:'regroup',time:returned.time,focus:[unit.id],lines:[
-    '啊，你看！剛才潰逃的第一隊回來了。原來還有約 '+approx(unit.n)+' 人平安返營。',
-    '戰鬥時只顧著前線，有注意到他們後來怎麼了嗎？'
-   ],choices:[choice('我以為這隊已經完全沒了。','其實還有這麼多人呢。剛才聽到軍報時，心裡的畫面跟現在看到的完全不同。'),choice('有，我還在等他們回來。','你有一直留意他們啊。那我也放心了一點。')]});
-  }
-  return points.sort((a,b)=>a.time-b.time);
+  return chosen.sort((a,b)=>a.time-b.time).map(e=>question(e,f));
  }
- // Ambient lines are non-blocking; attach observations to game time, not playback speed.
  function ambient(f){
-  const first=f.intelTimeline.find(x=>x.known.length),decision=f.decisions.find(x=>x.known.length>=2&&!x.id.startsWith('ps'));
-  const returned=f.reportLog.find(r=>r.title==='潰兵返營'&&r.unitId==='p1');
-  return [
-    {time:35,text:'這時候還挺平靜的呢。回頭看，雙方的棋子其實已經開始動了。'},
-    {time:130,text:'在本陣等消息的時候，時間好像過得特別慢。你也是嗎？'},
-    {time:(first?.time||240)+75,text:'從這個角度看，平常隔著情報的那種不安感，好像小了一點。'},
-    {time:405,text:'咦，你看北邊。兩邊已經越來越接近了。'},
-    {time:(decision?.time||500)+10,text:'剛收到前線消息，第三隊的命令也送出去了。大家開始忙起來了呢。'},
-    {time:650,text:'第一隊現在看起來很辛苦。戰鬥時我們還只能等新的消息。'},
-    {time:790,text:'剛才還在前線呢，現在已經有人往本陣走了。'},
-    {time:(returned?.time||980)+130,text:'原來第三隊也繞到了北側林緣。走了好一段路啊。'},
-    {time:1515,text:'這幾隊都回到本陣附近了。回放時才看得出來，他們究竟走過哪些地方。'},
-    {time:1770,text:'後面的戰場比前面安靜多了。這樣慢慢看，感覺和當時完全不一樣。'},
-    {time:2050,text:'說起來，跟你這樣邊看邊聊，比我一個人整理軍報有趣多了。'},
-    {time:2260,text:'快到尾聲了。今天還真的有不少意想不到的地方呢。'}
-  ].filter(x=>x.time>0&&x.time<f.duration).sort((a,b)=>a.time-b.time);
+  const questions=derive(f),all=events(f),topics=[
+   '這樣回頭看，比在本陣等消息輕鬆多了呢。',
+   '你有沒有覺得，整個戰場的樣子和當時想像的不太一樣？',
+   '不用急著做決定，現在可以慢慢看看了。',
+   '說起來，我很喜歡這種一起回顧的時間。',
+   '剛才我也很想知道，畫面另一邊究竟發生了什麼事。',
+   '果然，軍報裡短短一句話，背後可能有好多事情呢。',
+   '跟你一起看這張地圖，感覺和一個人看不太一樣。',
+   '如果有哪裡想重看，停一下也沒關係。',
+   '我剛才看得很專心，現在才覺得可以喘口氣了。',
+   '快到後半段了。你有發現什麼意外的地方嗎？'
+  ];
+  const result=[],gap=Math.min(110,Math.max(45,f.duration/24));
+  const candidates=all.filter(e=>!questions.some(q=>Math.abs(q.time-e.time)<gap*.45));
+  // Prefer factual remarks, but avoid a rapid string of duplicate comments.
+  for(const e of [...candidates].sort((a,b)=>(priority[b.type]||0)-(priority[a.type]||0)||a.time-b.time)){
+   if(result.length>=24)break;
+   if(result.every(r=>Math.abs(r.time-e.time)>=gap*.75))result.push(e);
+  }
+  let i=0;for(let t=gap*.55;t<f.duration-10;t+=gap){
+   if(result.length>=28)break;
+   if(questions.every(q=>Math.abs(q.time-t)>=gap*.35)&&result.every(r=>Math.abs(r.time-t)>=gap*.7))result.push({time:t,type:'chatter',focus:[],text:topics[i++%topics.length]});
+  }
+  return result.sort((a,b)=>a.time-b.time);
  }
- if(typeof module==='object'&&module.exports)module.exports={clock,frame,knowledge,derive,ambient};else g.ReviewModel={clock,frame,knowledge,derive,ambient};
+ if(typeof module==='object'&&module.exports)module.exports={clock,frame,knowledge,events,derive,ambient};else g.ReviewModel={clock,frame,knowledge,events,derive,ambient};
 })(typeof globalThis!=='undefined'?globalThis:this);

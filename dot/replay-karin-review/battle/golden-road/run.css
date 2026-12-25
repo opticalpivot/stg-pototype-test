@@ -1,0 +1,32 @@
+/* Scoped, landscape-friendly arcade UI; existing campaign theme stays untouched. */
+#karin-avg .gold-game{position:absolute;inset:55px 12px 10px;display:flex;flex-direction:column;min-height:0;gap:5px}
+#karin-avg .gold-game [hidden]{display:none!important}
+.gold-intro{position:absolute;inset:0;cursor:pointer;touch-action:manipulation}
+#karin-avg .gold-intro img{left:50%;right:auto;transform:translateX(-50%);bottom:12%;height:88%;width:49%;object-fit:contain}
+#karin-avg .gold-intro .karin-script{bottom:5%;background:#262c2fec;border-color:#c4a56b}
+#karin-avg .gold-intro .karin-name{color:#e7cf97}
+.gold-play{min-height:0;flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;background:#222724e8;padding:7px;border:2px solid #b39a68;box-sizing:border-box;overflow:hidden}
+.gold-hud{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;color:#f0dba9;font:700 clamp(11px,1.8vw,15px) system-ui}
+.gold-hud>div{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap}
+.gold-hud>div:last-child{justify-content:flex-end}
+.gold-hud label{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.gold-hud meter{width:clamp(38px,8vw,95px);height:13px}
+.gold-hud meter::-webkit-meter-bar{background:#342d24;border:1px solid #af9363;border-radius:0}
+.gold-hud meter::-webkit-meter-optimum-value{background:#b59e60;border-radius:0}
+.gold-hud [data-hp]::-webkit-meter-optimum-value{background:#7aab70}
+.gold-hud [data-score]::-webkit-meter-optimum-value{background:#bba454}
+.gold-stage{position:relative;flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#1e201a;border:1px solid #987e50}
+.gold-stage canvas{display:block;object-fit:contain;max-height:100%;max-width:100%;height:auto;width:auto;aspect-ratio:16/9;image-rendering:pixelated;touch-action:none;cursor:crosshair}
+.gold-controls{width:100%;display:flex;justify-content:space-between;align-items:center;gap:5px;flex:none;font-size:clamp(10px,1.5vw,13px);line-height:1.2;color:#e6d9bd}
+.gold-controls span{flex:1}
+#karin-avg .gold-controls button{border-radius:2px;min-height:34px;flex:0 0 auto;padding:5px 9px;color:#eadbb1;background:#3e493f;border:1px solid #a99969;font-weight:700;touch-action:none}
+#karin-avg .gold-controls button:active{background:#786441}
+#karin-avg .gold-quit{align-self:flex-end;min-height:27px;font-size:12px;padding:3px 8px;color:#eee0b9;background:#4b4034;border:1px solid #ab9165;z-index:4}
+.gold-game:has(.gold-intro:not([hidden])) .gold-quit{position:absolute;right:6px;top:2px}
+.gold-confirm,.gold-result,.gold-wait{position:absolute;z-index:5;inset:0;background:#242820e8;display:grid;align-content:center;justify-items:center;text-align:center;color:#f5dba2}
+.gold-confirm>div,.gold-result{padding:15px}
+.gold-confirm strong,.gold-result strong,.gold-wait b{font-size:clamp(18px,3vw,30px)}
+.gold-wait button{margin-top:12px}
+#karin-avg .gold-result p,#karin-avg .gold-confirm p{min-height:0;font-size:clamp(14px,2vw,20px)}
+@media(min-width:900px) and (min-height:620px){.gold-stage canvas{height:100%;width:auto}}
+@media(max-height:520px){#karin-avg .gold-game{inset:42px 7px 5px;gap:3px}.gold-play{gap:3px;padding:4px}.gold-hud{gap:4px;font-size:11px}.gold-hud>div{gap:3px}.gold-hud meter{height:10px;width:45px}.gold-controls{font-size:10px}.gold-controls small{font-size:9px}#karin-avg .gold-controls button{min-height:27px;padding:3px 6px;font-size:10px}#karin-avg .gold-quit{min-height:23px;font-size:10px;padding:2px 6px}.gold-stage canvas{height:100%;width:auto}}

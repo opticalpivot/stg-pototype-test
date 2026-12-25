@@ -3,10 +3,21 @@
  const $=id=>document.getElementById(id),M=ReviewModel,canvas=$('board'),ctx=canvas.getContext('2d'),W=900,H=620;
  const image=src=>new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>resolve(null);i.src=src;});
  let fixture,points,chats,map,pieces;
- try{const res=await fetch('fixture.json?v=review1');if(!res.ok)throw Error('無法讀取戰場紀錄');fixture=await res.json();points=M.derive(fixture);chats=M.ambient(fixture);[map,pieces]=await Promise.all([image(fixture.art.map),image(fixture.art.pieces)]);$('portrait').src=fixture.art.portrait;if(!map)throw Error('無法載入顯示用地圖');}
+ const live=new URLSearchParams(location.search).get('live')==='1';
+ async function loadFixture(){
+  if(!live){const res=await fetch('fixture.json?v=review1');if(!res.ok)throw Error('無法讀取戰場紀錄');return res.json();}
+  if(parent===window)throw Error('請從戰役結束畫面開啟這個回顧');
+  return new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>{window.removeEventListener('message',receive);reject(Error('戰場紀錄傳送逾時'));},15000);
+   function receive(e){if(e.source!==parent||e.origin!==location.origin||e.data?.type!=='dispatch-review-data')return;clearTimeout(timer);window.removeEventListener('message',receive);resolve(e.data.fixture);}
+   window.addEventListener('message',receive);parent.postMessage({type:'dispatch-review-ready'},location.origin);
+  });
+ }
+ try{fixture=await loadFixture();if(!fixture?.samples?.length||!fixture.intelTimeline?.length)throw Error('戰場紀錄無效');points=M.derive(fixture);chats=M.ambient(fixture);$('review-title').textContent=fixture.title+'　｜　和夏凜一起回顧';$('review-note').textContent=live?'功能開發測試用 · 本場實際紀錄':'功能開發測試用 · 固定模擬紀錄';document.body.dataset.theme=fixture.theme||'default';
+ [map,pieces]=await Promise.all([image(fixture.art.map),image(fixture.art.pieces)]);if(fixture.art.portrait)$('portrait').src=fixture.art.portrait;if(!map)throw Error('無法載入顯示用地圖');}
  catch(e){$('error').hidden=false;$('error').textContent='載入失敗：'+e.message;return;}
  const speeds=[10,20,30],visited=new Set(),heard=new Set();let speed=20;
- let t=0,playing=false,commentary=true,mode='truth',active=null,phase='intro',lines=[],lineIdx=0,typed=0,lineAge=0,last=performance.now(),choiceMade=false;
+ let t=0,playing=false,commentary=true,mode='truth',active=null,ambientEvent=null,phase='intro',lines=[],lineIdx=0,typed=0,lineAge=0,last=performance.now(),choiceMade=false;
  $('seek').max=fixture.duration;
  function hideChoices(){$('answers').replaceChildren();$('answers').hidden=true;$('dialogue').classList.toggle('has-choices',false);}
  function drawSpeech(){
@@ -46,14 +57,15 @@
   if(!map)return;
   ctx.clearRect(0,0,W,H);ctx.drawImage(map,0,0,W,H);
   if(mode==='known'){ctx.fillStyle='rgba(26,39,30,.10)';ctx.fillRect(0,0,W,H);}
-  for(const p of fixture.points){const base=p.id==='camp'?2:p.id==='enemy-camp'?3:p.id==='point:hotokegane'?5:4;piece(base,p.x,p.y,base===5?43:33);label(p.name,p.x,p.y+24,'center',11);}
+  for(const p of fixture.points){const base=p.type==='base0'||p.id==='camp'?2:p.type==='base1'||p.id==='enemy-camp'?3:p.objective||p.id==='point:hotokegane'?5:4;piece(base,p.x,p.y,base===5?43:33);label(p.name,p.x,p.y+24,'center',11);}
   const rows=viewRows(),look=mode==='truth'?M.frame(fixture,Math.min(fixture.duration,t+5)):rows;
+  const highlight=active||ambientEvent;if(highlight?.point&&mode==='truth')ring(highlight.point.x,highlight.point.y,34,'#ffda68');
   if(active?.old&&mode==='truth'){
    const o=active.old,r=rows.find(u=>u.id===o.id);if(r){ctx.save();ctx.strokeStyle='#8a4b2c';ctx.lineWidth=2.5;ctx.setLineDash([7,5]);ctx.beginPath();ctx.moveTo(o.x,o.y);ctx.lineTo(r.x,r.y);ctx.stroke();ctx.restore();ring(o.x,o.y,26,'#8a4b2c',[5,5]);label('軍報位置 '+M.clock(o.at),o.x,o.y-33,'center',11);}
   }
   rows.forEach(u=>{
    if(u.n<=0||u.flags&4&&u.task!==13)return;
-   const selected=active?.focus.includes(u.id),next=look.find(v=>v.id===u.id),ang=next&&Math.hypot(next.x-u.x,next.y-u.y)>2?Math.atan2(next.x-u.x,u.y-next.y):u.side?-Math.PI/2:Math.PI/2;
+   const selected=(active||ambientEvent)?.focus?.includes(u.id),next=look.find(v=>v.id===u.id),ang=next&&Math.hypot(next.x-u.x,next.y-u.y)>2?Math.atan2(next.x-u.x,u.y-next.y):u.side?-Math.PI/2:Math.PI/2;
    if(selected){ring(u.x,u.y,u.scout?23:32,'#ffda68');ring(u.x,u.y,u.scout?27:36,'#71603c',[4,4]);}
    if(u.scout){piece(u.side?7:6,u.x,u.y,25,ang);if(selected)label(u.name,u.x,u.y-20,'center',10);return;}
    piece(u.side?1:0,u.x,u.y,46,ang);if(u.flags&1)ring(u.x,u.y,25,'#a53227');if(u.flags&2)ring(u.x,u.y,25,'#ad793e',[5,3]);
@@ -70,19 +82,19 @@
   $('speed').textContent='×'+speed;
   $('commentary').textContent='聊天：'+(commentary?'開':'關');$('commentary').setAttribute('aria-pressed',String(commentary));
  }
- function open(p){active=p;t=p.time;playing=false;choiceMade=false;visited.add(p.id);setMode(mode);talk(p.lines,'question');updateControls();drawBoard();}
+ function open(p){ambientEvent=null;active=p;t=p.time;playing=false;choiceMade=false;visited.add(p.id);setMode(mode);talk(p.lines,'question');updateControls();drawBoard();}
  function startPlay(){
   if(t>=fixture.duration){restart();return;}
-  active=null;playing=true;talk(commentary?['好，那就一起慢慢看吧。']:[''],'running');setMode(mode);updateControls();
+  active=null;ambientEvent=null;playing=true;talk(commentary?['好，那就一起慢慢看吧。']:[''],'running');setMode(mode);updateControls();
  }
- function resumeReview(){active=null;if(t>=fixture.duration){finish();return;}playing=true;talk(commentary?['嗯，我們再看下去吧。']:[''],'running');setMode(mode);updateControls();}
- function finish(){playing=false;active=null;talk(commentary?['結束了。這樣跟你一起慢慢看剛才發生的事，還挺有意思的呢。']:['回放結束。'],'free');setMode(mode);updateControls();}
- function restart(){t=0;playing=false;active=null;visited.clear();heard.clear();setMode('truth');talk(commentary?['辛苦了！陪我一起回顧剛才那場戰鬥吧。']:['準備好就開始吧。'],'intro');updateControls();drawBoard();}
+ function resumeReview(){active=null;ambientEvent=null;if(t>=fixture.duration){finish();return;}playing=true;talk(commentary?['嗯，我們再看下去吧。']:[''],'running');setMode(mode);updateControls();}
+ function finish(){playing=false;active=null;ambientEvent=null;talk(commentary?['結束了。這樣跟你一起慢慢看剛才發生的事，還挺有意思的呢。']:['回放結束。'],'free');setMode(mode);updateControls();}
+ function restart(){t=0;playing=false;active=null;ambientEvent=null;visited.clear();heard.clear();setMode('truth');talk(commentary?['辛苦了！陪我一起回顧剛才那場戰鬥吧。']:['準備好就開始吧。'],'intro');updateControls();drawBoard();}
  $('play').onclick=()=>{if(active){resumeReview();return;}if(playing){playing=false;updateControls();drawBoard();return;}if(t>=fixture.duration){restart();return;}startPlay();};
- $('seek').oninput=()=>{playing=false;active=null;t=Number($('seek').value);for(const p of points){if(p.time<t)visited.add(p.id);else visited.delete(p.id);}for(const c of chats){if(c.time<t)heard.add(c.time);else heard.delete(c.time);}talk(commentary?['慢慢看沒關係。']:[''],'free');setMode(mode);updateControls();drawBoard();};
+ $('seek').oninput=()=>{playing=false;active=null;ambientEvent=null;t=Number($('seek').value);for(const p of points){if(p.time<t)visited.add(p.id);else visited.delete(p.id);}for(const c of chats){if(c.time<t)heard.add(c.time);else heard.delete(c.time);}talk(commentary?['慢慢看沒關係。']:[''],'free');setMode(mode);updateControls();drawBoard();};
  $('truth').onclick=()=>setMode('truth');$('known').onclick=()=>setMode('known');$('speech').onclick=speechAdvance;$('speech').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();speechAdvance();}};
  $('restart').onclick=restart;$('speed').onclick=()=>{speed=speeds[(speeds.indexOf(speed)+1)%speeds.length];updateControls();};
- $('commentary').onclick=()=>{commentary=!commentary;if(!commentary){if(active)resumeReview();else talk([''],playing?'running':'free');}else if(playing)talk(['好，我們一起看。'],'running');updateControls();};
+ $('commentary').onclick=()=>{commentary=!commentary;if(!commentary){ambientEvent=null;if(active)resumeReview();else talk([''],playing?'running':'free');}else if(playing)talk(['好，我們一起看。'],'running');updateControls();};
  restart();
  function tick(now){
   const dt=Math.min(.12,(now-last)/1000);last=now;const total=Array.from(lines[lineIdx]||'').length;
@@ -90,7 +102,7 @@
   if(playing){const to=Math.min(fixture.duration,t+speed*dt),p=commentary?points.find(p=>!visited.has(p.id)&&p.time>=t-.001&&p.time<=to+.001):null;
    if(p)open(p);else{const due=chats.filter(c=>!heard.has(c.time)&&c.time<=to+.001&&c.time>=t-.001);due.forEach(c=>heard.add(c.time));t=to;
     if(t>=fixture.duration)finish();
-    else if(commentary&&due.length)talk([due.at(-1).text],'running');
+    else if(commentary&&due.length){ambientEvent=due.at(-1);talk([ambientEvent.text],'running');}
     updateControls();drawBoard();
    }
   }
