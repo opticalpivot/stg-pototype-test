@@ -193,3 +193,77 @@ body[data-info-board][data-campaign][data-desktop="1"] #map-zoom-reset{
  border-radius:2px!important;box-shadow:0 2px 4px #0004!important;font:600 12px/1 system-ui,sans-serif;letter-spacing:0;
 }
 body[data-info-board][data-info-small="1"] #map-zoom-reset{min-height:28px;padding:3px 6px}
+
+/* Compact information board v2: map texture only in the two semantic meters. */
+body[data-info-board][data-campaign][data-desktop="1"] #clock>#pause-pill[data-compact-meter]{
+ position:relative!important;isolation:isolate;overflow:hidden;min-height:26px!important;height:26px!important;
+ font-size:14px!important;line-height:1.15!important;text-align:center!important;
+ background:#30312e!important;border:1px solid var(--clean-line)!important;padding:0!important;
+}
+body[data-info-board][data-campaign][data-desktop="1"] #pause-pill[data-compact-meter]::before,
+body[data-info-board][data-campaign][data-desktop="1"] #rail .chip:not(.scout)>.cm::before{
+ content:"";position:absolute;inset:0 auto 0 0;width:var(--compact-progress,0%);background-color:var(--clean-accent);
+ background-image:var(--compact-texture,none);background-position:24% 46%;background-size:220px auto;
+ pointer-events:none;
+}
+body[data-info-board][data-campaign][data-desktop="1"] #pause-pill[data-compact-meter]::after{content:none!important;display:none!important}
+body[data-info-board][data-campaign][data-desktop="1"] #pause-pill .compact-time{
+ position:relative;display:inline-block;background:#24241cc9;color:#fff8e8;padding:2px 9px;border-radius:2px;font-weight:700
+}
+body[data-info-board][data-campaign][data-desktop="1"] #rail .chip{
+ grid-template-columns:34px minmax(0,1fr) 24px!important;grid-template-rows:minmax(0,1fr) 10px!important;
+ gap:3px 5px!important;min-height:48px!important;height:48px!important;flex-basis:48px!important;padding:5px 5px!important;
+}
+body[data-info-board][data-campaign][data-desktop="1"] #rail .chip .compact-piece{
+ grid-column:1;grid-row:1/3;align-self:center;width:34px;height:34px;display:block;object-fit:contain;
+}
+body[data-info-board][data-campaign][data-desktop="1"] #rail .chip .cn{
+ grid-column:2!important;grid-row:1!important;align-self:center;padding:0!important;margin:0!important;text-align:left;
+}
+body[data-info-board][data-campaign][data-desktop="1"] #rail .chip .cn::before{content:none!important;display:none!important}
+body[data-info-board][data-campaign][data-desktop="1"] #rail .chip .ci{
+ grid-column:3!important;grid-row:1/3!important;width:22px;height:22px;justify-self:center;align-self:center;
+ display:grid;place-items:center;color:var(--clean-muted)!important;background:none!important;margin:0!important
+}
+body[data-info-board][data-campaign][data-desktop="1"] #rail .chip .ci svg{width:21px;height:21px}
+body[data-info-board][data-campaign][data-desktop="1"] #rail .chip[data-state="combat"] .ci{color:#efa18b!important}
+body[data-info-board][data-campaign][data-desktop="1"] #rail .chip[data-state="regroup"] .ci{color:var(--clean-accent)!important}
+body[data-info-board][data-campaign][data-desktop="1"] #rail .chip[data-state="repeat"] .ci{color:#a4cbb2!important}
+body[data-info-board][data-campaign][data-desktop="1"] #rail .chip:is([data-state="routing"],[data-state="failed"],[data-state="inactive"]) .ci{color:#f0b4a6!important}
+body[data-info-board][data-campaign][data-desktop="1"] #rail .chip:not(.scout)>.cm{
+ position:relative;grid-column:2!important;grid-row:2!important;height:8px;width:100%;padding:0!important;margin:0!important;overflow:hidden;
+ background:#30312e!important;border:1px solid var(--clean-line)!important;
+}
+body[data-info-board][data-campaign][data-desktop="1"] #rail .chip>.cm[data-unknown]{
+ background:repeating-linear-gradient(135deg,#363733 0 3px,#77736a 3px 5px)!important
+}
+body[data-info-board][data-campaign][data-desktop="1"] #rail .chip>.cm[data-unknown]::before{display:none}
+body[data-info-board][data-campaign][data-desktop="1"] #rail .chip.scout{
+ grid-template-rows:minmax(0,1fr)!important;min-height:40px!important;height:40px!important;flex-basis:40px!important
+}
+body[data-info-board][data-campaign][data-desktop="1"] #rail .chip.scout :is(.compact-piece,.ci){grid-row:1!important}
+body[data-info-board][data-campaign][data-desktop="1"] #cmdbar [data-action="regroup"]{
+ width:100%;min-height:38px;font-weight:700;background:var(--clean-accent)!important;color:#29251c!important;border-color:var(--clean-accent)!important;
+}
+body[data-info-board][data-campaign][data-desktop="1"] #adjbox{
+ --compact-portrait-width:clamp(48px,calc(var(--compact-dialog-height,170px)*.75),165px);
+ grid-template-columns:var(--compact-portrait-width) minmax(0,1fr)!important;
+ grid-template-rows:minmax(0,1fr)!important;
+}
+body[data-info-board][data-campaign][data-desktop="1"] #adj-pt.px{
+ width:100%!important;height:100%!important;max-height:none!important;min-height:0!important;
+ align-self:stretch!important;background-size:cover!important;background-position:center top!important
+}
+body[data-info-board][data-campaign][data-desktop="1"] #adj-name{font-size:clamp(12px,calc(var(--compact-dialog-height,170px)*.105),22px)!important}
+body[data-info-board][data-campaign][data-desktop="1"] #adj-text{font-size:clamp(12px,calc(var(--compact-dialog-height,170px)*.095),20px)!important;line-height:1.55!important;overflow-y:auto}
+body[data-info-board][data-campaign][data-info-small="1"] #clock>#pause-pill[data-compact-meter]{min-height:23px!important;height:23px!important;font-size:12px!important}
+body[data-info-board][data-campaign][data-info-small="1"] #rail .chip{
+ grid-template-columns:21px minmax(0,1fr) 18px!important;grid-template-rows:minmax(0,1fr) 7px!important;
+ min-height:31px!important;height:31px!important;flex-basis:31px!important;padding:2px 2px!important;gap:1px 3px!important
+}
+body[data-info-board][data-campaign][data-info-small="1"] #rail .chip .compact-piece{width:21px;height:21px}
+body[data-info-board][data-campaign][data-info-small="1"] #rail .chip .ci{width:16px;height:16px}
+body[data-info-board][data-campaign][data-info-small="1"] #rail .chip .ci svg{width:16px;height:16px}
+body[data-info-board][data-campaign][data-info-small="1"] #rail .chip:not(.scout)>.cm{height:6px}
+body[data-info-board][data-campaign][data-info-small="1"] #rail .chip.scout{grid-template-rows:minmax(0,1fr)!important;height:27px!important;min-height:27px!important;flex-basis:27px!important}
+body[data-info-board][data-campaign][data-info-small="1"] #cmdbar [data-action="regroup"]{min-height:28px;font-size:12px}
