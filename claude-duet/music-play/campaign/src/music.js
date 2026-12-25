@@ -80,35 +80,33 @@ function unlock(target){
  for(const type of ['pointerdown','keydown'])target.addEventListener(type,()=>{if(context?.state==='suspended')context.resume();},{capture:true,passive:true});
 }
 
-let box=null;
+// The controls live in the battle settings sheet, which stays hidden where there is no music.
+let doc=null;
 function ui(){
+ const box=doc?.getElementById('sheet-music');
  if(!box)return;
  box.hidden=!id;
- box.querySelector('[data-on]').checked=prefs.on;
- box.querySelector('select').value=prefs.style;
- box.querySelector('input[type=range]').value=prefs.volume;
- box.querySelector('summary').textContent=prefs.on?'♪':'♪̸';
- box.querySelector('[data-note]').textContent=failed?'配樂載入失敗：'+failed:'';
+ doc.getElementById('music-on').checked=prefs.on;
+ doc.getElementById('music-style').value=prefs.style;
+ doc.getElementById('music-volume').value=prefs.volume;
+ doc.getElementById('music-note').textContent=failed?'配樂載入失敗：'+failed:'';
 }
-function mount(){
- const style=document.createElement('style');
- style.textContent='#music-box{position:fixed;left:50%;top:1px;transform:translateX(-50%);z-index:60;color:#f3e8cf;font:13px system-ui,sans-serif}#music-box summary{list-style:none;cursor:pointer;width:44px;height:23px;display:grid;place-items:center;border-radius:12px;background:#172336e6;border:1px solid #7c8ca6;font-size:15px}#music-box summary::-webkit-details-marker{display:none}#music-box>div{position:absolute;left:50%;transform:translateX(-50%);top:30px;display:grid;gap:8px;width:190px;padding:12px;background:#172336f2;border:1px solid #7c8ca6;border-radius:6px}#music-box select,#music-box input[type=range]{width:100%}';
- box=document.createElement('details');box.id='music-box';box.hidden=true;
- box.innerHTML='<summary aria-label="配樂設定">♪</summary><div><label><input type="checkbox" data-on> 播放配樂</label><label>版本<select><option value="sfc">SFC 風</option><option value="soft">柔和版</option></select></label><label>音量<input type="range" min="0" max="100"></label><small data-note></small></div>';
- document.head.append(style);document.body.append(box);
- box.querySelector('[data-on]').onchange=e=>{prefs.on=e.target.checked;save();playing=null;context?.resume();update();};
- box.querySelector('select').onchange=e=>{prefs.style=e.target.value;save();update();};
- box.querySelector('input[type=range]').oninput=e=>{prefs.volume=Number(e.target.value);save();if(master)master.gain.value=prefs.volume/100;};
- new MutationObserver(update).observe(document.body,{attributes:true,attributeFilter:['data-phase']});
- document.addEventListener('visibilitychange',()=>{if(context)document.hidden?context.suspend():context.resume();});
- unlock(document);
+function controls(target){
+ doc=target;
+ const $=name=>doc.getElementById(name);
+ if(!$('sheet-music'))return;
+ $('music-on').onchange=e=>{prefs.on=e.target.checked;save();playing=null;context?.resume();update();};
+ $('music-style').onchange=e=>{prefs.style=e.target.value;save();update();};
+ $('music-volume').oninput=e=>{prefs.volume=Number(e.target.value);save();if(master)master.gain.value=prefs.volume/100;};
 }
-mount();
+new MutationObserver(update).observe(document.body,{attributes:true,attributeFilter:['data-phase']});
+document.addEventListener('visibilitychange',()=>{if(context)document.hidden?context.suspend():context.resume();});
+unlock(document);
 
 root.CampaignMusic={
  use(next){id=next||null;combat=false;panel=null;loadingKey='';if(!id){stop();set=null;}update();},
  watch(battle){
-  combat=false;panel=null;unlock(battle);
+  combat=false;panel=null;unlock(battle);controls(battle.document);
   battle.addEventListener('dispatch-battle-combat',({detail})=>{combat=!!detail.active;update();});
   battle.addEventListener('dispatch-side-panel',({detail})=>{panel=detail.kind;update();});
   update();

@@ -580,6 +580,11 @@ body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
   <p style="margin:-6px 0 0">開啟設定時，時間會自動暫停；關閉後恢復。</p>
   <div><h3>時間倍率</h3><div class="seg" id="speeds"><button data-speed="1">×1</button><button data-speed="3">×3</button><button data-speed="6">×6</button><button data-speed="12">×12</button><button data-speed="24">×24</button></div><small>時間自己流動；重大事件（新敵情、開始接戰、潰逃、潰兵返營、抵達）會自動暫停。</small></div>
 
+  <div id="sheet-music" hidden><h3>配樂</h3>
+    <label style="display:flex;gap:6px;align-items:center"><input id="music-on" type="checkbox"> 播放配樂</label>
+    <label style="display:block">版本 <select id="music-style"><option value="sfc">SFC 風</option><option value="soft">柔和版</option></select></label>
+    <label style="display:block">音量<input id="music-volume" type="range" min="0" max="100" aria-label="配樂音量" style="width:100%"></label>
+    <small id="music-note" role="status"></small></div>
   <div><h3>敵方反應速度</h3><input id="enemy-reaction" type="range" min="0" max="10" step="1" value="5" aria-label="敵方反應速度" style="width:100%"><output id="enemy-reaction-value"></output><small>10最快；0收到消息後多等60秒再判斷。傳令與回報仍需時間，設定立即生效。</small></div>
   <div id="ef-settings"><h3>事件鏡頭（2.5D 測試）</h3>
     <label style="display:flex;gap:6px;align-items:center"><input id="ef-on" type="checkbox"> 重要軍報停表時播放</label>
