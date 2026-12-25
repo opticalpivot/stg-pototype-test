@@ -1,0 +1,930 @@
+{
+  "version": 1,
+  "scenes": {
+    "battle": {
+      "title": "山城裡的三件小事",
+      "background": "scenarios/diaoyucheng-1259/art/camp.webp",
+      "lead": "karin",
+      "characters": {
+        "karin": {
+          "name": "軍務書記 阿凜 (夏凜)",
+          "image": "scenarios/diaoyucheng-1259/portraits/karin.webp"
+        }
+      },
+      "start": "water-01",
+      "nodes": {
+        "water-01": {
+          "text": "你剛才有沒有聽見那個木桶撞地的聲音？",
+          "next": "water-02",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-02": {
+          "text": "阿蓮在蓄水臺幫忙舀水。她年紀不大，手倒挺俐落。",
+          "next": "water-03",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-03": {
+          "text": "她把桶放下，拿手指給我看桶邊那一條淡淡的墨線。",
+          "next": "water-04",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-04": {
+          "text": "那是她爹畫的。水舀到那裡，剛好能提著走上坡。",
+          "next": "water-05",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-05": {
+          "text": "城在山上，水池和井都很要緊。光看江水多，可不能當成城內水也多。",
+          "next": "water-06",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-06": {
+          "text": "旁邊有個人說，池子剛才滿著，這桶再多裝些也沒關係。",
+          "next": "water-07",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-07": {
+          "text": "阿蓮沒答應。她說自己昨天就差點把水潑在石階上。",
+          "next": "water-08",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-08": {
+          "text": "她提了提桶，腳步有點晃，還回頭看我。",
+          "next": "water-09",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-09": {
+          "text": "你覺得要怎麼幫她？",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp",
+          "choices": [
+            {
+              "label": "陪她提一趟，看看哪裡最難走。",
+              "to": "water-10",
+              "affectionDelta": 1
+            },
+            {
+              "label": "照那條線舀水就好。",
+              "to": "water-13",
+              "affectionDelta": 0
+            },
+            {
+              "label": "多裝一些，免得還要跑第二趟。",
+              "to": "water-16",
+              "affectionDelta": -1
+            }
+          ]
+        },
+        "water-10": {
+          "text": "我跟她一起走到石階上。才走幾步，我就明白了。",
+          "next": "water-11",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-11": {
+          "text": "桶裡的水一晃，手得用力扶住，腳就更不好踩穩。",
+          "next": "water-12",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-12": {
+          "text": "我叫她別急。這趟水少潑一些，就是幫上忙了。",
+          "next": "water-19",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-13": {
+          "text": "我說，那條線不就是爹爹替你試過的嗎？",
+          "next": "water-14",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-14": {
+          "text": "她點點頭，把多餘的水舀回池裡。",
+          "next": "water-15",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-15": {
+          "text": "桶不滿，她走起來倒比剛才穩了。",
+          "next": "water-19",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-16": {
+          "text": "我想了一下，多提一點水，少走一趟，似乎也省力。",
+          "next": "water-17",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-17": {
+          "text": "阿蓮試著抬桶，腳才跨出一步，水就晃到衣袖上。",
+          "next": "water-18",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-18": {
+          "text": "唔，我也太容易只想到少走路了。還是照她的線吧。",
+          "next": "water-19",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-19": {
+          "text": "她剛要走，又有一個看池子的人過來。",
+          "next": "water-20",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-20": {
+          "text": "那人說池裡水少了，原先替我們記的數目不算了。",
+          "next": "water-21",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-21": {
+          "text": "我問是哪個時刻看見的。他說就是方才舀完水時。",
+          "next": "water-22",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-22": {
+          "text": "可阿蓮記得另一人剛才說水還很多。",
+          "next": "water-23",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-23": {
+          "text": "兩人其實都沒說錯。前一個人來時，這裡還沒這麼多人取水。",
+          "next": "water-24",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-24": {
+          "text": "我拿出紙，準備把兩人的話分開寫。",
+          "next": "water-25",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-25": {
+          "text": "要是你來記這兩件事，你會怎麼寫？",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp",
+          "choices": [
+            {
+              "label": "把兩人看見的時刻都寫清楚。",
+              "to": "water-26",
+              "affectionDelta": 1
+            },
+            {
+              "label": "先記下新的，再去問一下。",
+              "to": "water-29",
+              "affectionDelta": 0
+            },
+            {
+              "label": "只把剛才有人說水很多的話留下。",
+              "to": "water-32",
+              "affectionDelta": -1
+            }
+          ]
+        },
+        "water-26": {
+          "text": "好，我先問前一個人是哪個時刻來的。",
+          "next": "water-27",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-27": {
+          "text": "後一個人的話也另寫一行，不蓋掉先前那行。",
+          "next": "water-28",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-28": {
+          "text": "這樣就看得出水是在兩次記數之間少下去的。",
+          "next": "water-35",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-29": {
+          "text": "嗯，新看到的水位比較值得先問清楚。",
+          "next": "water-30",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-30": {
+          "text": "我把原來那一行留著，新消息寫在旁邊。",
+          "next": "water-31",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-31": {
+          "text": "等前一個人回來，也問問他看見的是哪個時刻。",
+          "next": "water-35",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-32": {
+          "text": "我差一點也想挑一個比較放心的消息寫下來。",
+          "next": "water-33",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-33": {
+          "text": "但阿蓮往池子裡一指，說剛才真的舀了不少桶。",
+          "next": "water-34",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-34": {
+          "text": "她說得對。不喜歡那個消息，也不能當成沒有聽見。",
+          "next": "water-35",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-35": {
+          "text": "阿蓮終於把那桶水送出去了。",
+          "next": "water-36",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-36": {
+          "text": "她回來時袖口濕了一小塊，桶裡卻沒剩多少被潑掉的水。",
+          "next": "water-37",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-37": {
+          "text": "她說：『這趟走慢一點，反而省了回來舀的工夫。』",
+          "next": "water-38",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-38": {
+          "text": "我幫她在桶邊再描了一次那條線。",
+          "next": "water-39",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-39": {
+          "text": "說起來，軍簿裡也有不少這種細小的記號。",
+          "next": "water-40",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-40": {
+          "text": "寫得清楚，不代表凡事都算得準；只是不必每次都從頭猜。",
+          "next": "water-41",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-41": {
+          "text": "等會兒有人再來提水，你想先替她做些什麼？",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp",
+          "choices": [
+            {
+              "label": "幫忙留下一個方便取水的位置。",
+              "to": "water-42",
+              "affectionDelta": 1
+            },
+            {
+              "label": "把水池的情況先記給管水的人。",
+              "to": "water-44",
+              "affectionDelta": 0
+            }
+          ]
+        },
+        "water-42": {
+          "text": "那我去把路邊那幾個空桶挪好。",
+          "next": "water-43",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-43": {
+          "text": "她趕著走的時候，便不用一邊提水一邊繞開東西了。",
+          "next": "water-46",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-44": {
+          "text": "好，我把兩次看見的水位先交給他。",
+          "next": "water-45",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-45": {
+          "text": "要補水也好，要少舀一些也好，他可以再看看。",
+          "next": "water-46",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-46": {
+          "text": "她說一個桶的水不多，城裡的人卻是一趟一趟靠這些水過日子。",
+          "next": "water-47",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-47": {
+          "text": "我看見水滴順著她的手指滑下來。",
+          "next": "water-48",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-48": {
+          "text": "水池的水是會變的。不能只憑這個時刻，就知道下一個時刻的水位。",
+          "next": "water-49",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-49": {
+          "text": "斥候的回報也是這樣，別拿他看見的那一刻去代替現在。",
+          "next": "water-50",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-50": {
+          "text": "好了，你先忙你的吧。這邊有新事情，我再告訴你。",
+          "next": "water-51",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "water-51": {
+          "text": "對了，走石階要慢哦。這句話我也得記給自己。",
+          "background": "scenarios/diaoyucheng-1259/art/cistern.webp"
+        },
+        "bowl-01": {
+          "text": "來，你看這隻碗。是不是有點好看？",
+          "next": "bowl-02",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-02": {
+          "text": "給營裡送飯的何嫂剛把它借給我。這碗是帶淡青色的瓷。",
+          "next": "bowl-03",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-03": {
+          "text": "合州也有人用這種碗。釉色淡淡的，光落在碗沿就更明顯。",
+          "next": "bowl-04",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-04": {
+          "text": "她說從前家裡的人一起吃飯，現在各有差事，常常湊不齊。",
+          "next": "bowl-05",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-05": {
+          "text": "我問她怎麼知道該盛幾份。",
+          "next": "bowl-06",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-06": {
+          "text": "她給我看一張紙，上面有幾個人的名字，各自留一個空格。",
+          "next": "bowl-07",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-07": {
+          "text": "有個叫小石的士卒還沒來，她手裡的飯勺就一直停在空碗上。",
+          "next": "bowl-08",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-08": {
+          "text": "有人勸她把多的那份先給別人，反正天色不早了。",
+          "next": "bowl-09",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-09": {
+          "text": "如果是你，你會怎麼做？",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp",
+          "choices": [
+            {
+              "label": "問一問小石去了哪裡，替他留一份。",
+              "to": "bowl-10",
+              "affectionDelta": 1
+            },
+            {
+              "label": "先盛給眼前的人，不急著收空碗。",
+              "to": "bowl-13",
+              "affectionDelta": 0
+            },
+            {
+              "label": "還沒來的人就先不盛了。",
+              "to": "bowl-16",
+              "affectionDelta": -1
+            }
+          ]
+        },
+        "bowl-10": {
+          "text": "我去問剛從外面回來的人，才知道他還在幫忙搬東西。",
+          "next": "bowl-11",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-11": {
+          "text": "何嫂拿另一隻碗倒扣著，說這樣飯不容易落灰。",
+          "next": "bowl-12",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-12": {
+          "text": "至少知道他還沒吃，就能讓他回來時不用再求人。",
+          "next": "bowl-19",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-13": {
+          "text": "我請何嫂先把其他人的飯盛好。",
+          "next": "bowl-14",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-14": {
+          "text": "她把小石那隻空碗往旁邊放，給他留個位置。",
+          "next": "bowl-15",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-15": {
+          "text": "吃飯的人多，空著的碗反倒很好認。",
+          "next": "bowl-19",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-16": {
+          "text": "我說，也許他已經吃過了，不如先給眼前的人。",
+          "next": "bowl-17",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-17": {
+          "text": "何嫂拿著勺子想了想：『可他出去之前，明明說還沒吃呀。』",
+          "next": "bowl-18",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-18": {
+          "text": "原來我是在猜。那就先別替小石決定了吧。",
+          "next": "bowl-19",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-19": {
+          "text": "不一會兒，有個跑腿的孩子帶來一句話。",
+          "next": "bowl-20",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-20": {
+          "text": "他說小石不在城門那裡，往營裡走了。",
+          "next": "bowl-21",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-21": {
+          "text": "我問他是誰說的。他說是親眼看見，可是走回來已花了一些工夫。",
+          "next": "bowl-22",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-22": {
+          "text": "何嫂就想照他的話，拿著碗去找小石。",
+          "next": "bowl-23",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-23": {
+          "text": "孩子又說：『等我走到這邊時，他也許已經到營裡了。』",
+          "next": "bowl-24",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-24": {
+          "text": "這下何嫂停住了。飯可不能跟著人一路追。",
+          "next": "bowl-25",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-25": {
+          "text": "如果要把飯交到小石手上，你會怎麼辦？",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp",
+          "choices": [
+            {
+              "label": "讓飯留在約好的地方，請人轉告他。",
+              "to": "bowl-26",
+              "affectionDelta": 1
+            },
+            {
+              "label": "先問營裡的人有沒有看見他。",
+              "to": "bowl-29",
+              "affectionDelta": 0
+            },
+            {
+              "label": "照孩子說的位置直接送過去。",
+              "to": "bowl-32",
+              "affectionDelta": -1
+            }
+          ]
+        },
+        "bowl-26": {
+          "text": "好，我叫跑腿的孩子把話帶去，就照原先說的地方取飯。",
+          "next": "bowl-27",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-27": {
+          "text": "這樣他不必在半途找我們，我們也不必追著他走。",
+          "next": "bowl-28",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-28": {
+          "text": "何嫂把碗往回推了一點，終於能放下飯勺了。",
+          "next": "bowl-35",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-29": {
+          "text": "嗯，先去問問。",
+          "next": "bowl-30",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-30": {
+          "text": "我請孩子到營裡打聽，自己留下照看碗。",
+          "next": "bowl-31",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-31": {
+          "text": "等新消息回來，再看看需不需要挪地方。",
+          "next": "bowl-35",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-32": {
+          "text": "我正想拿著碗出門，孩子又說他是從另一條路回來的。",
+          "next": "bowl-33",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-33": {
+          "text": "我們一算腳程，就發現小石很可能不在原來的地方了。",
+          "next": "bowl-34",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-34": {
+          "text": "好險還沒跑出去。這碗飯再跟著我晃下去，大概就要涼了。",
+          "next": "bowl-35",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-35": {
+          "text": "何嫂把借我的那隻瓷碗洗乾淨，放到旁邊。",
+          "next": "bowl-36",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-36": {
+          "text": "她說碗少了一隻，就先用別的，倒不難辦。",
+          "next": "bowl-37",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-37": {
+          "text": "真正麻煩的是不知道哪個人還沒吃。",
+          "next": "bowl-38",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-38": {
+          "text": "她把名字先留在紙上，等本人回來再畫記號。",
+          "next": "bowl-39",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-39": {
+          "text": "我喜歡她這個做法。還不知道的事，就不要急著畫滿。",
+          "next": "bowl-40",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-40": {
+          "text": "這時小石正好喘著氣從門外回來。",
+          "next": "bowl-41",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-41": {
+          "text": "他一眼看見那隻碗，你想跟他說什麼？",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp",
+          "choices": [
+            {
+              "label": "先吃吧，飯還留著呢。",
+              "to": "bowl-42",
+              "affectionDelta": 1
+            },
+            {
+              "label": "下回出去前讓人知道你在哪裡取飯。",
+              "to": "bowl-44",
+              "affectionDelta": 0
+            }
+          ]
+        },
+        "bowl-42": {
+          "text": "我把碗推給他，叫他先擦擦手。",
+          "next": "bowl-43",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-43": {
+          "text": "他抬頭笑了一下，何嫂也總算放心了。",
+          "next": "bowl-46",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-44": {
+          "text": "是啊，先約個地方比較省事。",
+          "next": "bowl-45",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-45": {
+          "text": "小石點頭，把約好的地方念了一次。",
+          "next": "bowl-46",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-46": {
+          "text": "他吃完飯，把空碗端回何嫂手裡。",
+          "next": "bowl-47",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-47": {
+          "text": "碗底那點青色比盛滿飯的時候更容易看見。",
+          "next": "bowl-48",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-48": {
+          "text": "何嫂回過頭，在紙上的空格畫了個小記號。",
+          "next": "bowl-49",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-49": {
+          "text": "我也去看看軍簿裡有哪些人還沒送回消息。",
+          "next": "bowl-50",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-50": {
+          "text": "你放心忙吧。沒有回報的那一格，我會先留著。",
+          "next": "bowl-51",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "bowl-51": {
+          "text": "等一個人真正回來，再替他畫上記號。",
+          "background": "scenarios/diaoyucheng-1259/art/camp.webp"
+        },
+        "silk-01": {
+          "text": "我剛在城內遇到一位會畫畫的年輕人，叫阿墨。",
+          "next": "silk-02",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-02": {
+          "text": "他躲在屋簷下，捧著一小片淺色的絹，生怕雨滴上去。",
+          "next": "silk-03",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-03": {
+          "text": "我看他正在練畫一棵松，先用很細的墨線勾枝。",
+          "next": "silk-04",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-04": {
+          "text": "他說以前聽人談起臨安畫院的馬遠。那家的畫很有意思。",
+          "next": "silk-05",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-05": {
+          "text": "有時山石像被斧頭劈開，又有些地方只輕輕染了淡墨。",
+          "next": "silk-06",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-06": {
+          "text": "他試著照那個意思畫遠處的山，畫到一半卻放下筆了。",
+          "next": "silk-07",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-07": {
+          "text": "我問他是不是沒墨了。他說，遠處的山被霧遮住，根本看不清。",
+          "next": "silk-08",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-08": {
+          "text": "桌上留了一大片淺絹，旁邊的人催他把山也補上。",
+          "next": "silk-09",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-09": {
+          "text": "你覺得他該怎麼做？",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp",
+          "choices": [
+            {
+              "label": "等霧散了，看清楚再畫。",
+              "to": "silk-10",
+              "affectionDelta": 1
+            },
+            {
+              "label": "先留空，這樣也很好看。",
+              "to": "silk-13",
+              "affectionDelta": 0
+            },
+            {
+              "label": "照自己記得的山形畫上去就好。",
+              "to": "silk-16",
+              "affectionDelta": -1
+            }
+          ]
+        },
+        "silk-10": {
+          "text": "我把他的墨硯往屋裡挪，免得雨水混進去。",
+          "next": "silk-11",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-11": {
+          "text": "他說那就先畫看得清的松枝，遠山等一會兒。",
+          "next": "silk-12",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-12": {
+          "text": "嗯，這樣也沒耽誤他練筆。",
+          "next": "silk-19",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-13": {
+          "text": "我說，空白的絹上好像真的有霧。",
+          "next": "silk-14",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-14": {
+          "text": "阿墨笑了，說有的山水畫就只畫一角。",
+          "next": "silk-15",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-15": {
+          "text": "他決定先從那棵松畫起。",
+          "next": "silk-19",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-16": {
+          "text": "我說記得山的樣子，應該也能畫吧？",
+          "next": "silk-17",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-17": {
+          "text": "他試著添了一筆，卻發現自己記不清那是哪個山頭。",
+          "next": "silk-18",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-18": {
+          "text": "唔，那就把記得的當成練習，別硬說眼前就是那樣。",
+          "next": "silk-19",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-19": {
+          "text": "阿墨從袖口取出另一張紙，那上面畫的是他常走的路。",
+          "next": "silk-20",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-20": {
+          "text": "路上只有幾個拐彎和一棵松，有些石頭也沒畫。",
+          "next": "silk-21",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-21": {
+          "text": "他說不是每塊石頭都要記，只要到了那裡知道往哪邊走。",
+          "next": "silk-22",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-22": {
+          "text": "不過他把一處拐彎畫錯了。我問他原先怎麼知道的。",
+          "next": "silk-23",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-23": {
+          "text": "他說那是從別人嘴裡聽的，自己還沒走到過。",
+          "next": "silk-24",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-24": {
+          "text": "我把兩張紙攤在一起。他畫的松是親眼見的，路卻有一部分是聽來的。",
+          "next": "silk-25",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-25": {
+          "text": "你想怎麼提醒他？",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp",
+          "choices": [
+            {
+              "label": "聽來的地方另作記號，再找人問清楚。",
+              "to": "silk-26",
+              "affectionDelta": 1
+            },
+            {
+              "label": "先只留下他自己走過的那段路。",
+              "to": "silk-29",
+              "affectionDelta": 0
+            },
+            {
+              "label": "反正是常走的路，照別人說的寫好。",
+              "to": "silk-32",
+              "affectionDelta": -1
+            }
+          ]
+        },
+        "silk-26": {
+          "text": "我叫他用很淡的墨，先把那段路補個小記號。",
+          "next": "silk-27",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-27": {
+          "text": "另外一旁寫下是誰說的，下次遇見也能問問。",
+          "next": "silk-28",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-28": {
+          "text": "這樣他還有原來的路可走，不必把整張紙丟掉。",
+          "next": "silk-35",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-29": {
+          "text": "好，走過的地方先照原樣留著。",
+          "next": "silk-30",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-30": {
+          "text": "他拿另一張紙把聽說的路記下，不混在一起。",
+          "next": "silk-31",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-31": {
+          "text": "等知道多一點，再來接上去。",
+          "next": "silk-35",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-32": {
+          "text": "我說常走的路，大概不會差太多吧。",
+          "next": "silk-33",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-33": {
+          "text": "阿墨指著兩個相似的拐彎，說以前自己也認錯過。",
+          "next": "silk-34",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-34": {
+          "text": "對哦，連畫的人都可能走錯，更不用說只聽話的人了。",
+          "next": "silk-35",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-35": {
+          "text": "屋外的雨勢終於小了一些。",
+          "next": "silk-36",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-36": {
+          "text": "阿墨探頭出去，能看見遠處的山脊了。",
+          "next": "silk-37",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-37": {
+          "text": "他拿筆添了幾條淡淡的線，剩下的仍然空著。",
+          "next": "silk-38",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-38": {
+          "text": "我問他怎麼不把山全畫完。",
+          "next": "silk-39",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-39": {
+          "text": "他說只想記住現在眼前的樣子，其他的改天再畫。",
+          "next": "silk-40",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-40": {
+          "text": "我站在旁邊看著那片空絹，心裡倒安靜下來。",
+          "next": "silk-41",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-41": {
+          "text": "你喜歡這幅沒畫滿的山水嗎？",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp",
+          "choices": [
+            {
+              "label": "喜歡，有空白才看得到霧。",
+              "to": "silk-42",
+              "affectionDelta": 1
+            },
+            {
+              "label": "喜歡，等下一回再添也不錯。",
+              "to": "silk-44",
+              "affectionDelta": 0
+            }
+          ]
+        },
+        "silk-42": {
+          "text": "嗯，我也是。要是全用濃墨塗上，就看不出哪裡遠了。",
+          "next": "silk-43",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-43": {
+          "text": "阿墨笑著把畫遞到屋裡，叫我不要碰濕的地方。",
+          "next": "silk-46",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-44": {
+          "text": "對啊，先讓這張晾好吧。",
+          "next": "silk-45",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-45": {
+          "text": "以後看得更遠了，他還可以再畫另一張。",
+          "next": "silk-46",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-46": {
+          "text": "他把絹鋪在桌角，壓了一枚小石頭。",
+          "next": "silk-47",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-47": {
+          "text": "我也把軍簿上的一頁打開。還有一些消息沒有送來。",
+          "next": "silk-48",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-48": {
+          "text": "那些地方我先不亂添。不知道就是不知道，這沒什麼丟臉的。",
+          "next": "silk-49",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-49": {
+          "text": "等新的回報來了，我再用墨寫在空白處。",
+          "next": "silk-50",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-50": {
+          "text": "好啦，雨也小了。山門那邊要是有消息，我會叫你。",
+          "next": "silk-51",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        },
+        "silk-51": {
+          "text": "現在這片霧，先讓它留在畫裡吧。",
+          "background": "scenarios/diaoyucheng-1259/art/rain.webp"
+        }
+      },
+      "affection": true,
+      "unlockAfter": 7,
+      "chapters": [
+        {
+          "title": "1/3・桶邊那條線",
+          "start": "water-01",
+          "delay": 7
+        },
+        {
+          "title": "2/3・碗口那點青色",
+          "start": "bowl-01",
+          "delay": 10
+        },
+        {
+          "title": "3/3・留在絹上的空白",
+          "start": "silk-01",
+          "delay": 10
+        }
+      ],
+      "interrupt": "好像有要緊的軍報到了。你先回去看看吧，我在這裡等你。"
+    }
+  }
+}
