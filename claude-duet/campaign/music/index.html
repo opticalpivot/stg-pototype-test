@@ -15,6 +15,7 @@ button:disabled{opacity:.45;cursor:default}
 #stop{width:100%}
 label{display:block;margin:1rem 0}
 input{width:100%}
+select{width:100%;font:inherit;padding:.6rem;border:1px solid #8a7a5c;border-radius:.4rem;background:#fbf6ea;color:inherit}
 ul{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.2rem .8rem;font-size:.9rem}
 li{opacity:.35}
 li.on{opacity:1;font-weight:600}
@@ -25,11 +26,15 @@ li.on{opacity:1;font-weight:600}
 <p><a href="../">← 回劇本選單</a></p>
 <h1>配樂試聽<small>（功能開發測試用）</small></h1>
 <p>按下方按鈕切換情境。平時、交戰、AVG 是同一段旋律，切換時只有樂器淡入淡出；小遊戲是另一首，每次進入從頭播。</p>
-<div class="styles" role="group" aria-label="劇本">
-<button data-scenario="nagakute" aria-pressed="true">長久手</button>
-<button data-scenario="sudomer-1420" aria-pressed="false">蘇多梅日</button>
-<button data-scenario="hastings" aria-pressed="false">黑斯廷斯</button>
-</div>
+<label>劇本<select id="scenario">
+<option value="kawanakajima">第四次川中島（1561 日本）</option>
+<option value="nagakute" selected>長久手（1584 日本）</option>
+<option value="sudomer-1420">蘇多梅日（1420 波希米亞）</option>
+<option value="bonampak">博南帕克（8 世紀末 馬雅）</option>
+<option value="hastings">黑斯廷斯（1066 英格蘭）</option>
+<option value="manzikert-1071">曼齊刻爾特（1071 安納托利亞）</option>
+<option value="diaoyucheng-1259">釣魚城（1259 南宋）</option>
+</select></label>
 <div class="styles" role="group" aria-label="版本">
 <button data-style="sfc" aria-pressed="true">SFC 風（預設）</button>
 <button data-style="soft" aria-pressed="false">柔和版</button>
@@ -39,7 +44,7 @@ li.on{opacity:1;font-weight:600}
 <label>音量<input id="volume" type="range" min="0" max="100" value="70"></label>
 <p id="status" role="status">載入中…</p>
 <ul id="stems"></ul>
-<p><small>這一頁只供試聽。長久手已接進戰役；蘇多梅日、黑斯廷斯待試聽確認後才接。</small></p>
+<p><small>這一頁只供試聽。長久手已接進戰役；其他劇本待試聽確認後才接。</small></p>
 </main>
 <script>
 (() => {
@@ -85,7 +90,7 @@ function buildControls() {
 
 function marks() {
   for (const b of document.querySelectorAll('[data-style]')) b.setAttribute('aria-pressed', String(b.dataset.style === style));
-  for (const b of document.querySelectorAll('[data-scenario]')) b.setAttribute('aria-pressed', String(b.dataset.scenario === scenario));
+  $('scenario').value = scenario;
 }
 
 async function pick(id, version) {
@@ -101,6 +106,7 @@ async function pick(id, version) {
     buildControls(); marks();
     if (resume) play(resume); else $('status').textContent = '選一個情境開始播放。';
   } catch (error) {
+    marks();   // the menus go back to what is actually loaded
     $('status').textContent = '載入失敗：' + error.message;
   } finally {
     loading = false;
@@ -108,13 +114,14 @@ async function pick(id, version) {
 }
 
 async function load() {
+  $('scenario').value = scenario;   // some browsers keep the old choice after a reload
   context = new (window.AudioContext || window.webkitAudioContext)();
   master = context.createGain();
   master.gain.value = $('volume').value / 100;
   master.connect(context.destination);
   ({data, buffers} = await fetchSet(scenario, style));
   for (const b of document.querySelectorAll('[data-style]')) b.onclick = () => pick(scenario, b.dataset.style);
-  for (const b of document.querySelectorAll('[data-scenario]')) b.onclick = () => pick(b.dataset.scenario, style);
+  $('scenario').onchange = e => pick(e.target.value, style);
   buildControls();
   $('status').textContent = '選一個情境開始播放。';
 }
