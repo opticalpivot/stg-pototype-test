@@ -56,10 +56,18 @@
   const gap=Math.min(220,Math.max(60,f.duration*.14)),chosen=[];
   // Prefer evidence-rich events, then spread questions across the replay.
   for(const e of [...all].sort((a,b)=>(priority[b.type]||0)-(priority[a.type]||0)||a.time-b.time)){
-   if(chosen.length>=Math.min(3,Math.max(1,Math.floor(f.duration/300))))break;
+   if(chosen.length>=Math.min(f.reviewPack?.questions?.length?2:3,Math.max(1,Math.floor(f.duration/300))))break;
    if(!chosen.some(c=>c.type===e.type)&&chosen.every(c=>Math.abs(c.time-e.time)>=gap))chosen.push(e);
   }
-  return chosen.sort((a,b)=>a.time-b.time).map(e=>question(e,f));
+  const output=chosen.map(e=>question(e,f));
+  // A scenario pack adds map-specific questions, not invented combat events.
+  for(const [i,q] of (f.reviewPack?.questions||[]).slice(0,2).entries()){
+   if(!q.prompt||!Array.isArray(q.choices)||q.choices.length<2||f.duration<90)continue;
+   const positions=[.32,.68,.18,.48,.82,.58].map(n=>Math.round(f.duration*n));
+   const time=positions.slice(i).concat(positions.slice(0,i)).find(t=>t>=25&&t<=f.duration-15&&output.every(e=>Math.abs(e.time-t)>=Math.min(130,Math.max(30,f.duration*.11))));
+   if(time!==undefined&&output.length<4)output.push({id:'scenario:'+i,time,type:'scenario',focus:[],lines:[q.prompt],choices:q.choices});
+  }
+  return output.sort((a,b)=>a.time-b.time);
  }
  function ambient(f){
   const questions=derive(f),all=events(f),topics=[
@@ -81,9 +89,10 @@
    if(result.length>=24)break;
    if(result.every(r=>Math.abs(r.time-e.time)>=gap*.75))result.push(e);
   }
+  const specific=(f.reviewPack?.ambient||[]).filter(s=>typeof s==='string'&&s.trim());
   let i=0;for(let t=gap*.55;t<f.duration-10;t+=gap){
    if(result.length>=28)break;
-   if(questions.every(q=>Math.abs(q.time-t)>=gap*.35)&&result.every(r=>Math.abs(r.time-t)>=gap*.7))result.push({time:t,type:'chatter',focus:[],text:topics[i++%topics.length]});
+   if(questions.every(q=>Math.abs(q.time-t)>=gap*.35)&&result.every(r=>Math.abs(r.time-t)>=gap*.7))result.push({time:t,type:'chatter',focus:[],text:i<specific.length?specific[i++]:topics[(i++-specific.length)%topics.length]});
   }
   return result.sort((a,b)=>a.time-b.time);
  }

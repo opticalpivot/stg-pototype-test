@@ -1,7 +1,8 @@
 'use strict';
 const $=s=>document.querySelector(s);
 let campaign,avgPlayer=null,gameFrame=null,lastResult=null,epoch=0,readyTimer=null,reviewCleanup=null;
-const reviewEnabled=new URLSearchParams(location.search).get('review')==='1';
+// Legacy replay remains available internally for regression tests and error recovery.
+const reviewEnabled=true;
 function validateBundle(config){
  const errors=CampaignModel.validate(config);
  if(errors.length)return errors;
@@ -31,7 +32,7 @@ function renderStage(){
   frame.id='battle-frame';
   frame.title='戰場：'+map.name;
   frame.style.visibility='hidden';
-  frame.src='../battle/index.html?v=review3';
+  frame.src='../battle/index.html?v=review4';
   const loading=document.createElement('div');
   loading.className='finish';
   loading.setAttribute('role','status');
@@ -59,7 +60,7 @@ function renderStage(){
      $('#phase').textContent='戰鬥結束';
      document.body.dataset.phase='battle-ended';
      $('#replay-result').textContent=detail.message;
-     $('#start-review').hidden=!reviewEnabled||!battle.DispatchReview?.exportFixture;
+     $('#start-review').hidden=false;$('#start-replay').hidden=true;
      $('#replay-dialog').showModal();
     });
     CampaignMusic.watch(battle);
@@ -97,21 +98,32 @@ $('#start-replay').onclick=()=>{
  if(!gameFrame||!lastResult)return;
  gameFrame.contentWindow.DispatchBattle.startReplay();
  $('#replay-dialog').close();
- $('#phase').textContent='戰場重現';
+ $('#phase').textContent='戰場重現（舊）';
  document.body.dataset.phase='replay';
  $('#skip').hidden=false;
 };
 $('#start-review').onclick=()=>{
- if(!reviewEnabled||!gameFrame||!lastResult)return;
- const fixture=gameFrame.contentWindow.DispatchReview?.exportFixture();
- if(!fixture){showError('這場沒有陪伴回顧紀錄，請使用原本的戰場重現。');return;}
- const currentEpoch=epoch,frame=document.createElement('iframe');frame.id='review-frame';frame.title='和夏凜一起回顧';frame.src='review/index.html?live=1&v=review3b';
+ if(!gameFrame||!lastResult)return;
+ let fixture;
+ try{fixture=gameFrame.contentWindow.DispatchReview?.exportFixture();}catch(error){console.warn('回顧紀錄無法匯出',error);}
+ if(!fixture){$('#start-replay').click();return;}
+ fixture.reviewPack=campaign.config.reviewPack||null;
+ const currentEpoch=epoch,frame=document.createElement('iframe');frame.id='review-frame';frame.title='戰場重現';frame.src='review/index.html?live=1&v=review4';
  const origin=location.origin;
- const receive=e=>{if(e.origin!==origin||e.source!==frame.contentWindow||e.data?.type!=='dispatch-review-ready'||currentEpoch!==epoch)return;frame.contentWindow.postMessage({type:'dispatch-review-data',fixture},origin);};
+ let timeout;
+ const fallback=()=>{if(currentEpoch!==epoch)return;if(reviewCleanup){reviewCleanup();reviewCleanup=null;}frame.remove();gameFrame.hidden=false;$('#start-replay').click();};
+ const receive=e=>{
+  if(e.origin!==origin||e.source!==frame.contentWindow||currentEpoch!==epoch)return;
+  if(e.data?.type==='dispatch-review-ready')frame.contentWindow.postMessage({type:'dispatch-review-data',fixture},origin);
+  else if(e.data?.type==='dispatch-review-loaded')clearTimeout(timeout);
+  else if(e.data?.type==='dispatch-review-failed')fallback();
+  else if(e.data?.type==='dispatch-review-complete')continueStory();
+ };
  window.addEventListener('message',receive);
- reviewCleanup=()=>window.removeEventListener('message',receive);
+ timeout=setTimeout(fallback,30000);
+ reviewCleanup=()=>{clearTimeout(timeout);window.removeEventListener('message',receive);};
  gameFrame.hidden=true;$('#content').append(frame);
- $('#replay-dialog').close();$('#phase').textContent='和夏凜回顧';document.body.dataset.phase='replay';$('#skip').hidden=false;
+ $('#replay-dialog').close();$('#phase').textContent='戰場重現';document.body.dataset.phase='replay';$('#skip').hidden=false;
 };
 function continueStory(){
  if(!lastResult||document.body.dataset.phase!=='replay')return;
@@ -147,18 +159,21 @@ async function showScenarios() {
  const heading=document.createElement('h1');
  heading.tabIndex=-1;
  heading.textContent='選擇戰役劇本';
- const previewLabel=document.createElement('span');previewLabel.className='scenario-preview-label';previewLabel.textContent='（功能開發測試用）';heading.append(' ',previewLabel);
+ const previewLabel=document.createElement('span');
+ previewLabel.className='scenario-preview-label';
+ previewLabel.textContent='（功能開發測試用）';
+ heading.append(' ',previewLabel);
  const list=document.createElement('div');
  list.className='scenario-list';
  const lab=document.createElement('a');
  lab.href='sidegames/?v=music5';lab.className='scenario-lab-link';lab.textContent='小遊戲測試台（戰中小遊戲／AVG）';
  const music=document.createElement('a');
  music.href='music/';music.className='scenario-lab-link';music.textContent='配樂試聽';
- menu.append(heading,lab,' ',music);if(reviewEnabled){const demo=document.createElement('a');demo.href='review/?v=review3b';demo.className='scenario-lab-link';demo.textContent='固定紀錄示範';menu.append(' ',demo);}menu.append(list);
+ menu.append(heading,lab,' ',music);menu.append(list);
  $('#content').append(menu);
  heading.focus();
  try {
-  catalog??=await readJSON('scenarios/catalog.json?v=music5');
+  catalog??=await readJSON('scenarios/catalog.json?v=review4');
   if(menuEpoch!==epoch)return;
   for(const item of catalog){
    const card=document.createElement('button');
@@ -180,10 +195,11 @@ async function loadScenario(item,list,menuEpoch,selected) {
  cards.forEach(card=>{card.disabled=true;});
  $('#phase').textContent='讀取劇本';
  try {
-  let [config,maps,interludes]=await Promise.all([
+  let [config,maps,interludes,reviewPack]=await Promise.all([
    readJSON(item.config+(item.config.includes('?')?'&':'?')+'v=karinhand1'),
    Promise.all(Object.entries(item.battlefields).map(async ([id,url])=>[id,await readJSON(url)])),
-   item.interludes ? readJSON(item.interludes) : undefined
+   item.interludes ? readJSON(item.interludes) : undefined,
+   item.review ? readJSON(item.review).catch(error=>{console.warn('專屬回顧對話讀取失敗',error);return null;}) : null
   ]);
   if(menuEpoch!==epoch)return;
   if(new URLSearchParams(location.search).get('text')==='local'){   // 文本編輯器的本機草稿（editors/text）
@@ -200,6 +216,7 @@ async function loadScenario(item,list,menuEpoch,selected) {
   }
   config.battlefields={...config.battlefields,...Object.fromEntries(maps)};
   if(interludes!==undefined)config.interludes=interludes;
+  config.reviewPack=reviewPack;
   CampaignMusic.use(item.music);
   openCampaign(config);
  }catch(error){if(menuEpoch===epoch)showError('劇本載入失敗：'+error.message);}

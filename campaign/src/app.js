@@ -1,6 +1,8 @@
 'use strict';
 const $=s=>document.querySelector(s);
-let campaign,avgPlayer=null,gameFrame=null,lastResult=null,epoch=0,readyTimer=null;
+let campaign,avgPlayer=null,gameFrame=null,lastResult=null,epoch=0,readyTimer=null,reviewCleanup=null;
+// Legacy replay remains available internally for regression tests and error recovery.
+const reviewEnabled=true;
 function validateBundle(config){
  const errors=CampaignModel.validate(config);
  if(errors.length)return errors;
@@ -12,7 +14,7 @@ function validateBundle(config){
  return errors;
 }
 function showError(message){$('#error').textContent=message;$('#error').hidden=false;$('#dismiss-error').hidden=false;}
-function cleanup(){clearTimeout(readyTimer);if(avgPlayer){avgPlayer.destroy();avgPlayer=null;}if(gameFrame){gameFrame.remove();gameFrame=null;}$('#content').replaceChildren();$('#skip').hidden=true;$('#replay-dialog').close();}
+function cleanup(){if(reviewCleanup){reviewCleanup();reviewCleanup=null;}clearTimeout(readyTimer);if(avgPlayer){avgPlayer.destroy();avgPlayer=null;}if(gameFrame){gameFrame.remove();gameFrame=null;}$('#content').replaceChildren();$('#skip').hidden=true;$('#replay-dialog').close();}
 function openCampaign(config){const errors=validateBundle(config);if(errors.length){showError(errors.join('\n'));return false;}cleanup();epoch++;campaign=new CampaignModel.Campaign(config);if(config.theme)document.body.dataset.campaignTheme=config.theme;else delete document.body.dataset.campaignTheme;$('#error').hidden=true;$('#dismiss-error').hidden=true;$('#title').textContent=campaign.config.title;document.title=campaign.config.title;lastResult=null;renderStage();return true;}
 function renderStage(){
  cleanup();const stage=campaign.stage,currentEpoch=++epoch;$('#stage-name').textContent=stage.id;
@@ -30,7 +32,7 @@ function renderStage(){
   frame.id='battle-frame';
   frame.title='戰場：'+map.name;
   frame.style.visibility='hidden';
-  frame.src='../battle/index.html?v=mapready1';
+  frame.src='../battle/index.html?v=review4';
   const loading=document.createElement('div');
   loading.className='finish';
   loading.setAttribute('role','status');
@@ -58,11 +60,12 @@ function renderStage(){
      $('#phase').textContent='戰鬥結束';
      document.body.dataset.phase='battle-ended';
      $('#replay-result').textContent=detail.message;
+     $('#start-review').hidden=false;$('#start-replay').hidden=true;
      $('#replay-dialog').showModal();
     });
     CampaignMusic.watch(battle);
     battle.addEventListener('dispatch-battle-replay-complete',()=>{if(currentEpoch===epoch)continueStory();});
-    const fieldOptions={...stage.fieldOptions,sideGame:stage.battlefield==='sudomer'?'wagon':stage.battlefield==='hachimanbara'?'mist':stage.battlefield==='clearing'?'pok':stage.battlefield==='ridge'?'duel':stage.battlefield==='return-road'&&campaign.config.theme==='manzikert-1071'?'gold':stage.battlefield==='mountain-gate'&&campaign.config.theme==='diaoyucheng-1259'?'herb':undefined};
+    const fieldOptions={...stage.fieldOptions,reviewCapture:reviewEnabled,sideGame:stage.battlefield==='sudomer'?'wagon':stage.battlefield==='hachimanbara'?'mist':stage.battlefield==='clearing'?'pok':stage.battlefield==='ridge'?'duel':stage.battlefield==='return-road'&&campaign.config.theme==='manzikert-1071'?'gold':stage.battlefield==='mountain-gate'&&campaign.config.theme==='diaoyucheng-1259'?'herb':undefined};
     const scene=campaign.config.interludes?.scenes[stage.id];
     if(scene){
      const url=p=>new URL(p,location.href).href;
@@ -95,9 +98,32 @@ $('#start-replay').onclick=()=>{
  if(!gameFrame||!lastResult)return;
  gameFrame.contentWindow.DispatchBattle.startReplay();
  $('#replay-dialog').close();
- $('#phase').textContent='戰場重現';
+ $('#phase').textContent='戰場重現（舊）';
  document.body.dataset.phase='replay';
  $('#skip').hidden=false;
+};
+$('#start-review').onclick=()=>{
+ if(!gameFrame||!lastResult)return;
+ let fixture;
+ try{fixture=gameFrame.contentWindow.DispatchReview?.exportFixture();}catch(error){console.warn('回顧紀錄無法匯出',error);}
+ if(!fixture){$('#start-replay').click();return;}
+ fixture.reviewPack=campaign.config.reviewPack||null;
+ const currentEpoch=epoch,frame=document.createElement('iframe');frame.id='review-frame';frame.title='戰場重現';frame.src='review/index.html?live=1&v=review4';
+ const origin=location.origin;
+ let timeout;
+ const fallback=()=>{if(currentEpoch!==epoch)return;if(reviewCleanup){reviewCleanup();reviewCleanup=null;}frame.remove();gameFrame.hidden=false;$('#start-replay').click();};
+ const receive=e=>{
+  if(e.origin!==origin||e.source!==frame.contentWindow||currentEpoch!==epoch)return;
+  if(e.data?.type==='dispatch-review-ready')frame.contentWindow.postMessage({type:'dispatch-review-data',fixture},origin);
+  else if(e.data?.type==='dispatch-review-loaded')clearTimeout(timeout);
+  else if(e.data?.type==='dispatch-review-failed')fallback();
+  else if(e.data?.type==='dispatch-review-complete')continueStory();
+ };
+ window.addEventListener('message',receive);
+ timeout=setTimeout(fallback,30000);
+ reviewCleanup=()=>{clearTimeout(timeout);window.removeEventListener('message',receive);};
+ gameFrame.hidden=true;$('#content').append(frame);
+ $('#replay-dialog').close();$('#phase').textContent='戰場重現';document.body.dataset.phase='replay';$('#skip').hidden=false;
 };
 function continueStory(){
  if(!lastResult||document.body.dataset.phase!=='replay')return;
@@ -143,11 +169,11 @@ async function showScenarios() {
  lab.href='sidegames/?v=music5';lab.className='scenario-lab-link';lab.textContent='小遊戲測試台（戰中小遊戲／AVG）';
  const music=document.createElement('a');
  music.href='music/';music.className='scenario-lab-link';music.textContent='配樂試聽';
- menu.append(heading,lab,' ',music,list);
+ menu.append(heading,lab,' ',music);menu.append(list);
  $('#content').append(menu);
  heading.focus();
  try {
-  catalog??=await readJSON('scenarios/catalog.json?v=music5');
+  catalog??=await readJSON('scenarios/catalog.json?v=review4');
   if(menuEpoch!==epoch)return;
   for(const item of catalog){
    const card=document.createElement('button');
@@ -169,10 +195,11 @@ async function loadScenario(item,list,menuEpoch,selected) {
  cards.forEach(card=>{card.disabled=true;});
  $('#phase').textContent='讀取劇本';
  try {
-  let [config,maps,interludes]=await Promise.all([
+  let [config,maps,interludes,reviewPack]=await Promise.all([
    readJSON(item.config+(item.config.includes('?')?'&':'?')+'v=karinhand1'),
    Promise.all(Object.entries(item.battlefields).map(async ([id,url])=>[id,await readJSON(url)])),
-   item.interludes ? readJSON(item.interludes) : undefined
+   item.interludes ? readJSON(item.interludes) : undefined,
+   item.review ? readJSON(item.review).catch(error=>{console.warn('專屬回顧對話讀取失敗',error);return null;}) : null
   ]);
   if(menuEpoch!==epoch)return;
   if(new URLSearchParams(location.search).get('text')==='local'){   // 文本編輯器的本機草稿（editors/text）
@@ -189,6 +216,7 @@ async function loadScenario(item,list,menuEpoch,selected) {
   }
   config.battlefields={...config.battlefields,...Object.fromEntries(maps)};
   if(interludes!==undefined)config.interludes=interludes;
+  config.reviewPack=reviewPack;
   CampaignMusic.use(item.music);
   openCampaign(config);
  }catch(error){if(menuEpoch===epoch)showError('劇本載入失敗：'+error.message);}

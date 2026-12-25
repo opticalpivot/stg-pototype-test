@@ -2,10 +2,11 @@
 (async()=>{
  const $=id=>document.getElementById(id),M=ReviewModel,canvas=$('board'),ctx=canvas.getContext('2d'),W=900,H=620;
  const image=src=>new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>resolve(null);i.src=src;});
- let fixture,points,chats,map,pieces;
+ let fixture,points,chats,map,pieces;let tagBG='#eedcb0ed',tagLine='#766348',tagInk='#352b1a';
  const live=new URLSearchParams(location.search).get('live')==='1';
+ const notify=type=>{if(live&&parent!==window)parent.postMessage({type},location.origin);};
  async function loadFixture(){
-  if(!live){const res=await fetch('fixture.json?v=review1');if(!res.ok)throw Error('無法讀取戰場紀錄');return res.json();}
+  if(!live){const res=await fetch('fixture.json?v=review1');if(!res.ok)throw Error('無法讀取戰場紀錄');const fixture=await res.json();try{const pack=await fetch('../scenarios/nagakute/review.json?v=review4');if(pack.ok)fixture.reviewPack=await pack.json();}catch{}fixture.theme='nagakute-survey';return fixture;}
   if(parent===window)throw Error('請從戰役結束畫面開啟這個回顧');
   return new Promise((resolve,reject)=>{
    const timer=setTimeout(()=>{window.removeEventListener('message',receive);reject(Error('戰場紀錄傳送逾時'));},15000);
@@ -14,8 +15,9 @@
   });
  }
  try{fixture=await loadFixture();if(!fixture?.samples?.length||!fixture.intelTimeline?.length)throw Error('戰場紀錄無效');points=M.derive(fixture);chats=M.ambient(fixture);$('review-title').textContent=fixture.title+'　｜　和夏凜一起回顧';$('review-note').textContent=live?'功能開發測試用 · 本場實際紀錄':'功能開發測試用 · 固定模擬紀錄';document.body.dataset.theme=fixture.theme||'default';
- [map,pieces]=await Promise.all([image(fixture.art.map),image(fixture.art.pieces)]);if(fixture.art.portrait)$('portrait').src=fixture.art.portrait;if(!map)throw Error('無法載入顯示用地圖');}
- catch(e){$('error').hidden=false;$('error').textContent='載入失敗：'+e.message;return;}
+ if(typeof getComputedStyle==='function'){const css=getComputedStyle(document.body);tagBG=css.getPropertyValue('--tag-bg').trim()||tagBG;tagLine=css.getPropertyValue('--tag-line').trim()||tagLine;tagInk=css.getPropertyValue('--tag-ink').trim()||tagInk;}
+ [map,pieces]=await Promise.all([image(fixture.art.map),image(fixture.art.pieces)]);if(fixture.art.portrait)$('portrait').src=fixture.art.portrait;if(!map)throw Error('無法載入顯示用地圖');notify('dispatch-review-loaded');}
+ catch(e){$('error').hidden=false;$('error').textContent='載入失敗：'+e.message;notify('dispatch-review-failed');return;}
  const speeds=[10,20,30],visited=new Set(),heard=new Set();let speed=20;
  let t=0,playing=false,commentary=true,mode='truth',active=null,ambientEvent=null,phase='intro',lines=[],lineIdx=0,typed=0,lineAge=0,last=performance.now(),choiceMade=false;
  $('seek').max=fixture.duration;
@@ -40,6 +42,7 @@
   if(lineIdx<lines.length-1){lineIdx++;typed=0;lineAge=0;drawSpeech();return;}
   if(phase==='intro'){startPlay();return;}
   if(phase==='reply'){resumeReview();return;}
+  if(phase==='outro'&&live){notify('dispatch-review-complete');return;}
  }
  function setMode(v){mode=v;$('truth').classList.toggle('selected',v==='truth');$('known').classList.toggle('selected',v==='known');$('truth').setAttribute('aria-pressed',String(v==='truth'));$('known').setAttribute('aria-pressed',String(v==='known'));$('legend').textContent=active?.old&&v==='truth'?'虛線圈：剛收到的軍報位置':v==='known'?'最後收到的軍報位置':' ';drawBoard();}
  function piece(index,x,y,size,angle=0){
@@ -47,7 +50,7 @@
   else{ctx.fillStyle=index%2?'#965b45':'#597c92';ctx.beginPath();ctx.arc(x,y,size*.35,0,Math.PI*2);ctx.fill();}
  }
  function ring(x,y,r,color,dash=[]){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.setLineDash(dash);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();ctx.restore();}
- function label(text,x,y,align='center',size=12){ctx.save();ctx.font='600 '+size+'px "Noto Serif TC",serif';ctx.textAlign=align;ctx.textBaseline='middle';let w=ctx.measureText(text).width+8,xx=align==='center'?x-w/2:x;ctx.fillStyle='rgba(238,220,176,.93)';ctx.fillRect(xx,y-size*.68,w,size*1.36);ctx.strokeStyle='#766348';ctx.lineWidth=.7;ctx.strokeRect(xx,y-size*.68,w,size*1.36);ctx.fillStyle='#352b1a';ctx.fillText(text,x+(align==='left'?4:0),y);ctx.restore();}
+ function label(text,x,y,align='center',size=12){ctx.save();ctx.font='600 '+size+'px "Noto Serif TC",serif';ctx.textAlign=align;ctx.textBaseline='middle';let w=ctx.measureText(text).width+8,xx=align==='center'?x-w/2:x;ctx.fillStyle=tagBG;ctx.fillRect(xx,y-size*.68,w,size*1.36);ctx.strokeStyle=tagLine;ctx.lineWidth=.7;ctx.strokeRect(xx,y-size*.68,w,size*1.36);ctx.fillStyle=tagInk;ctx.fillText(text,x+(align==='left'?4:0),y);ctx.restore();}
  function viewRows(){
   const real=M.frame(fixture,t);
   if(mode==='truth')return real;
@@ -88,12 +91,12 @@
   active=null;ambientEvent=null;playing=true;talk(commentary?['好，那就一起慢慢看吧。']:[''],'running');setMode(mode);updateControls();
  }
  function resumeReview(){active=null;ambientEvent=null;if(t>=fixture.duration){finish();return;}playing=true;talk(commentary?['嗯，我們再看下去吧。']:[''],'running');setMode(mode);updateControls();}
- function finish(){playing=false;active=null;ambientEvent=null;const finalEvent=M.events(fixture).filter(e=>e.type==='capture'&&Math.abs(e.time-fixture.duration)<.6&&!visited.has(e.type+':'+e.time)).at(-1);talk(commentary?[...(finalEvent?[finalEvent.text]:[]),'結束了。這樣跟你一起慢慢看剛才發生的事，還挺有意思的呢。']:['回放結束。'],'free');setMode(mode);updateControls();}
- function restart(){t=0;playing=false;active=null;ambientEvent=null;visited.clear();heard.clear();setMode('truth');talk(commentary?['辛苦了！陪我一起回顧剛才那場戰鬥吧。']:['準備好就開始吧。'],'intro');updateControls();drawBoard();}
+ function finish(){playing=false;active=null;ambientEvent=null;const finalEvent=M.events(fixture).filter(e=>e.type==='capture'&&Math.abs(e.time-fixture.duration)<.6&&!visited.has(e.type+':'+e.time)).at(-1);talk(commentary?[...(finalEvent?[finalEvent.text]:[]),'結束了。這樣跟你一起慢慢看剛才發生的事，還挺有意思的呢。']:['回放結束。'],'outro');$('finish-review').hidden=!live;setMode(mode);updateControls();}
+ function restart(){$('finish-review').hidden=true;t=0;playing=false;active=null;ambientEvent=null;visited.clear();heard.clear();setMode('truth');talk(commentary?['辛苦了！陪我一起回顧剛才那場戰鬥吧。']:['準備好就開始吧。'],'intro');updateControls();drawBoard();}
  $('play').onclick=()=>{if(active){resumeReview();return;}if(playing){playing=false;updateControls();drawBoard();return;}if(t>=fixture.duration){restart();return;}startPlay();};
- $('seek').oninput=()=>{playing=false;active=null;ambientEvent=null;t=Number($('seek').value);for(const p of points){if(p.time<t)visited.add(p.id);else visited.delete(p.id);}for(const c of chats){if(c.time<t)heard.add(c.time);else heard.delete(c.time);}talk(commentary?['慢慢看沒關係。']:[''],'free');setMode(mode);updateControls();drawBoard();};
+ $('seek').oninput=()=>{$('finish-review').hidden=true;playing=false;active=null;ambientEvent=null;t=Number($('seek').value);for(const p of points){if(p.time<t)visited.add(p.id);else visited.delete(p.id);}for(const c of chats){if(c.time<t)heard.add(c.time);else heard.delete(c.time);}talk(commentary?['慢慢看沒關係。']:[''],'free');setMode(mode);updateControls();drawBoard();};
  $('truth').onclick=()=>setMode('truth');$('known').onclick=()=>setMode('known');$('speech').onclick=speechAdvance;$('speech').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();speechAdvance();}};
- $('restart').onclick=restart;$('speed').onclick=()=>{speed=speeds[(speeds.indexOf(speed)+1)%speeds.length];updateControls();};
+ $('finish-review').onclick=()=>notify('dispatch-review-complete');$('restart').onclick=restart;$('speed').onclick=()=>{speed=speeds[(speeds.indexOf(speed)+1)%speeds.length];updateControls();};
  $('commentary').onclick=()=>{commentary=!commentary;if(!commentary){ambientEvent=null;if(active)resumeReview();else talk([''],playing?'running':'free');}else if(playing)talk(['好，我們一起看。'],'running');updateControls();};
  restart();
  function tick(now){
