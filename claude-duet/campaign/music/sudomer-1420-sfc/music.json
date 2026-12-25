@@ -1,26 +1,26 @@
 {
- "id": "nagakute",
- "bpm": 80,
+ "id": "sudomer-1420",
+ "bpm": 76,
  "loopStart": 0.5,
  "stems": {
   "harmony": {
    "file": "harmony.mp3",
-   "loopEnd": 48.5,
+   "loopEnd": 51.0263125,
    "restart": false
   },
   "melody": {
    "file": "melody.mp3",
-   "loopEnd": 48.5,
+   "loopEnd": 51.0263125,
    "restart": false
   },
   "war": {
    "file": "war.mp3",
-   "loopEnd": 48.5,
+   "loopEnd": 51.0263125,
    "restart": false
   },
   "mini": {
    "file": "mini.mp3",
-   "loopEnd": 29.59090625,
+   "loopEnd": 28.32609375,
    "restart": true
   }
  },
@@ -47,7 +47,7 @@
    }
   },
   "mini": {
-   "label": "小遊戲（飯糰三路）",
+   "label": "小遊戲（雙塘運補）",
    "gains": {
     "mini": 1.5
    }

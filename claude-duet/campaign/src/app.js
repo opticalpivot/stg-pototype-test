@@ -128,7 +128,9 @@ async function showScenarios() {
  list.className='scenario-list';
  const lab=document.createElement('a');
  lab.href='sidegames/?v=cards3';lab.className='scenario-lab-link';lab.textContent='小遊戲測試台（戰中小遊戲／AVG）';
- menu.append(heading,lab,list);
+ const music=document.createElement('a');
+ music.href='music/';music.className='scenario-lab-link';music.textContent='配樂試聽';
+ menu.append(heading,lab,' ',music,list);
  $('#content').append(menu);
  heading.focus();
  try {
