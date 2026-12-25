@@ -5342,6 +5342,14 @@ window.DispatchBattle = {
     if(options.showObjective)setMapMode('mini');
     closeSheet(false);
     dispatchEvent(new Event('battle-interlude-ready'));
+    // The host must not expose the canvas while its illustrated map is still loading.
+    // A failed image is settled too, so the original terrain remains a usable fallback.
+    const images=[bohemianPaper,bohemianSprites,scenarioBattleIcons,scenarioPieces].filter(Boolean);
+    return Promise.allSettled(images.map(img=>img.decode())).then(()=>{
+      if(campaignFieldOptions!==options)return;
+      scenarioTerrainCache.map=null;
+      draw();
+    });
   },
   startReplay() {
     if (game.over && !game.reveal) toggleReplay();

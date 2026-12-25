@@ -30,11 +30,18 @@ function renderStage(){
   frame.id='battle-frame';
   frame.title='戰場：'+map.name;
   frame.style.visibility='hidden';
-  frame.src='../battle/index.html?v=karinhand1';
-  readyTimer=setTimeout(()=>{if(currentEpoch===epoch)showError('戰場載入逾時，請重新開始。');},15000);
-  frame.addEventListener('load',()=>{
-   if(currentEpoch!==epoch)return;
-   clearTimeout(readyTimer);
+  frame.src='../battle/index.html?v=mapready1';
+  const loading=document.createElement('div');
+  loading.className='finish';
+  loading.setAttribute('role','status');
+  loading.style.cssText='position:absolute;inset:0;background:#252822;color:#eee3cf';
+  loading.textContent='正在準備戰場地圖…';
+  let timedOut=false;
+  const fail=message=>{loading.textContent=message;const back=document.createElement('button');back.textContent='回劇本選單';back.onclick=()=>showScenarios();loading.append(back);showError(message);};
+  const timeout=()=>{if(currentEpoch===epoch){timedOut=true;fail('戰場載入逾時，請重新開始。');}};
+  readyTimer=setTimeout(timeout,30000);
+  frame.addEventListener('load',async()=>{
+   if(currentEpoch!==epoch||timedOut)return;
    try {
     const battle=frame.contentWindow;
     const themeStyle=CAMPAIGN_THEME_STYLES[campaign.config.theme];
@@ -65,12 +72,15 @@ function renderStage(){
     }
     for(const key of ['portrait','mapArt','mapSprites','moveHand','battleIcons','pieces'])if(fieldOptions[key])fieldOptions[key]=new URL(fieldOptions[key],location.href).href;
     if(fieldOptions.depthArt){const u=p=>new URL(p,location.href).href;fieldOptions.depthArt={gloss:fieldOptions.depthArt.gloss,ground:u(fieldOptions.depthArt.ground),height:fieldOptions.depthArt.height?u(fieldOptions.depthArt.height):undefined,material:fieldOptions.depthArt.material?u(fieldOptions.depthArt.material):undefined,layers:fieldOptions.depthArt.layers.map(l=>({...l,src:u(l.src),material:l.material?u(l.material):undefined}))};}
-    battle.DispatchBattle.start(map,fieldOptions);
+    await battle.DispatchBattle.start(map,fieldOptions);
+    if(currentEpoch!==epoch||timedOut)return;
+    clearTimeout(readyTimer);
+    loading.remove();
     frame.style.visibility='';
     $('#phase').textContent='戰鬥';
-   }catch(error){showError('戰場載入失敗：'+error.message);}
+   }catch(error){if(currentEpoch!==epoch||timedOut)return;clearTimeout(readyTimer);fail('戰場載入失敗：'+error.message);}
   },{once:true});
-  $('#content').append(frame);
+  $('#content').append(frame,loading);
 
  }else{
   campaign.finished=true;document.body.dataset.phase='end';$('#phase').textContent='流程完成';
