@@ -25,8 +25,6 @@ function create({isAvailable,isRunning,statusText,returnFocus,flow=null}){
  const title=launch.querySelector('strong'),badge=launch.querySelector('[data-fresh]'),portrait=launch.querySelector('img'),status=panel.querySelector('[data-status]');
  const surface=panel.querySelector('[data-side-surface]'),caption=launch.querySelector('[data-side-caption]'),header=panel.querySelector('[data-side-header]');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- // Lets the campaign page change its music while a panel is open.
- const announce=kind=>root.dispatchEvent(new CustomEvent('dispatch-side-panel',{detail:{kind}}));
  let plan=sequence([]),meta=null,mounted=null,anim=null,last=performance.now(),running=false;
  const backdrop=(el,url)=>el.style.setProperty('--interlude-image',url?'url('+JSON.stringify(url)+')':'none');
  function refresh(){
@@ -49,7 +47,6 @@ function create({isAvailable,isRunning,statusText,returnFocus,flow=null}){
  function hide(reason='close',focus=false){
    if(flow?.pending&&reason==='close')return;
    const open=!panel.hidden;panel.hidden=true;
-   if(open)announce(null);
    if(anim){anim.cancel();anim=null;}
    if(open)mounted?.suspend?.(reason);
    if(open&&reason==='battle')plan.remind();
@@ -74,7 +71,6 @@ function create({isAvailable,isRunning,statusText,returnFocus,flow=null}){
    const finish=reason=>{hide(reason,true);dispose();plan.finish();running=false;refresh();};
    if(!mounted)mounted=item.mount(surface,{panel,hide:()=>hide('close',true),complete:()=>finish('complete'),abandon:()=>finish('abandon'),backdrop:url=>backdrop(panel,url)});
    plan.opened();if(item.kind==='mini')flow?.openMini();panel.hidden=false;launch.setAttribute('aria-expanded','true');
-   announce(item.kind==='mini'?'mini':'avg');
    mounted?.resume?.();refresh();panel.focus({preventScroll:true});
  };
  panel.querySelector('[data-close]').onclick=()=>hide('close',true);

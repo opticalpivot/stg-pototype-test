@@ -28,11 +28,11 @@ function normalize(s){
 // Mini-games are listed in games.json: adding one there gives it a card here (see campaign/docs/SIDE_GAME_HOST.md).
 const add=(tag,attrs)=>new Promise((done,fail)=>{const el=Object.assign(document.createElement(tag),attrs);el.onload=done;el.onerror=fail;document.head.append(el);});
 async function loadGames(){
- const list=await read('sidegames/games.json?v=herb8');
+ const list=await read('sidegames/games.json?v=cards3');
  await Promise.all(list.map(async game=>{
   games.set(game.id,game);
   const card=document.createElement('button');card.type='button';card.className='lab-card';card.dataset.game=game.id;card.disabled=true;
-  const img=Object.assign(document.createElement('img'),{src:`thumbs/${game.id}.webp${game.thumbnailVersion ? "?v="+encodeURIComponent(game.thumbnailVersion) : ""}`,alt:'',width:480,height:300});
+  const img=Object.assign(document.createElement('img'),{src:`thumbs/${game.id}.webp`,alt:'',width:480,height:300});
   card.append(img,Object.assign(document.createElement('strong'),{textContent:game.name}),Object.assign(document.createElement('small'),{textContent:game.campaign}));
   card.onclick=()=>run(game.id,card);
   cards.push(card);document.querySelector('.lab-games').append(card);
@@ -45,7 +45,7 @@ async function loadGames(){
 }
 async function build(){
  await loadGames();
- const catalog=await read('scenarios/catalog.json?v=jianbi1');
+ const catalog=await read('scenarios/catalog.json?v=manz-gold1');
  const options=catalog.filter(item=>item.interludes);
  const batches=await Promise.allSettled(options.map(item=>read(item.interludes)));
  const themes=new Map(await Promise.all(options.map(async item=>{
@@ -85,7 +85,7 @@ function run(key,from){
  const {scene,chapter,next,theme:scenario,game}=choice;
  theme=themeOf.get(scenario)??null;
  paused=false;resume.hidden=true;
- document.body.dataset.uiStyle=scenario==='sudomer-1420'?'bohemian':scenario==='kawanakajima'?'ukiyo-e':scenario==='diaoyucheng-1259'?'song-ink':'sengoku';
+ document.body.dataset.uiStyle=scenario==='sudomer-1420'?'bohemian':scenario==='kawanakajima'?'ukiyo-e':'sengoku';
  const meta={title:chapter?.title??game.title,portrait:scene.characters[scene.lead].image,background:scene.background};
  const shared={affinity:50,applied:new Set(),update:()=>{}};
  const entry=chapter?{title:chapter.title,delay:0,mount:(surface,api)=>BattleAvgMount(scene,chapter,next??null,shared,surface,api)}

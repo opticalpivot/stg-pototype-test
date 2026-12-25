@@ -5,7 +5,7 @@ const INTERLUDE = typeof module === 'object' && module.exports ? require('./inte
 function validate(c){
  const errors=[],add=s=>errors.push(s),plain=o=>o&&typeof o==='object'&&!Array.isArray(o);
  if(!plain(c)||c.format!=='dispatch-campaign'||c.version!==2)return ['需要 dispatch-campaign v2 設定'];
- if(c.theme!==undefined&&!['bohemian','nagakute-survey','bonampak','hastings','manzikert-1071','diaoyucheng-1259'].includes(c.theme))add('未知的戰役主題');
+ if(c.theme!==undefined&&!['bohemian','nagakute-survey','bonampak','hastings','manzikert-1071'].includes(c.theme))add('未知的戰役主題');
  for(const k of ['stories','battlefields'])if(!plain(c[k]))add('缺少 '+k);
  if(errors.length)return errors;
  if(!Array.isArray(c.stages)||!c.stages.length)return ['缺少 stages'];
@@ -21,7 +21,7 @@ function validate(c){
    const assetPath=value=>typeof value==='string'&&/^scenarios\/[a-z0-9/-]+\.webp$/i.test(value);
    const lines=value=>Array.isArray(value)&&value.length>0&&value.every(line=>typeof line==='string'&&line.trim());
    if(field!==undefined&&(!plain(field)||
-      (field.uiStyle!==undefined&&!['ancient-japan','ukiyo-e','bohemian','song-ink'].includes(field.uiStyle))||
+      (field.uiStyle!==undefined&&!['ancient-japan','ukiyo-e','bohemian'].includes(field.uiStyle))||
       (field.speed!==undefined&&![1,3,6,12,24].includes(field.speed))||
       (field.initialEnemyIntel!==undefined&&typeof field.initialEnemyIntel!=='boolean')||
       (field.showObjective!==undefined&&typeof field.showObjective!=='boolean')||

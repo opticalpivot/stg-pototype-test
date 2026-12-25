@@ -8,8 +8,18 @@
     "battlefields": {
       "hotokegane": "scenarios/nagakute/battlefield.json"
     },
-    "interludes": "scenarios/nagakute/interlude.json?v=iw1",
-    "music": "nagakute"
+    "interludes": "scenarios/nagakute/interlude.json?v=iw1"
+  },
+  {
+    "id": "nagakute-2x",
+    "title": "長久手・大地圖試作（4倍面積）",
+    "subtitle": "1584 · 佛ヶ根 · 地圖寬高各加倍",
+    "summary": "同一劇本改用 72×48 格、實際面積 4 倍：行軍時間加倍、斥候視距相對縮小，試試大地圖的手感。",
+    "config": "scenarios/nagakute/campaign-2x.json?v=iw1",
+    "battlefields": {
+      "hotokegane": "scenarios/nagakute/battlefield-2x.json"
+    },
+    "interludes": "scenarios/nagakute/interlude.json?v=iw1"
   },
   {
     "id": "kawanakajima",
@@ -63,16 +73,5 @@
       "return-road": "scenarios/manzikert-1071/battlefield.json?v=manz-gold1"
     },
     "interludes": "scenarios/manzikert-1071/interlude.json?v=manz-gold1"
-  },
-  {
-    "id": "diaoyucheng-1259",
-    "title": "釣魚城之戰",
-    "subtitle": "1259 · 霧中山門",
-    "summary": "守住山城的兩條坡道與山門，先等斥候回報再調動守軍；南宋梁楷減筆體水墨風格。",
-    "config": "scenarios/diaoyucheng-1259/campaign.json?v=jianbi1",
-    "battlefields": {
-      "mountain-gate": "scenarios/diaoyucheng-1259/battlefield.json?v=diaoyu1"
-    },
-    "interludes": "scenarios/diaoyucheng-1259/interlude.json?v=jianbi1"
   }
 ]

@@ -585,6 +585,11 @@ body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
   <p style="margin:-6px 0 0">開啟設定時，時間會自動暫停；關閉後恢復。</p>
   <div><h3>時間倍率</h3><div class="seg" id="speeds"><button data-speed="1">×1</button><button data-speed="3">×3</button><button data-speed="6">×6</button><button data-speed="12">×12</button><button data-speed="24">×24</button></div><small>時間自己流動；重大事件（新敵情、開始接戰、潰逃、潰兵返營、抵達）會自動暫停。</small></div>
 
+  <div id="sheet-music" hidden><h3>配樂</h3>
+    <label style="display:flex;gap:6px;align-items:center"><input id="music-on" type="checkbox"> 播放配樂</label>
+    <label style="display:block">版本 <select id="music-style"><option value="sfc">SFC 風</option><option value="soft">柔和版</option></select></label>
+    <label style="display:block">音量<input id="music-volume" type="range" min="0" max="100" aria-label="配樂音量" style="width:100%"></label>
+    <small id="music-note" role="status"></small></div>
   <div><h3>敵方反應速度</h3><input id="enemy-reaction" type="range" min="0" max="10" step="1" value="5" aria-label="敵方反應速度" style="width:100%"><output id="enemy-reaction-value"></output><small>10最快；0收到消息後多等60秒再判斷。傳令與回報仍需時間，設定立即生效。</small></div>
   <div id="ef-settings"><h3>事件鏡頭（2.5D 測試）</h3>
     <label style="display:flex;gap:6px;align-items:center"><input id="ef-on" type="checkbox"> 重要軍報停表時播放</label>
@@ -1701,6 +1706,7 @@ function step(dt) {
   updateLocalAttacks();
   for (const r of game.reports.filter(r=>r.due<=game.time)) deliver(r.side,r.own,r.contacts);
   game.reports = game.reports.filter(r=>r.due>game.time);
+  announceCombat();
   for (const u of game.units.filter(u=>u.n>0 && !u.escaped)) moveUnit(u,dt);
   separateTroops(dt);
   updateEngagements();
@@ -1902,8 +1908,24 @@ function toggleReplay() {
 
 // Reports are written once, when they reach HQ: map, ledger and dialogue update together.
 const COMBAT_QUIET = 240;   // seconds between 'still fighting' notices for one unit
+// Music cue: only what HQ has been told. A unit counts as fighting from the dispatch that says so
+// until one says otherwise, or until COMBAT_STALE seconds pass without such news.
+const COMBAT_STALE = 120;
+function noteCombat(own){
+  const fights=(game.combatNews??={});
+  if(own.n<=0||own.escaped||own.routing)delete fights[own.id];
+  else if(own.engaged)fights[own.id]=game.time;
+  else if(game.time-(fights[own.id]??-1e9)>=45)delete fights[own.id];   // ignore brief flickers
+}
+function announceCombat(){
+  const active=Object.values(game.combatNews??{}).some(at=>game.time-at<COMBAT_STALE);
+  if(active===!!game.combatActive)return;
+  game.combatActive=active;
+  dispatchEvent(new CustomEvent('dispatch-battle-combat',{detail:{active}}));
+}
 function deliver(side,own,contacts) {
   const previous=own?game.own[side][own.id]:null;
+  if(side===0&&own)noteCombat(own);
   // A unit that stays in the same battle: its strength is not reported (loss unknown), and while
   // the last combat notice is recent we stay silent; the enemy it faces is not re-announced either.
   // A fight flips a unit between 'engaged' and 'moving' from one snapshot to the next. Within 45 s of
@@ -5329,7 +5351,7 @@ window.DispatchBattle = {
 // END SCENARIO ADAPTER
 layout();init();setAdjutant(adjutantId,false);layout();showStart();requestAnimationFrame(frame);
 </script>
-<script src="side-game-host.js?v=info1"></script>
+<script src="side-game-host.js?v=music1"></script>
 <script src="rice-lanes.js?v=rice-hold1"></script>
 <script src="wagon/run.js?v=wagon-clock1"></script>
 <script src="mist-archer/run.js?v=mist4b"></script>

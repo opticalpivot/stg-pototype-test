@@ -30,7 +30,7 @@ function renderStage(){
   frame.id='battle-frame';
   frame.title='戰場：'+map.name;
   frame.style.visibility='hidden';
-  frame.src='../battle/index.html?v=music2';
+  frame.src='../battle/index.html?v=zoom1';
   readyTimer=setTimeout(()=>{if(currentEpoch===epoch)showError('戰場載入逾時，請重新開始。');},15000);
   frame.addEventListener('load',()=>{
    if(currentEpoch!==epoch)return;
@@ -53,9 +53,8 @@ function renderStage(){
      $('#replay-result').textContent=detail.message;
      $('#replay-dialog').showModal();
     });
-    CampaignMusic.watch(battle);
     battle.addEventListener('dispatch-battle-replay-complete',()=>{if(currentEpoch===epoch)continueStory();});
-    const fieldOptions={...stage.fieldOptions,sideGame:stage.battlefield==='sudomer'?'wagon':stage.battlefield==='hachimanbara'?'mist':stage.battlefield==='clearing'?'pok':stage.battlefield==='ridge'?'duel':stage.battlefield==='return-road'&&campaign.config.theme==='manzikert-1071'?'gold':stage.battlefield==='mountain-gate'&&campaign.config.theme==='diaoyucheng-1259'?'herb':undefined};
+    const fieldOptions={...stage.fieldOptions,sideGame:stage.battlefield==='sudomer'?'wagon':stage.battlefield==='hachimanbara'?'mist':stage.battlefield==='clearing'?'pok':stage.battlefield==='ridge'?'duel':stage.battlefield==='return-road'&&campaign.config.theme==='manzikert-1071'?'gold':undefined};
     const scene=campaign.config.interludes?.scenes[stage.id];
     if(scene){
      const url=p=>new URL(p,location.href).href;
@@ -106,7 +105,6 @@ async function readJSON(url) {
 let catalog;
 async function showScenarios() {
  cleanup();
- CampaignMusic.use(null);
  campaign=null;
  delete document.body.dataset.campaignTheme;
  const menuEpoch=++epoch;
@@ -123,7 +121,10 @@ async function showScenarios() {
  const heading=document.createElement('h1');
  heading.tabIndex=-1;
  heading.textContent='選擇戰役劇本';
- heading.append(' （功能開發測試用）');
+ const previewLabel=document.createElement('span');
+ previewLabel.className='scenario-preview-label';
+ previewLabel.textContent='（功能開發測試用）';
+ heading.append(' ',previewLabel);
  const list=document.createElement('div');
  list.className='scenario-list';
  const lab=document.createElement('a');
@@ -132,7 +133,7 @@ async function showScenarios() {
  $('#content').append(menu);
  heading.focus();
  try {
-  catalog??=await readJSON('scenarios/catalog.json?v=jianbi1');
+  catalog??=await readJSON('scenarios/catalog.json?v=manz-focus2');
   if(menuEpoch!==epoch)return;
   for(const item of catalog){
    const card=document.createElement('button');
@@ -174,7 +175,6 @@ async function loadScenario(item,list,menuEpoch,selected) {
   }
   config.battlefields={...config.battlefields,...Object.fromEntries(maps)};
   if(interludes!==undefined)config.interludes=interludes;
-  CampaignMusic.use(item.music);
   openCampaign(config);
  }catch(error){if(menuEpoch===epoch)showError('劇本載入失敗：'+error.message);}
  finally{
