@@ -8,7 +8,7 @@
 body{margin:0;background:#f1eadb;color:#2c261d;font:16px/1.6 system-ui,sans-serif}
 main{max-width:34rem;margin:0 auto;padding:1.25rem}
 h1{font-size:1.35rem;margin:.2em 0}
-.states{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:1rem 0}
+.styles,.states{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:1rem 0}
 button{font:inherit;padding:.9rem;border:1px solid #8a7a5c;border-radius:.4rem;background:#fbf6ea;color:inherit;cursor:pointer}
 button[aria-pressed=true]{background:#5b3a2a;color:#fff}
 button:disabled{opacity:.45;cursor:default}
@@ -24,6 +24,10 @@ li.on{opacity:1;font-weight:600}
 <main>
 <h1>長久手配樂試聽<small>（功能開發測試用）</small></h1>
 <p>按下方按鈕切換情境。平時、交戰、AVG 是同一段旋律（一輪約 48 秒），切換時只有樂器淡入淡出；小遊戲是另一首（約 29 秒），每次進入從頭播。</p>
+<div class="styles" role="group" aria-label="版本">
+<button data-style="soft" aria-pressed="true">柔和版</button>
+<button data-style="retro" aria-pressed="false">復古版</button>
+</div>
 <div class="states" id="states"></div>
 <button id="stop" disabled>停止</button>
 <label>音量<input id="volume" type="range" min="0" max="100" value="70"></label>
@@ -34,27 +38,55 @@ li.on{opacity:1;font-weight:600}
 <script>
 (() => {
 'use strict';
-const BASE = 'nagakute/', FADE = 1.2;
-const NAMES = {harmony:'和聲（箏、低音）', melody:'主旋律（笛、鼓）', war:'交戰（太鼓、敲鼓邊）', mini:'小遊戲曲'};
+const BASES = {soft:'nagakute/', retro:'nagakute-retro/'}, FADE = 1.2;
+const NAMES = {harmony:'和聲（箏、低音）', melody:'主旋律（笛、鼓）', war:'交戰（大太鼓）', mini:'小遊戲曲'};
 // Decoding at 24 kHz keeps the unpacked audio small in memory.
 const DECODE_RATE = 24000;
 const $ = id => document.getElementById(id);
-let data, buffers, context, master, nodes = null, state = null;
+let data, buffers, context, master, nodes = null, state = null, style = 'soft', loading = false;
+const sets = {};
+
+// Each version is downloaded only when it is first picked.
+async function fetchSet(name) {
+  if (sets[name]) return sets[name];
+  const base = BASES[name], response = await fetch(base + 'music.json');
+  if (!response.ok) throw new Error('music.json ' + response.status);
+  const info = await response.json();
+  const audio = Object.fromEntries(await Promise.all(Object.entries(info.stems).map(async ([stem, {file}]) => {
+    const r = await fetch(base + file);
+    if (!r.ok) throw new Error(file + ' ' + r.status);
+    const decoder = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, DECODE_RATE);
+    return [stem, await decoder.decodeAudioData(await r.arrayBuffer())];
+  })));
+  return sets[name] = {data: info, buffers: audio};
+}
+
+async function pick(name) {
+  if (loading || name === style) return;
+  loading = true;
+  const resume = state;
+  $('status').textContent = '載入中…';
+  try {
+    const set = await fetchSet(name);
+    stop();
+    ({data, buffers} = set);
+    style = name;
+    for (const b of document.querySelectorAll('[data-style]')) b.setAttribute('aria-pressed', String(b.dataset.style === style));
+    if (resume) play(resume); else $('status').textContent = '選一個情境開始播放。';
+  } catch (error) {
+    $('status').textContent = '載入失敗：' + error.message;
+  } finally {
+    loading = false;
+  }
+}
 
 async function load() {
-  const response = await fetch(BASE + 'music.json');
-  if (!response.ok) throw new Error('music.json ' + response.status);
-  data = await response.json();
   context = new (window.AudioContext || window.webkitAudioContext)();
   master = context.createGain();
   master.gain.value = $('volume').value / 100;
   master.connect(context.destination);
-  buffers = Object.fromEntries(await Promise.all(Object.entries(data.stems).map(async ([name, {file}]) => {
-    const r = await fetch(BASE + file);
-    if (!r.ok) throw new Error(file + ' ' + r.status);
-    const decoder = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, DECODE_RATE);
-    return [name, await decoder.decodeAudioData(await r.arrayBuffer())];
-  })));
+  ({data, buffers} = await fetchSet(style));
+  for (const b of document.querySelectorAll('[data-style]')) b.onclick = () => pick(b.dataset.style);
   for (const [id, s] of Object.entries(data.states)) {
     const b = document.createElement('button');
     b.textContent = s.label; b.dataset.state = id; b.setAttribute('aria-pressed', 'false');
@@ -130,7 +162,7 @@ $('stop').onclick = stop;
 $('volume').oninput = () => { if (master) master.gain.value = $('volume').value / 100; };
 window.musicLab = {
   ready: load().catch(error => { $('status').textContent = '載入失敗：' + error.message; throw error; }),
-  info: () => ({state, data, buffers, nodes, context, master})
+  info: () => ({state, style, data, buffers, nodes, context, master})
 };
 })();
 </script>

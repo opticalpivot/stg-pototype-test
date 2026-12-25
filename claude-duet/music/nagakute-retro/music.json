@@ -1,0 +1,56 @@
+{
+ "id": "nagakute",
+ "bpm": 80,
+ "loopStart": 0.5,
+ "stems": {
+  "harmony": {
+   "file": "harmony.mp3",
+   "loopEnd": 48.5,
+   "restart": false
+  },
+  "melody": {
+   "file": "melody.mp3",
+   "loopEnd": 48.5,
+   "restart": false
+  },
+  "war": {
+   "file": "war.mp3",
+   "loopEnd": 48.5,
+   "restart": false
+  },
+  "mini": {
+   "file": "mini.mp3",
+   "loopEnd": 29.59090625,
+   "restart": true
+  }
+ },
+ "states": {
+  "calm": {
+   "label": "平時",
+   "gains": {
+    "harmony": 1,
+    "melody": 1
+   }
+  },
+  "battle": {
+   "label": "交戰",
+   "gains": {
+    "harmony": 0.8,
+    "melody": 0.65,
+    "war": 1
+   }
+  },
+  "avg": {
+   "label": "AVG 對話",
+   "gains": {
+    "harmony": 0.55
+   }
+  },
+  "mini": {
+   "label": "小遊戲（飯糰三路）",
+   "gains": {
+    "mini": 1.5
+   }
+  }
+ }
+}
