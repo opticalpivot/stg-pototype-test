@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>音效試聽</title>
+<style>
+body{margin:0;background:#f1eadb;color:#2c261d;font:16px/1.6 system-ui,sans-serif}
+main{max-width:34rem;margin:0 auto;padding:1.25rem}
+h1{font-size:1.35rem;margin:.2em 0}
+#sounds{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:1rem 0}
+button{font:inherit;padding:.7rem .8rem;border:1px solid #8a7a5c;border-radius:.4rem;background:#fbf6ea;color:inherit;cursor:pointer;text-align:left}
+button small{display:block;font-size:.8rem;opacity:.75}
+button.on{background:#5b3a2a;color:#fff}
+label{display:block;margin:1rem 0}
+input{width:100%}
+select{width:100%;font:inherit;padding:.6rem;border:1px solid #8a7a5c;border-radius:.4rem;background:#fbf6ea;color:inherit}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">← 回劇本選單</a></p>
+<h1>音效試聽<small>（功能開發測試用）</small></h1>
+<p>按一下就播一次；切換風格可以比較同一個音效。手機沒聲音時，先檢查靜音開關與媒體音量。</p>
+<label>風格<select id="theme"></select></label>
+<div id="sounds"></div>
+<label>音量<input id="volume" type="range" min="0" max="100" value="70"></label>
+<p id="status" role="status">選一個音效。</p>
+<p><small>這一頁只供試聽。戰役的戰場裡會播這些音效，設定（⚙）可開關與調音量。</small></p>
+</main>
+<script src="../src/sfx.js?v=sfx11"></script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+let context = null, master;
+function play(sound, button) {
+  if (!context) {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) { $('status').textContent = '這個瀏覽器無法播放音效。'; return; }
+    context = new Audio();
+    master = context.createGain();
+    master.gain.value = $('volume').value / 100;
+    master.connect(context.destination);
+  }
+  context.resume();
+  const theme = $('theme').value;
+  const seconds = CampaignSfx.play(context, master, sound.id, undefined, theme);
+  const style = $('theme').selectedOptions[0].textContent;
+  $('status').textContent = seconds ? '播放：' + sound.label + '（' + style + '）' : sound.label + '在' + style + '版是無聲。';
+  button.classList.add('on');
+  clearTimeout(button.timer);
+  button.timer = setTimeout(() => button.classList.remove('on'), seconds * 1000);
+}
+$('theme').replaceChildren(...CampaignSfx.themes.map(t => new Option(t.label, t.id)));
+$('theme').value = 'kawanakajima';
+$('sounds').replaceChildren(...CampaignSfx.list.map(sound => {
+  const button = document.createElement('button'), when = document.createElement('small');
+  button.type = 'button';
+  button.dataset.sound = sound.id;
+  when.textContent = sound.when;
+  button.append(sound.label, when);
+  button.onclick = () => play(sound, button);
+  button.note = when;
+  return button;
+}));
+// 標出這個風格目前無聲的種類。
+function mark() {
+  for (const button of $('sounds').children) {
+    const sound = CampaignSfx.list.find(s => s.id === button.dataset.sound);
+    button.note.textContent = sound.when + (CampaignSfx.seconds(sound.id, $('theme').value) ? '' : '（現在無聲）');
+  }
+}
+$('theme').onchange = mark;
+mark();
+$('volume').oninput = () => { if (master) master.gain.value = $('volume').value / 100; };
+window.sfxLab = {info: () => ({context, master})};
+})();
+</script>
+</body>
+</html>

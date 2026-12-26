@@ -32,7 +32,7 @@ function renderStage(){
   frame.id='battle-frame';
   frame.title='戰場：'+map.name;
   frame.style.visibility='hidden';
-  frame.src='../battle/index.html?v=hold2';
+  frame.src='../battle/index.html?v=sfx2';
   const loading=document.createElement('div');
   loading.className='finish';
   loading.setAttribute('role','status');
@@ -64,6 +64,7 @@ function renderStage(){
      $('#replay-dialog').showModal();
     });
     CampaignMusic.watch(battle);
+    CampaignSfx.watch(battle);
     battle.addEventListener('dispatch-battle-replay-complete',()=>{if(currentEpoch===epoch)continueStory();});
     const fieldOptions={...stage.fieldOptions,reviewCapture:reviewEnabled,sideGame:stage.battlefield==='sudomer'?'wagon':stage.battlefield==='hachimanbara'?'mist':stage.battlefield==='clearing'?'pok':stage.battlefield==='ridge'?'duel':stage.battlefield==='return-road'&&campaign.config.theme==='manzikert-1071'?'gold':stage.battlefield==='mountain-gate'&&campaign.config.theme==='diaoyucheng-1259'?'herb':undefined};
     const scene=campaign.config.interludes?.scenes[stage.id];
@@ -142,7 +143,7 @@ async function readJSON(url) {
 let catalog;
 async function showScenarios() {
  cleanup();
- CampaignMusic.use(null);
+ CampaignMusic.use(null);CampaignSfx.use(null);
  campaign=null;
  delete document.body.dataset.campaignTheme;
  const menuEpoch=++epoch;
@@ -169,7 +170,9 @@ async function showScenarios() {
  lab.href='sidegames/?v=music5-public5';lab.className='scenario-lab-link';lab.textContent='小遊戲測試台（戰中小遊戲／AVG）';
  const music=document.createElement('a');
  music.href='music/';music.className='scenario-lab-link';music.textContent='配樂試聽';
- menu.append(heading,lab,' ',music);menu.append(list);
+ const sfx=document.createElement('a');
+ sfx.href='sfx/';sfx.className='scenario-lab-link';sfx.textContent='音效試聽';
+ menu.append(heading,lab,' ',music,' ',sfx);menu.append(list);
  $('#content').append(menu);
  heading.focus();
  try {
@@ -217,7 +220,7 @@ async function loadScenario(item,list,menuEpoch,selected) {
   config.battlefields={...config.battlefields,...Object.fromEntries(maps)};
   if(interludes!==undefined)config.interludes=interludes;
   config.reviewPack=reviewPack;
-  CampaignMusic.use(item.music);
+  CampaignMusic.use(item.music);CampaignSfx.use(item.music);
   openCampaign(config);
  }catch(error){if(menuEpoch===epoch)showError('劇本載入失敗：'+error.message);}
  finally{

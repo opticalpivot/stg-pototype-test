@@ -591,6 +591,9 @@ body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
     <label style="display:block">版本 <select id="music-style"><option value="sfc">SFC 風</option><option value="soft">柔和版</option></select></label>
     <label style="display:block">音量<input id="music-volume" type="range" min="0" max="100" aria-label="配樂音量" style="width:100%"></label>
     <small id="music-note" role="status"></small></div>
+  <div id="sheet-sfx" hidden><h3>音效</h3>
+    <label style="display:flex;gap:6px;align-items:center"><input id="sfx-on" type="checkbox"> 播放音效</label>
+    <label style="display:block">音量<input id="sfx-volume" type="range" min="0" max="100" aria-label="音效音量" style="width:100%"></label></div>
   <div><h3>敵方反應速度</h3><input id="enemy-reaction" type="range" min="0" max="10" step="1" value="5" aria-label="敵方反應速度" style="width:100%"><output id="enemy-reaction-value"></output><small>10最快；0收到消息後多等60秒再判斷。傳令與回報仍需時間，設定立即生效。</small></div>
   <div id="ef-settings"><h3>事件鏡頭（2.5D 測試）</h3>
     <label style="display:flex;gap:6px;align-items:center"><input id="ef-on" type="checkbox"> 重要軍報停表時播放</label>
@@ -816,6 +819,7 @@ function commitPlans() {
     game.lastChatAt=game.time;
     log(adj().name+'：'+'了解',{entry:makeEntry({lines:[adjFill(adjPick(adj().ack,'ack'),{s:short(id),n:sealed,place:p.label||''})],title:'了解',kind:'閒談',chat:true})});
   }
+  if(sealed&&!game.over)sfx('order');
   plans={};return sealed;
 }
 // Play / pause. Time runs by itself; it stops on its own at major events (see deliver()).
@@ -999,6 +1003,10 @@ function renderMissionStatus() {
   const sig=JSON.stringify([rows,left]);
   if(status.dataset.sig===sig&&status.firstChild)return;
   status.dataset.sig=sig;
+  // A newly ticked condition, as shown on screen. The first drawing of a battle is silent.
+  const done=rows.filter(r=>r.state==='done').map(r=>r.text);
+  if(status.sfxGame===game&&done.some(text=>!status.sfxDone.includes(text)))sfx('objective');
+  status.sfxGame=game;status.sfxDone=done;
   const line=(cls,text)=>{const el=document.createElement('div');el.className=cls;el.textContent=text;return el;};
   const marks={'':'○',active:'◐',done:'✓',failed:'✕'};
   status.replaceChildren(...rows.map(r=>{const el=line('mission-row',r.text);el.dataset.state=r.state;el.dataset.mark=marks[r.state];return el;}),...(compact?[]:[line('mission-time',left)]));
@@ -1300,6 +1308,7 @@ const BattleSideFlow=(()=>{
 
 function pauseForReport(reason,entry=game.briefings[0]) {
   if (game.over || game.reveal || BattleSideFlow.holdReport(reason)) return;
+  sfx('alert');
   game.paused=true;
   game.pauseReason=reason;
   simulationRemainder=0;
@@ -1942,6 +1951,8 @@ function noteCombat(own){
   else if(own.engaged)fights[own.id]=game.time;
   else if(game.time-(fights[own.id]??-1e9)>=45)delete fights[own.id];   // ignore brief flickers
 }
+// Sound effects are played by the campaign page. Only call this for things headquarters has learned.
+function sfx(id){dispatchEvent(new CustomEvent('dispatch-sfx',{detail:{id}}));}
 function announceCombat(){
   const active=Object.values(game.combatNews??{}).some(at=>game.time-at<COMBAT_STALE);
   if(active===!!game.combatActive)return;
@@ -2013,6 +2024,7 @@ function deliver(side,own,contacts) {
   const entry=speechFor(own,acceptedOwn,previous,arrival,accepted,contacts,urgent,routingEvents);
   log(entry.speaker+'：'+entry.text.replace(/\n/g,' '),{entry});
   game.lastReportAt=game.time;game.reportVersion++;
+  if(!BattleSideFlow.mini)sfx(entry.role==='scout'?'scout':'report');
   if(shouldPause){entry.suggest=suggestionsFor(own,acceptedOwn,previous,arrival,accepted);
     if(entry.suggest.advice&&!entry.compact&&entry.role!=='scout'){entry.lines.push(entry.suggest.advice);entry.text=entry.lines.join('\n');}pauseForReport('副官呈上重要軍報，時間已暫停。可依回報下令，或繼續等待。');}
   refresh();
@@ -2077,6 +2089,7 @@ function finish(msg) {
   log(adj().name+'：'+lines.join(' '),{entry:makeEntry({lines,important:true,title:'戰事終了',kind:'戰報',report:msg})});
   refresh();
   const outcome = game.scenarioOutcome || (msg.startsWith('我軍') ? 'win' : msg.startsWith('敵軍') ? 'lose' : 'draw');
+  sfx(outcome==='win'?'victory':outcome==='lose'?'defeat':'draw');
   dispatchEvent(new CustomEvent('dispatch-battle-finished', {detail:{outcome, message:msg}}));
 }
 
