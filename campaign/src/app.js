@@ -167,7 +167,7 @@ async function showScenarios() {
  const list=document.createElement('div');
  list.className='scenario-list';
  const lab=document.createElement('a');
- lab.href='sidegames/?v=duel-hold12-public5';lab.className='scenario-lab-link';lab.textContent='小遊戲測試台（戰中小遊戲／AVG）';
+ lab.href='sidegames/?v=direct-play1-public5';lab.className='scenario-lab-link';lab.textContent='小遊戲測試台（戰中小遊戲／AVG）';
  const music=document.createElement('a');
  music.href='music/';music.className='scenario-lab-link';music.textContent='配樂試聽';
  const sfx=document.createElement('a');

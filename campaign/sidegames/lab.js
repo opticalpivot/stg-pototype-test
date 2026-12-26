@@ -87,12 +87,13 @@ async function build(){
  for(const card of cards)card.disabled=!content.has(card.dataset.game);
  if([...games.keys()].some(id=>!content.has(id)))errors++;
  if(!content.size)throw new Error('no scenes');
- // ?game= keeps working: an AVG episode is preselected in the list, a mini-game card gets the focus.
- const value=new URLSearchParams(location.search).get('game'), card=cards.find(c=>c.dataset.game===value);
+ // Preserve card focus and AVG selection; only a ready mini-game with play=1 auto-opens.
+ const params=new URLSearchParams(location.search), value=params.get('game'), card=cards.find(c=>c.dataset.game===value);
  if(value&&content.has(value)&&!card)pick.value=value;
  pick.disabled=start.disabled=!pick.options.length;
  status.textContent=errors?'部分劇本未能載入，可以先試其他內容。':'選一個小遊戲或一段 AVG。';
- card?.focus();
+ if(card&&!card.disabled&&params.get('play')==='1')run(value,card);
+ else card?.focus();
 }
 function run(key,from){
  const choice=content.get(key);if(!choice)return;
