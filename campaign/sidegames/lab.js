@@ -1,4 +1,5 @@
 'use strict';
+SideGameHost.bindDifficulty(document.querySelector('#lab-difficulty'));
 const pick=document.querySelector('#lab-pick'), start=document.querySelector('#lab-start');
 const status=document.querySelector('#lab-status'), resume=document.querySelector('#lab-resume');
 const content=new Map(), base=new URL('../',location.href), music=new Map();
@@ -31,7 +32,7 @@ function normalize(s){
 // Mini-games are listed in games.json: adding one there gives it a card here (see campaign/docs/SIDE_GAME_HOST.md).
 const add=(tag,attrs)=>new Promise((done,fail)=>{const el=Object.assign(document.createElement(tag),attrs);el.onload=done;el.onerror=fail;document.head.append(el);});
 async function loadGames(){
- const list=await read('sidegames/games.json?v=herb8');
+ const list=await read('sidegames/games.json?v=duel-hold12');
  await Promise.all(list.map(async game=>{
   games.set(game.id,game);
   const card=document.createElement('button');card.type='button';card.className='lab-card';card.dataset.game=game.id;card.disabled=true;

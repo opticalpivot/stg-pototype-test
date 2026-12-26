@@ -77,3 +77,6 @@
 .duel-top{height:80px;min-height:80px;overflow:hidden}
 .duel-bottom{height:128px;min-height:128px;overflow:hidden}
 @media(max-height:520px){.duel-top{height:53px;min-height:53px}.duel-bottom{height:75px;min-height:75px}}
+
+.duel-stage canvas,.duel-flash button{touch-action:none;user-select:none}
+#karin-avg .duel-flash[data-held="-1"] button[data-dodge="-1"],#karin-avg .duel-flash[data-held="1"] button[data-dodge="1"]{background:#e4be76;color:#3b2819;box-shadow:0 1px 0 #59321d;transform:translateY(2px)}

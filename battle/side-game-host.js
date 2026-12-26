@@ -1,6 +1,17 @@
 /* Shared side-game shell. A registered adapter owns only its mounted content and state. */
 (function(root){
 'use strict';
+// Shared preference, read once when a mini-game starts. No effect on an active round.
+const DIFFICULTY_KEY='stg-minigame-difficulty';
+const DIFFICULTIES=['easy','normal','hard'];
+let fallbackDifficulty='normal';
+function difficulty(){
+ try{const saved=root.localStorage?.getItem(DIFFICULTY_KEY);if(DIFFICULTIES.includes(saved))return saved;}catch{}
+ return fallbackDifficulty;
+}
+function setDifficulty(mode){fallbackDifficulty=DIFFICULTIES.includes(mode)?mode:'normal';try{root.localStorage?.setItem(DIFFICULTY_KEY,fallbackDifficulty);}catch{}return fallbackDifficulty;}
+function bindDifficulty(select){if(!select)return;select.value=difficulty();select.addEventListener('change',()=>{select.value=setDifficulty(select.value);});root.addEventListener?.('storage',e=>{if(e.key===DIFFICULTY_KEY)select.value=difficulty();});}
+
 function sequence(entries){
  let index=0, elapsed=0, seen=false;
  return {
@@ -72,7 +83,7 @@ function create({isAvailable,isRunning,statusText,returnFocus,flow=null}){
    if(!panel.hidden){hide('close',true);return;}
    const item=plan.current;
    const finish=reason=>{hide(reason,true);dispose();plan.finish();running=false;refresh();};
-   if(!mounted)mounted=item.mount(surface,{panel,hide:()=>hide('close',true),complete:()=>finish('complete'),abandon:()=>finish('abandon'),backdrop:url=>backdrop(panel,url)});
+   if(!mounted)mounted=item.mount(surface,{panel,difficulty,hide:()=>hide('close',true),complete:()=>finish('complete'),abandon:()=>finish('abandon'),backdrop:url=>backdrop(panel,url)});
    plan.opened();if(item.kind==='mini')flow?.openMini();panel.hidden=false;launch.setAttribute('aria-expanded','true');
    announce(item.kind==='mini'?'mini':'avg');
    mounted?.resume?.();refresh();panel.focus({preventScroll:true});
@@ -101,7 +112,7 @@ function create({isAvailable,isRunning,statusText,returnFocus,flow=null}){
    end(){hide('end');dispose();refresh();}
  };
 }
-const api={create,sequence};
+const api={create,sequence,difficulty,setDifficulty,bindDifficulty};
 if(typeof module==='object'&&module.exports)module.exports=api;
 else root.SideGameHost=api;
 })(typeof self!=='undefined'?self:globalThis);

@@ -32,7 +32,7 @@ function renderStage(){
   frame.id='battle-frame';
   frame.title='戰場：'+map.name;
   frame.style.visibility='hidden';
-  frame.src='../battle/index.html?v=sfx2';
+  frame.src='../battle/index.html?v=duel-hold12';
   const loading=document.createElement('div');
   loading.className='finish';
   loading.setAttribute('role','status');

@@ -537,7 +537,7 @@ body[data-ui-style="bohemian"] :is(#adj-name,.rep-t){color:#684532;text-shadow:n
 body[data-ui-style="bohemian"] #adj-pt{background-size:cover;background-position:50% 15%;background-color:#b9ad89;border-color:#81684d}
 body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
 </style>
-<link rel="stylesheet" href="wagon/run.css?v=wagon4"><link rel="stylesheet" href="mist-archer/run.css?v=mist4b"><link rel="stylesheet" href="pok-a-tok/run.css?v=pok11"><link rel="stylesheet" href="knight-duel/run.css?v=duel4"><link rel="stylesheet" href="golden-road/run.css?v=gold-road2"><link rel="stylesheet" href="herb-encounter/run.css?v=herb8">
+<link rel="stylesheet" href="wagon/run.css?v=wagon4"><link rel="stylesheet" href="mist-archer/run.css?v=mist4b"><link rel="stylesheet" href="pok-a-tok/run.css?v=pok11"><link rel="stylesheet" href="knight-duel/run.css?v=duel-hold12"><link rel="stylesheet" href="golden-road/run.css?v=gold-road2"><link rel="stylesheet" href="herb-encounter/run.css?v=herb8">
 <body data-replay="">
 <div id="safe-probe"></div>
 <div id="stage">
@@ -594,6 +594,7 @@ body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
   <div id="sheet-sfx" hidden><h3>音效</h3>
     <label style="display:flex;gap:6px;align-items:center"><input id="sfx-on" type="checkbox"> 播放音效</label>
     <label style="display:block">音量<input id="sfx-volume" type="range" min="0" max="100" aria-label="音效音量" style="width:100%"></label></div>
+  <div><h3>小遊戲難度</h3><select id="mini-difficulty" aria-label="小遊戲難度"><option value="easy">簡單</option><option value="normal" selected>普通</option><option value="hard">困難</option></select><small>適用支援難度的小遊戲，下次開始生效。</small></div>
   <div><h3>敵方反應速度</h3><input id="enemy-reaction" type="range" min="0" max="10" step="1" value="5" aria-label="敵方反應速度" style="width:100%"><output id="enemy-reaction-value"></output><small>10最快；0收到消息後多等60秒再判斷。傳令與回報仍需時間，設定立即生效。</small></div>
   <div id="ef-settings"><h3>事件鏡頭（2.5D 測試）</h3>
     <label style="display:flex;gap:6px;align-items:center"><input id="ef-on" type="checkbox"> 重要軍報停表時播放</label>
@@ -5408,12 +5409,12 @@ window.DispatchBattle = {
 // END SCENARIO ADAPTER
 layout();init();setAdjutant(adjutantId,false);layout();showStart();requestAnimationFrame(frame);
 </script>
-<script src="side-game-host.js?v=music1"></script>
+<script src="side-game-host.js?v=mini-difficulty1"></script><script>SideGameHost.bindDifficulty(document.getElementById("mini-difficulty"));</script>
 <script src="rice-lanes.js?v=rice-hold1"></script>
 <script src="wagon/run.js?v=wagon-clock1"></script>
 <script src="mist-archer/run.js?v=mist4b"></script>
 <script src="pok-a-tok/run.js?v=pok11"></script>
-<script src="knight-duel/run.js?v=duel4"></script>
+<script src="knight-duel/run.js?v=duel-hold12"></script>
 <script src="golden-road/run.js?v=gold-road2"></script>
 <script src="herb-encounter/run.js?v=herb8"></script>
 <script src="interlude.js?v=diaoyu-herb1"></script><script src="review-recorder.js?v=hold2"></script></html>
