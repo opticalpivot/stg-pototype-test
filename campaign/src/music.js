@@ -88,7 +88,7 @@ let doc=null;
 function ui(){
  const box=doc?.getElementById('sheet-music');
  if(!box)return;
- box.hidden=!id;
+ box.hidden=!id&&!box.hasAttribute('data-keep-visible');
  doc.getElementById('music-on').checked=prefs.on;
  doc.getElementById('music-style').value=prefs.style;
  doc.getElementById('music-volume').value=prefs.volume;

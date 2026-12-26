@@ -1,5 +1,17 @@
 'use strict';
 SideGameHost.bindDifficulty(document.querySelector('#lab-difficulty'));
+// Test lab controls use the same preference as mini-game effects, not the battle audio engine.
+function bindLabSfx(){
+ const on=document.querySelector('#sfx-on'), volume=document.querySelector('#sfx-volume');
+ let prefs={on:true,volume:70};
+ const read=()=>{try{const p=JSON.parse(localStorage.getItem('stg-sfx')||'{}');prefs={on:p?.on!==false,volume:Number.isFinite(p?.volume)?Math.max(0,Math.min(100,p.volume)):70};}catch{}};
+ const refresh=()=>{read();on.checked=prefs.on;volume.value=String(prefs.volume);};
+ const save=()=>{prefs={on:on.checked,volume:Number(volume.value)};try{localStorage.setItem('stg-sfx',JSON.stringify(prefs));}catch{}};
+ on.addEventListener('change',save);volume.addEventListener('input',save);
+ window.addEventListener('storage',e=>{if(e.key==='stg-sfx')refresh();});
+ refresh();
+}
+bindLabSfx();
 const pick=document.querySelector('#lab-pick'), start=document.querySelector('#lab-start');
 const status=document.querySelector('#lab-status'), resume=document.querySelector('#lab-resume');
 const content=new Map(), base=new URL('../',location.href), music=new Map();
@@ -32,7 +44,7 @@ function normalize(s){
 // Mini-games are listed in games.json: adding one there gives it a card here (see campaign/docs/SIDE_GAME_HOST.md).
 const add=(tag,attrs)=>new Promise((done,fail)=>{const el=Object.assign(document.createElement(tag),attrs);el.onload=done;el.onerror=fail;document.head.append(el);});
 async function loadGames(){
- const list=await read('sidegames/games.json?v=duel-hold12');
+ const list=await read('sidegames/games.json?v=duel-sfx-gain1');
  await Promise.all(list.map(async game=>{
   games.set(game.id,game);
   const card=document.createElement('button');card.type='button';card.className='lab-card';card.dataset.game=game.id;card.disabled=true;

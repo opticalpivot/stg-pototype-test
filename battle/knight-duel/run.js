@@ -74,21 +74,25 @@ function duelSample(id,rate=24000){
   }
  }
  // A single light low-pass and 12-bit amplitude quantisation, not a harsh square wave.
- let smooth=0;for(let i=0;i<out.length;i++){smooth+=(out[i]-smooth)*.62;out[i]=Math.round(smooth*2047)/2047;}
+ let smooth=0;for(let i=0;i<out.length;i++){smooth+=(out[i]-smooth)*.62;out[i]=Math.round(smooth*2.5*2047)/2047;}
  return out;
 }
+// Raise the original waveforms by about 8 dB; protect the bus when effects overlap.
+function duelLimitCurve(){
+ const curve=new Float32Array(2049);for(let i=0;i<curve.length;i++){const x=2*i/(curve.length-1)-1,a=Math.abs(x);curve[i]=Math.sign(x)*(a<=.72?a:.72+.18*Math.tanh((a-.72)/.18));}return curve;
+}
 function duelSfx(){
- let context=null,master=null;const buffers=new Map(),active=new Set(),played=[];
+ let context=null,master=null,limiter=null;const buffers=new Map(),active=new Set(),played=[];
  const prefs=()=>{try{const p=JSON.parse(localStorage.getItem('stg-sfx')||'{}');return {on:p.on!==false,volume:Number.isFinite(p.volume)?clamp(p.volume):70};}catch{return {on:true,volume:70};}};
- function unlock(){try{const p=prefs();if(!p.on||document.hidden)return;if(!context){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;context=new Audio();master=context.createGain();master.connect(context.destination);}
+ function unlock(){try{const p=prefs();if(!p.on||document.hidden)return;if(!context){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;context=new Audio();master=context.createGain();master.connect(context.destination);if(context.createWaveShaper){limiter=context.createWaveShaper();limiter.curve=duelLimitCurve();limiter.connect(master);}}
  if(context.state==='suspended')context.resume().catch(()=>{});}catch{}}
  function silence(){for(const source of active){try{source.stop();source.disconnect();}catch{}}active.clear();}
  function play(id){try{const p=prefs();if(!p.on||p.volume===0||document.hidden){silence();return false;}if(!context||context.state==='closed'||!DUEL_SOUNDS[id])return false;
  master.gain.value=p.volume/100;
  if(!buffers.has(id)){const data=duelSample(id),buffer=context.createBuffer(1,data.length,24000);buffer.copyToChannel(data,0);buffers.set(id,buffer);}
  // At most three overlapping short effects, so an impact remains audible over a swish.
- if(active.size>=3){const old=active.values().next().value;try{old.stop();}catch{}active.delete(old);}
- const source=context.createBufferSource();source.buffer=buffers.get(id);source.connect(master);active.add(source);source.onended=()=>{active.delete(source);try{source.disconnect();}catch{}};
+ if(active.size>=(limiter?3:1)){const old=active.values().next().value;try{old.stop();}catch{}active.delete(old);}
+ const source=context.createBufferSource();source.buffer=buffers.get(id);source.connect(limiter||master);active.add(source);source.onended=()=>{active.delete(source);try{source.disconnect();}catch{}};
  source.start();played.push(id);if(played.length>100)played.shift();return true;}catch{return false;}}
  return {unlock,play,silence,close(){silence();if(context&&context.state!=='closed')context.close().catch(()=>{});buffers.clear();},info:()=>({played:[...played],state:context?.state||'unavailable',active:active.size,gain:master?.gain.value??0})};
 }
@@ -412,5 +416,5 @@ function entry({delay=0,background,portrait,isBattleRunning=()=>true,random=Math
  return {resume(){shown=true;if(page==='play'){wait=true;resume.hidden=false;draw();}else start();},suspend(){shown=false;stop();},interrupt(dismiss){stop();if(page==='play'){wait=true;resume.hidden=false;}dismiss();},destroy(){stop();sound.close();ac.abort();}};
  }};
 }
-window.KnightDuel={entry,createGame,dodgeOffset,MODES,hitTail,flashing,flashPulse,flashTint,menuNeighbor,foeResponse,attackLoop,attackStream,duelSample};
+window.KnightDuel={entry,createGame,dodgeOffset,MODES,hitTail,flashing,flashPulse,flashTint,menuNeighbor,foeResponse,attackLoop,attackStream,duelSample,duelLimitCurve};
 })();
