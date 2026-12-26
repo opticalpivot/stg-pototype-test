@@ -22,6 +22,8 @@ dialog{width:min(420px,calc(100vw - 32px));padding:28px;border:2px solid #b9a570
 .scenario-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}
 .scenario-card {display:grid;align-content:start;gap:10px;text-align:left;padding:22px;color:var(--ink);background:#faeed9;border:1px solid #9f8b6d;border-left:4px solid #823b2f;border-radius:0}
 .scenario-card:hover,.scenario-card:focus-visible {background:#fff6e4;outline:2px solid #823b2f;outline-offset:2px}
+.scenario-card:has(.scenario-thumb){padding:14px;gap:8px}
+.scenario-thumb{display:block;width:100%;aspect-ratio:3/2;object-fit:contain;background:#e6d4b7;border:1px solid #b9a487;margin-bottom:3px}
 .scenario-card strong {font:700 26px/1.25 Georgia,"Noto Serif CJK TC",serif}
 .scenario-card small {font-size:13px;color:#743c32}
 .scenario-card span {font-size:14px;line-height:1.6}
@@ -53,5 +55,5 @@ body[data-campaign-theme="bohemian"] .finish{background:var(--boh-paper) var(--b
 <script src="src/themes.js?v=jianbi1"></script>
 <script src="src/music.js?v=lab-audio1"></script>
 <script src="src/sfx.js?v=sfx11"></script>
-<script src="src/app.js?v=lab-audio2-public5"></script>
+<script src="src/app.js?v=mapthumb1-public5"></script>
 </body></html>

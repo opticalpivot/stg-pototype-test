@@ -10,7 +10,8 @@
       "hachimanbara": "scenarios/kawanakajima/battlefield.json"
     },
     "interludes": "scenarios/kawanakajima/interlude.json?v=iw1",
-    "review": "scenarios/kawanakajima/review.json?v=review4"
+    "review": "scenarios/kawanakajima/review.json?v=review4",
+    "thumbnail": "scenarios/kawanakajima/art/menu-thumb.webp"
   },
   {
     "id": "sudomer-1420",
@@ -21,7 +22,8 @@
     "config": "scenarios/sudomer-1420/campaign.json?v=map2",
     "battlefields": {},
     "interludes": "scenarios/sudomer-1420/interlude.json?v=iw1",
-    "review": "scenarios/sudomer-1420/review.json?v=review4"
+    "review": "scenarios/sudomer-1420/review.json?v=review4",
+    "thumbnail": "scenarios/sudomer-1420/art/menu-thumb.webp"
   },
   {
     "id": "bonampak",
@@ -34,7 +36,8 @@
       "clearing": "scenarios/bonampak/battlefield.json?v=pom1"
     },
     "interludes": "scenarios/bonampak/interlude.json?v=iw1",
-    "review": "scenarios/bonampak/review.json?v=review4"
+    "review": "scenarios/bonampak/review.json?v=review4",
+    "thumbnail": "scenarios/bonampak/art/menu-thumb.webp"
   },
   {
     "id": "manzikert-1071",
@@ -47,7 +50,8 @@
       "return-road": "scenarios/manzikert-1071/battlefield.json?v=manz-gold1"
     },
     "interludes": "scenarios/manzikert-1071/interlude.json?v=manz-gold1",
-    "review": "scenarios/manzikert-1071/review.json?v=review4"
+    "review": "scenarios/manzikert-1071/review.json?v=review4",
+    "thumbnail": "scenarios/manzikert-1071/art/menu-thumb.webp"
   },
   {
     "id": "diaoyucheng-1259",
@@ -60,6 +64,7 @@
       "mountain-gate": "scenarios/diaoyucheng-1259/battlefield.json?v=diaoyu1"
     },
     "interludes": "scenarios/diaoyucheng-1259/interlude.json?v=jianbi1",
-    "review": "scenarios/diaoyucheng-1259/review.json?v=review4"
+    "review": "scenarios/diaoyucheng-1259/review.json?v=review4",
+    "thumbnail": "scenarios/diaoyucheng-1259/art/menu-thumb.webp"
   }
 ]

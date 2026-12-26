@@ -176,12 +176,19 @@ async function showScenarios() {
  $('#content').append(menu);
  heading.focus();
  try {
-  catalog??=await readJSON('scenarios/catalog.json?v=review4-public5');
+  catalog??=await readJSON('scenarios/catalog.json?v=mapthumb1-public5');
   if(menuEpoch!==epoch)return;
   for(const item of catalog){
    const card=document.createElement('button');
    card.className='scenario-card';
    card.type='button';
+   if(item.thumbnail){
+    const image=document.createElement('img');
+    image.className='scenario-thumb';image.alt='';image.loading='lazy';image.decoding='async';
+    image.addEventListener('error',()=>image.remove(),{once:true});
+    image.src=item.thumbnail;
+    card.append(image);
+   }
    for(const [tag,value] of [['strong',item.title],['small',item.subtitle],['span',item.summary]]){
     const text=document.createElement(tag);
     text.textContent=value;
