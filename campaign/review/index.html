@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>戰場重現｜夏凜</title><link rel="stylesheet" href="table.css?v=table37b"><link rel="stylesheet" href="../../shared/assets/ui.css?v=i18n2">
+<link rel="stylesheet" href="../cursors.css?v=selected1">
+</head><body class="game-ui">
+<main class="review-table">
+<header class="title-card paper"><strong id="review-title">戰場重現</strong><small>和夏凜一起回顧</small><span id="review-note" class="right">功能開發測試用</span></header>
+<nav class="view-tabs"><span id="view-caption" class="group-caption"></span><button id="truth" aria-pressed="true">真實戰況</button><button id="known" aria-pressed="false">當時情報</button><div class="map-meta"><div class="map-status" id="map-status" role="status">準備中</div><div class="map-legend" id="legend"></div></div></nav>
+<section class="map-wrap" aria-label="戰場重現"><canvas width="900" height="620" id="board" aria-label="戰場回放地圖"></canvas></section>
+<div class="settings"><span id="settings-caption" class="group-caption"></span><button id="speed" aria-label="播放速度">×20</button><button id="restart" aria-label="重頭再看">↺ 重播</button><button id="commentary" aria-pressed="true">聊天：開</button><button id="finish-review" class="primary" hidden>進入後續劇情</button></div>
+<div class="timeline"><button id="play" class="primary">開始回放</button><div class="paper paper-track"><input type="range" id="seek" min="0" max="2400" step=".1" value="0" aria-label="回放時間軸"><span id="time" class="time">00:00 / 40:00</span></div></div>
+<section class="dialogue paper" id="dialogue"><img class="portrait" id="portrait" alt="夏凜"><div class="speech" id="speech" role="button" tabindex="0" aria-label="推進夏凜對話"><div class="speaker">夏凜</div><p id="line" class="line"></p><div class="continue-cue" id="cue">▼ 點一下繼續</div></div><div id="answers" class="choices" hidden></div></section>
+<select id="scenario-select" class="demo-picker" hidden></select>
+<p id="error" class="error" hidden></p></main><script src="../../shared/i18n/load.js"></script>
+<script src="../../shared/i18n/dom.js"></script>
+<script src="model.js?v=talk1"></script><script src="table-art.js?v=table37b"></script><script src="review.js?v=table37b"></script></body></html>

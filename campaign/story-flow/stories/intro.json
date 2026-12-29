@@ -1,0 +1,627 @@
+{
+ "title": "序章・月底的怪夢",
+ "style": "classic",
+ "start": "main",
+ "characters": {
+  "karin": {
+   "name": "夏凜",
+   "color": "#7a4b37",
+   "img": "karin"
+  },
+  "karinJP": {
+   "name": "夏凜",
+   "color": "#7a4b37",
+   "img": "karinJP"
+  },
+  "player": {
+   "name": "宙",
+   "color": "#344b59",
+   "img": "playerHome",
+   "faces": {
+    "neutral": "playerHome",
+    "puzzled": "playerHomePuzzled"
+   }
+  },
+  "playerJP": {
+   "name": "宙",
+   "color": "#344b59",
+   "img": "playerJP"
+  }
+ },
+ "images": {
+  "karin": "../art/portraits/karin-nagakute.webp",
+  "karinJP": "../art/portraits/karin-nagakute.webp",
+  "pavilion": "../../scenarios/nagakute/art/survey-pavilion.webp",
+  "player": "../art/portraits/player.webp",
+  "playerPuzzled": "../art/portraits/player-puzzled.webp",
+  "playerJP": "../art/portraits/player-nagakute.webp",
+  "homeNight": "../art/backgrounds/home-night.webp",
+  "coin": "../art/backgrounds/coin.webp",
+  "bedroomNight": "../art/backgrounds/bedroom-night.webp",
+  "playerHome": "../art/portraits/player-home.webp",
+  "playerHomePuzzled": "../art/portraits/player-home-puzzled.webp"
+ },
+ "scenes": {
+  "main": {
+   "name": "序章・月底的怪夢",
+   "steps": [
+    {
+     "t": "bg",
+     "img": "homeNight"
+    },
+    {
+     "t": "narr",
+     "text": "月底，晚上九點多。"
+    },
+    {
+     "t": "narr",
+     "text": "{hero}下班回到家，把便當放進微波爐，順手打開電視。"
+    },
+    {
+     "t": "say",
+     "who": "player",
+     "text": "這個月總算結束了。",
+     "pos": "center",
+     "face": "neutral"
+    },
+    {
+     "t": "narr",
+     "text": "新聞在講明天會下雨。樓下便利商店的招牌，一樣亮著。"
+    },
+    {
+     "t": "narr",
+     "text": "很普通的一天。普通到他吃兩口就開始發呆。"
+    },
+    {
+     "t": "narr",
+     "text": "然後，他看到了桌角那枚舊銅錢。"
+    },
+    {
+     "t": "say",
+     "who": "player",
+     "text": "……又看到你了。",
+     "pos": "center",
+     "face": "puzzled"
+    },
+    {
+     "t": "hide",
+     "who": "all"
+    },
+    {
+     "t": "bg",
+     "img": "coin"
+    },
+    {
+     "t": "narr",
+     "text": "圓的，中間一個方孔，上面寫著「永樂通寶」。不是他買的，也不是誰送的。"
+    },
+    {
+     "t": "narr",
+     "text": "一個月前的早上，他醒來的時候，手裡就握著它。"
+    },
+    {
+     "t": "bg",
+     "img": "homeNight"
+    },
+    {
+     "t": "say",
+     "who": "player",
+     "text": "說出去誰會信啊。做夢做到帶紀念品回家。",
+     "pos": "center",
+     "face": "puzzled"
+    },
+    {
+     "t": "narr",
+     "text": "他問過同事有沒有做過那種很清楚的夢。同事說有，夢到遲到。"
+    },
+    {
+     "t": "say",
+     "who": "player",
+     "text": "我那個不太一樣。",
+     "pos": "center",
+     "face": "neutral"
+    },
+    {
+     "t": "hide",
+     "who": "all"
+    },
+    {
+     "t": "bg",
+     "img": "coin"
+    },
+    {
+     "t": "narr",
+     "text": "他把銅錢放在手心裡翻了個面。那天晚上的事，到現在還很清楚。"
+    },
+    {
+     "t": "hide",
+     "who": "all"
+    },
+    {
+     "t": "bg",
+     "img": "bedroomNight"
+    },
+    {
+     "t": "narr",
+     "text": "那天也是月底。他洗完澡，頭一碰到枕頭就睡著了。"
+    },
+    {
+     "t": "hide",
+     "who": "all"
+    },
+    {
+     "t": "bg",
+     "img": "pavilion"
+    },
+    {
+     "t": "narr",
+     "text": "再睜開眼睛，他站在一個木頭搭的亭子裡。"
+    },
+    {
+     "t": "narr",
+     "text": "風是真的，泥土的味道也是真的。外面有人、有馬，有一面一面的旗子。"
+    },
+    {
+     "t": "narr",
+     "text": "可是所有東西都停著。旗子飄到一半，就那樣掛在空中。"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "……這什麼情況？",
+     "pos": "center"
+    },
+    {
+     "t": "show",
+     "who": "playerJP",
+     "pos": "left"
+    },
+    {
+     "t": "show",
+     "who": "karinJP",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "啊，到了到了。這邊這邊。",
+     "pos": "right"
+    },
+    {
+     "t": "narr",
+     "text": "一個抱著一疊紙的人朝他招手。整個地方，只有那個人在動。"
+    },
+    {
+     "t": "narr",
+     "text": "那張臉像是從古畫裡走出來的。他低頭看自己的手，居然也是同一種畫風。"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "等一下。地板是真的木頭，桌上的茶也是真的。",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "為什麼只有人是畫出來的？",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "你注意到了！很好看吧？臉就這麼幾筆，衣服的花紋卻一點都不偷懶。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "超漂亮的搭啦！",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "我不是在問好不好看。",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "為什麼喔……我不知道耶。",
+     "pos": "right"
+    },
+    {
+     "t": "narr",
+     "text": "她把視線別開，很認真地研究起柱子。"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "總之，我叫夏凜。今天這裡的部隊，要麻煩你指揮。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "指揮什麼？",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "部隊。三隊，一隊三千人上下。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "不是，我是問為什麼。",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "……我不知道。",
+     "pos": "right"
+    },
+    {
+     "t": "narr",
+     "text": "她的視線又飄到旁邊去了。"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "那為什麼是我？",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "哎呀，今天天氣真好。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "旗子都停在半空了，妳跟我講天氣。",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "……",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "……",
+     "pos": "left"
+    },
+    {
+     "t": "narr",
+     "text": "兩個人就這樣站著，誰也沒有先開口。"
+    },
+    {
+     "t": "choice",
+     "options": [
+      {
+       "text": "「我要回去睡覺。」",
+       "goto": "pick1_1"
+      },
+      {
+       "text": "「不做會怎樣？」",
+       "goto": "pick1_2"
+      }
+     ]
+    }
+   ]
+  },
+  "pick1_1": {
+   "name": "「我要回去睡覺。」",
+   "steps": [
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "我要回去睡覺。",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "你現在就在睡覺啊。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "……這句話很難反駁。",
+     "pos": "left"
+    },
+    {
+     "t": "goto",
+     "scene": "after1"
+    }
+   ]
+  },
+  "pick1_2": {
+   "name": "「不做會怎樣？」",
+   "steps": [
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "我不做會怎樣？",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "我不知道耶。大概就是我們兩個一直站在這裡。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "那才是最可怕的吧。",
+     "pos": "left"
+    },
+    {
+     "t": "goto",
+     "scene": "after1"
+    }
+   ]
+  },
+  "after1": {
+   "name": "序章・月底的怪夢・2",
+   "steps": [
+    {
+     "t": "narr",
+     "text": "他看看四周。沒有門，沒有出口，也沒有要醒的感覺。"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "好。我大概懂了，只能照做，對吧？",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "你理解得很快！幫大忙了。",
+     "pos": "right"
+    },
+    {
+     "t": "narr",
+     "text": "夏凜把地圖鋪在桌上，上面擺了幾塊小木牌。"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "木牌是部隊。這幾塊是我們的。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "先看這裡。佛ヶ根，今天要拿下它。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "還有這裡，御旗山麓。回家的路，也要有人看著。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "敵人的木牌呢？",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "還沒有。這個我是真的不知道。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "你在本陣看不到整個戰場。能知道的，只有傳令帶回來的軍報。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "有消息回來，我才把木牌挪過去。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "那傳令跑回來的路上，事情不是又變了？",
+     "pos": "left"
+    },
+    {
+     "t": "narr",
+     "text": "夏凜停了一下，看了他一眼。"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "……對。你很會抓重點嘛。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "所以木牌擺的地方，是「上次聽說」的地方。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "好。那想知道前面有什麼，就只能乾等？",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "也可以派斥候去看。看完他們會回來講。",
+     "pos": "right"
+    },
+    {
+     "t": "narr",
+     "text": "夏凜把一碗茶推到地圖旁邊。"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "這茶也是真的？",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "真的。燙的喔。",
+     "pos": "right"
+    },
+    {
+     "t": "narr",
+     "text": "他喝了一口。苦味很實在，熱度一路滑到胃裡。"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "做夢還會燙到，也太講究了吧。",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "等消息的時候喝一點，比較坐得住。",
+     "pos": "right"
+    },
+    {
+     "t": "narr",
+     "text": "她點了點地圖角落畫的山。只有幾筆，山卻像起了霧。"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "你看這座山。畫的人沒畫雲，只是讓墨停在這裡。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "仗還沒打，先賞畫？",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "時間又沒在走。好看的東西，多看一下不吃虧嘛。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "……這倒是。",
+     "pos": "left"
+    },
+    {
+     "t": "narr",
+     "text": "兩個人就這樣看了一會兒山。沉默沒有剛才那麼難受了。"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "有沒有比較不緊張了？",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "一點點。所以接下來就是等傳令、看軍報、做決定？",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "對。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "聽起來像上班。一直等別人回報，然後叫我決定。",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "那你應該很拿手。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "就是因為拿手才不想在夢裡做啊。真是宇宙規模的煩。",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "……？",
+     "pos": "right"
+    },
+    {
+     "t": "narr",
+     "text": "夏凜歪著頭看了他兩秒。他假裝沒看到。"
+    },
+    {
+     "t": "narr",
+     "text": "「書記！」亭子外面有人喊了一聲。"
+    },
+    {
+     "t": "narr",
+     "text": "旗子啪地一聲展開，人聲、馬聲，一起湧了進來。"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "是，這就來。",
+     "pos": "right"
+    },
+    {
+     "t": "narr",
+     "text": "夏凜抱好那疊紙，轉身面向他，端端正正行了一禮。"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "指揮大人，各隊都在候命。請您示下。",
+     "pos": "right"
+    },
+    {
+     "t": "narr",
+     "text": "進出亭子的人，沒有一個覺得他站在這裡有什麼奇怪。"
+    },
+    {
+     "t": "hide",
+     "who": "all"
+    },
+    {
+     "t": "narr",
+     "text": "那一場仗，就這樣開始了。"
+    },
+    {
+     "t": "end",
+     "text": ""
+    }
+   ]
+  }
+ }
+}

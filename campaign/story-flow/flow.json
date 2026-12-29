@@ -1,0 +1,17 @@
+{
+  "format":"dispatch-story-flow",
+  "version":1,
+  "id":"prototype",
+  "title":"主線流程試作",
+  "start":"intro",
+  "nodes":[
+    {"id":"intro","title":"序章・月底的怪夢","type":"avg","story":"stories/intro.json","next":"battle-a"},
+    {"id":"battle-a","title":"長久手之戰","type":"campaign","campaignId":"nagakute","next":"result-a"},
+    {"id":"result-a","title":"長久手是否勝利？","type":"if","campaignNode":"battle-a","equals":"win","then":"bridge-win","else":"bridge"},
+    {"id":"bridge-win","title":"第二夜・勝利後","type":"avg","story":"stories/bridge-win.json","next":"battle-b"},
+    {"id":"bridge","title":"第二夜・其他結果後","type":"avg","story":"stories/bridge.json","next":"battle-b"},
+    {"id":"battle-b","title":"博南帕克之戰","type":"campaign","campaignId":"bonampak","next":"outro"},
+    {"id":"outro","title":"尾聲・桌上的兩樣東西","type":"avg","story":"stories/outro.json","next":"end"},
+    {"id":"end","title":"目前到這裡","type":"end"}
+  ]
+}

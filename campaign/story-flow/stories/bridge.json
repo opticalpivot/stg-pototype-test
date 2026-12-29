@@ -1,0 +1,506 @@
+{
+ "title": "第二夜・不一樣的畫",
+ "style": "classic",
+ "start": "main",
+ "characters": {
+  "karin": {
+   "name": "夏凜",
+   "color": "#7a4b37",
+   "img": "karin"
+  },
+  "karinJP": {
+   "name": "夏凜",
+   "color": "#7a4b37",
+   "img": "karinJP"
+  },
+  "player": {
+   "name": "宙",
+   "color": "#344b59",
+   "img": "playerHome",
+   "faces": {
+    "neutral": "playerHome",
+    "puzzled": "playerHomePuzzled"
+   }
+  },
+  "playerJP": {
+   "name": "宙",
+   "color": "#344b59",
+   "img": "playerJP"
+  },
+  "playerMaya": {
+   "name": "宙",
+   "color": "#344b59",
+   "img": "playerMaya"
+  }
+ },
+ "images": {
+  "karin": "../../scenarios/bonampak/portraits/karin.webp",
+  "karinJP": "../art/portraits/karin-nagakute.webp",
+  "forest": "../../scenarios/bonampak/art/forest.webp",
+  "plaza": "../../scenarios/bonampak/art/plaza.webp",
+  "pavilion": "../../scenarios/nagakute/art/survey-pavilion.webp",
+  "player": "../art/portraits/player.webp",
+  "playerPuzzled": "../art/portraits/player-puzzled.webp",
+  "playerJP": "../art/portraits/player-nagakute.webp",
+  "playerMaya": "../art/portraits/player-bonampak.webp",
+  "homeNight": "../art/backgrounds/home-night.webp",
+  "bedroomMorning": "../art/backgrounds/bedroom-morning.webp",
+  "bedroomNight": "../art/backgrounds/bedroom-night.webp",
+  "playerHome": "../art/portraits/player-home.webp",
+  "playerHomePuzzled": "../art/portraits/player-home-puzzled.webp"
+ },
+ "scenes": {
+  "main": {
+   "name": "第二夜・不一樣的畫",
+   "steps": [
+    {
+     "t": "bg",
+     "img": "pavilion"
+    },
+    {
+     "t": "show",
+     "who": "karinJP",
+     "pos": "center"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "指揮大人，各隊都收兵了。",
+     "pos": "center"
+    },
+    {
+     "t": "narr",
+     "text": "話剛說完，周圍的聲音一下子停住。端茶的人定在門口。"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "辛苦了。沒有照想的那樣結束呢。",
+     "pos": "center"
+    },
+    {
+     "t": "show",
+     "who": "karinJP",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "我是不是搞砸了？",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "沒有什麼搞砸。看不到全部的時候，誰都會猜錯。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "重要的是，你知道自己是在哪裡猜的。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "所以，我可以醒了嗎？",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "嗯。啊，這個給你。",
+     "pos": "right"
+    },
+    {
+     "t": "narr",
+     "text": "她從地圖邊上拿起一枚銅錢，放進他手裡。是剛才用來壓紙角的那一枚。"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "這是什麼？紀念品？",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "我不知道耶。",
+     "pos": "right"
+    },
+    {
+     "t": "narr",
+     "text": "視線又別開了。"
+    },
+    {
+     "t": "say",
+     "who": "karinJP",
+     "text": "下次見。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerJP",
+     "text": "下次？等一下，還有下次？",
+     "pos": "left"
+    },
+    {
+     "t": "hide",
+     "who": "all"
+    },
+    {
+     "t": "bg",
+     "img": "bedroomMorning"
+    },
+    {
+     "t": "narr",
+     "text": "鬧鐘響了。"
+    },
+    {
+     "t": "narr",
+     "text": "{hero}瞪著天花板躺了三分鐘，然後發現自己右手握得緊緊的。"
+    },
+    {
+     "t": "narr",
+     "text": "打開一看，是那枚銅錢。"
+    },
+    {
+     "t": "narr",
+     "text": "……一個月前的事，就是這樣。"
+    },
+    {
+     "t": "hide",
+     "who": "all"
+    },
+    {
+     "t": "bg",
+     "img": "homeNight"
+    },
+    {
+     "t": "narr",
+     "text": "回到現在。便當已經涼了一半。"
+    },
+    {
+     "t": "say",
+     "who": "player",
+     "text": "今天又是月底。",
+     "pos": "center",
+     "face": "neutral"
+    },
+    {
+     "t": "say",
+     "who": "player",
+     "text": "不會吧。不會又來吧。",
+     "pos": "center",
+     "face": "puzzled"
+    },
+    {
+     "t": "choice",
+     "options": [
+      {
+       "text": "撐著不睡",
+       "goto": "pick1_1"
+      },
+      {
+       "text": "乾脆早點睡",
+       "goto": "pick1_2"
+      }
+     ]
+    }
+   ]
+  },
+  "pick1_1": {
+   "name": "撐著不睡",
+   "steps": [
+    {
+     "t": "narr",
+     "text": "他泡了一杯很濃的咖啡，打開一部影集。"
+    },
+    {
+     "t": "narr",
+     "text": "第一集看到一半，他靠著床沿打起盹來。"
+    },
+    {
+     "t": "say",
+     "who": "player",
+     "text": "……這咖啡是假的吧。",
+     "pos": "center",
+     "face": "puzzled"
+    },
+    {
+     "t": "goto",
+     "scene": "after1"
+    }
+   ]
+  },
+  "pick1_2": {
+   "name": "乾脆早點睡",
+   "steps": [
+    {
+     "t": "say",
+     "who": "player",
+     "text": "反正躲不掉。早睡早起。",
+     "pos": "center",
+     "face": "neutral"
+    },
+    {
+     "t": "hide",
+     "who": "all"
+    },
+    {
+     "t": "bg",
+     "img": "bedroomNight"
+    },
+    {
+     "t": "narr",
+     "text": "他把銅錢收進抽屜，蓋好被子，還特地把手攤開。"
+    },
+    {
+     "t": "say",
+     "who": "player",
+     "text": "這次什麼都不要帶回來。",
+     "pos": "center",
+     "face": "neutral"
+    },
+    {
+     "t": "goto",
+     "scene": "after1"
+    }
+   ]
+  },
+  "after1": {
+   "name": "第二夜・不一樣的畫・2",
+   "steps": [
+    {
+     "t": "hide",
+     "who": "all"
+    },
+    {
+     "t": "bg",
+     "img": "forest"
+    },
+    {
+     "t": "narr",
+     "text": "睜開眼睛的時候，先聽到的是鳥叫。很多很多種鳥。"
+    },
+    {
+     "t": "narr",
+     "text": "空氣又濕又熱。高到看不見頂的樹，藤蔓一條一條垂下來。"
+    },
+    {
+     "t": "narr",
+     "text": "然後他看到自己的手。"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "……等一下。",
+     "pos": "center"
+    },
+    {
+     "t": "narr",
+     "text": "皮膚的顏色、線條的畫法，全部都不一樣了。整個人像是從牆上的壁畫走下來的。"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "這是什麼？我怎麼變這樣？",
+     "pos": "center"
+    },
+    {
+     "t": "show",
+     "who": "playerMaya",
+     "pos": "left"
+    },
+    {
+     "t": "show",
+     "who": "karin",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "你來啦！快看快看！",
+     "pos": "right"
+    },
+    {
+     "t": "narr",
+     "text": "一個頭上插著羽毛、抱著一捲東西的人衝過來。臉完全不認識。"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "請問妳哪位？",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "是我啊。夏凜。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "妳上次不是長這樣吧？",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "每個地方的畫法不一樣嘛。先不管那個，你看這個藍色！",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "這是照馬雅壁畫的畫法。底是紅的，人是咖啡色的，然後用這個藍一襯，整面牆就跳出來了。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "超漂亮的搭啦！",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "……啊，是本人。",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "什麼意思？",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "那個「搭啦」。一聽就知道。",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "我有這樣講嗎？",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "有。很大聲。",
+     "pos": "left"
+    },
+    {
+     "t": "narr",
+     "text": "夏凜清了清喉嚨，耳朵有點紅。"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "好，聊天結束。講正事。",
+     "pos": "right"
+    },
+    {
+     "t": "narr",
+     "text": "她在石頭上攤開地圖。地圖也變成壁畫的樣子了，部隊換成幾顆塗了顏色的石子。"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "中間這塊空地，今天大家都想要。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "先到林子邊，找出對面的隊伍在哪裡，再決定怎麼搶。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "又是不知道敵人在哪。",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "對。而且這次樹很多，走在旁邊都不一定看得到。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "所以先叫斥候去看，然後記得消息是舊的。",
+     "pos": "left"
+    },
+    {
+     "t": "narr",
+     "text": "夏凜的眼睛亮了一下。"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "你有記住耶。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "睡一覺就忘記的話，上班會很慘。",
+     "pos": "left"
+    },
+    {
+     "t": "narr",
+     "text": "「伊希！」林子那邊有人喊。"
+    },
+    {
+     "t": "narr",
+     "text": "鳥叫聲、腳步聲，一起動了起來。"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "在，札記帶著了。",
+     "pos": "right"
+    },
+    {
+     "t": "narr",
+     "text": "她抱起地圖，轉過身，朝他微微低頭。"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "指揮，隊長們在空地西邊等您。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "……一下夏凜，一下伊希。",
+     "pos": "left"
+    },
+    {
+     "t": "narr",
+     "text": "沒有人覺得哪裡奇怪。他只好跟著走。"
+    },
+    {
+     "t": "hide",
+     "who": "all"
+    },
+    {
+     "t": "narr",
+     "text": "第二個月的月底，他的第二場仗。"
+    },
+    {
+     "t": "end",
+     "text": ""
+    }
+   ]
+  }
+ }
+}

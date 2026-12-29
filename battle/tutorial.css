@@ -1,0 +1,11 @@
+.tutorial{position:fixed;inset:0;z-index:1000;cursor:pointer}
+.tutorial-hole{position:fixed;border:3px solid #ffd45c;border-radius:10px;box-shadow:0 0 0 200vmax rgba(8,8,6,.66);box-sizing:border-box;pointer-events:none;transition:left .2s,top .2s,width .2s,height .2s}
+.tutorial-card{position:fixed;box-sizing:border-box;width:min(360px,calc(100vw - 16px));padding:14px 18px;background:#efe3c4;color:#33291b;border:2px solid #8d7650;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.45);font:18px/1.7 "Noto Serif TC",serif;text-align:left}
+.tutorial-card b{color:#7b3d2c}
+.tutorial-card p{margin:2px 0 8px}
+.tutorial-card div{display:flex;align-items:center;gap:8px;font-size:14px}
+.tutorial-card span{margin-right:auto}
+.tutorial-card button{font:inherit;font-size:15px;min-height:40px;padding:4px 14px;border:1px solid #8d7650;border-radius:4px;background:transparent;color:#33291b;cursor:pointer}
+.tutorial-card button.tutorial-next{background:#7b3d2c;border-color:#7b3d2c;color:#fff3d7}
+@media(max-height:430px){.tutorial-card{width:min(320px,calc(100vw - 16px));padding:8px 14px;font-size:15px;line-height:1.6}}
+@media(prefers-reduced-motion:reduce){.tutorial-hole{transition:none}}

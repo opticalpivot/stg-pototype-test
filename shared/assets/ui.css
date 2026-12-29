@@ -1,0 +1,16 @@
+/* Shared game-interface layer for the campaign, battle, side-game lab and review pages. */
+/* Noto Serif TC subset (SIL OFL 1.1, see fonts/OFL.txt). One typeface everywhere. */
+@font-face{font-family:"Game Serif";src:url(fonts/noto-serif-tc-500.woff2) format("woff2");font-weight:100 500;font-display:swap}
+@font-face{font-family:"Game Serif";src:url(fonts/noto-serif-tc-700.woff2) format("woff2");font-weight:600 900;font-display:swap}
+body[data-campaign],body[data-campaign] *,body.game-ui,body.game-ui *{font-family:"Game Serif","Noto Serif TC","Songti TC",serif!important}
+
+/* Scrollbars take the colour of the panel they sit in. #rail hides its own on narrow screens. */
+*:not(#rail){scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 38%,transparent) transparent}
+
+/* Buttons answer the pointer: lift on hover, sink on press. */
+button:not(:disabled){transition:scale .07s ease-out,translate .07s ease-out,filter .12s;-webkit-tap-highlight-color:transparent}
+@media(hover:hover){button:not(:disabled):hover{filter:brightness(1.1)}}
+button:not(:disabled):active{scale:.96;translate:0 2px;filter:brightness(.82)}
+@media(prefers-reduced-motion:reduce){button:not(:disabled){transition:none}}
+/* Japanese must use Japanese glyph shapes; the bundled subset is Traditional Chinese (#36). */
+html:lang(ja) body,html:lang(ja) body *{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif!important}

@@ -1,0 +1,648 @@
+{
+  "format": "dispatch-campaign",
+  "version": 2,
+  "theme": "bonampak",
+  "title": "博南帕克・林間空地",
+  "start": "briefing",
+  "battlefields": {},
+  "stories": {
+    "briefing": {
+      "title": "林緣上的軍議",
+      "style": "ancient-japan",
+      "start": "main",
+      "characters": {
+        "karin": {
+          "name": "札記書記 伊希 (夏凜)",
+          "glyph": "伊",
+          "color": "#206063",
+          "img": "karin"
+        },
+        "commander": {
+          "name": "林緣隊長",
+          "glyph": "隊",
+          "color": "#8b382a",
+          "img": "commander"
+        },
+        "messenger": {
+          "name": "林間傳令",
+          "glyph": "報",
+          "color": "#5f4a24",
+          "img": "messenger"
+        },
+        "karinSelf": {
+          "name": "夏凜",
+          "glyph": "伊",
+          "color": "#206063",
+          "img": "karin"
+        },
+        "lecturePlayer": {
+          "name": "宙",
+          "color": "#344b59",
+          "img": "lecturePlayer"
+        }
+      },
+      "images": {
+        "karin": "scenarios/bonampak/portraits/karin.webp",
+        "commander": "scenarios/bonampak/portraits/commander.webp",
+        "messenger": "scenarios/bonampak/portraits/messenger.webp",
+        "plaza": "scenarios/bonampak/art/plaza.webp",
+        "lectureFigure": "scenarios/bonampak/portraits/commander.webp",
+        "lectureTrees": "scenarios/bonampak/art/lectureTrees.webp",
+        "lecturePlayer": "story-flow/art/portraits/player-bonampak.webp"
+      },
+      "scenes": {
+        "main": {
+          "steps": [
+            {
+              "t": "bg",
+              "img": "plaza"
+            },
+            {
+              "t": "say",
+              "text": "八世紀末，雨林裡的一座城。畫師正在新蓋的屋子裡，往牆上畫打仗的場面。城外的林子邊，真的要打一場了。"
+            },
+            {
+              "t": "show",
+              "who": "commander",
+              "pos": "left"
+            },
+            {
+              "t": "say",
+              "text": "你到了。先喝口水。今天兩隊怎麼走，交給你排。",
+              "who": "commander"
+            },
+            {
+              "t": "say",
+              "text": "前面那塊空地看到了嗎？聚落那邊的路和林子裡的路，都在那裡接上。誰佔住它，別人要過就得看他臉色。",
+              "who": "commander"
+            },
+            {
+              "t": "say",
+              "text": "我們兩隊在西邊。對面有三隊，人加起來跟我們一樣多。聽說有一隊在北邊的林子裡，所以我不想一頭衝過去。",
+              "who": "commander"
+            },
+            {
+              "t": "hide",
+              "who": "all"
+            },
+            {
+              "t": "show",
+              "who": "karinSelf",
+              "pos": "left"
+            },
+            {
+              "t": "show",
+              "who": "lecturePlayer",
+              "pos": "right"
+            },
+            {
+              "t": "narr",
+              "text": "隊長話剛說完，鳥叫聲忽然停了。一片葉子掛在半空，沒有落下來。"
+            },
+            {
+              "t": "say",
+              "who": "lecturePlayer",
+              "text": "來了。",
+              "pos": "right"
+            },
+            {
+              "t": "say",
+              "who": "karinSelf",
+              "text": "來了喔！這次的畫，不講我會睡不著。",
+              "pos": "left"
+            },
+            {
+              "t": "narr",
+              "text": "他很熟練地找了塊平平的石頭坐下。"
+            },
+            {
+              "t": "say",
+              "who": "karinSelf",
+              "text": "你發現沒有？這裡的人幾乎都畫側面。臉朝哪邊，一看就知道他在跟誰說話。",
+              "pos": "left"
+            },
+            {
+              "t": "map",
+              "map": "lectureFigure",
+              "caption": "側面的臉，比臉還大的頭飾"
+            },
+            {
+              "t": "say",
+              "who": "karinSelf",
+              "text": "再看頭上！大人物的頭飾畫得比臉還大。在這裡認人，先認頭上那一叢羽毛。",
+              "pos": "left"
+            },
+            {
+              "t": "say",
+              "who": "lecturePlayer",
+              "text": "嗯。",
+              "pos": "right"
+            },
+            {
+              "t": "say",
+              "who": "karinSelf",
+              "text": "畫牆的順序也很講究。先抹一層灰泥，拿紅線打稿，再上色，最後用黑線收邊。",
+              "pos": "left"
+            },
+            {
+              "t": "say",
+              "who": "karinSelf",
+              "text": "那個藍更厲害。聽畫師說，是拿靛藍跟一種白泥巴，用火慢慢烘出來的。",
+              "pos": "left"
+            },
+            {
+              "t": "say",
+              "who": "karinSelf",
+              "text": "顏料裝在海螺殼裡。海螺殼耶！",
+              "pos": "left"
+            },
+            {
+              "t": "say",
+              "who": "lecturePlayer",
+              "text": "嗯嗯。",
+              "pos": "right"
+            },
+            {
+              "t": "map",
+              "map": "lectureTrees",
+              "caption": "樹：一叢葉子壓著一叢葉子"
+            },
+            {
+              "t": "say",
+              "who": "karinSelf",
+              "text": "樹也是平平地塗，不打陰影。一叢壓一叢，顏色反而更亮。",
+              "pos": "left"
+            },
+            {
+              "t": "say",
+              "who": "karinSelf",
+              "text": "故事時間！這裡的可可豆可以當錢用。",
+              "pos": "left"
+            },
+            {
+              "t": "say",
+              "who": "karinSelf",
+              "text": "有人拿它買東西，也有人嘴饞，把錢煮成熱飲喝掉。",
+              "pos": "left"
+            },
+            {
+              "t": "say",
+              "who": "lecturePlayer",
+              "text": "把薪水喝掉。我懂。",
+              "pos": "right"
+            },
+            {
+              "t": "say",
+              "who": "karinSelf",
+              "text": "對吧！……你剛剛是不是有回我話？",
+              "pos": "left"
+            },
+            {
+              "t": "say",
+              "who": "lecturePlayer",
+              "text": "偶爾有在聽。",
+              "pos": "right"
+            },
+            {
+              "t": "say",
+              "who": "karinSelf",
+              "text": "那我還要講新蓋的那三間屋子！牆上全要畫，畫師說要一間接一間看。",
+              "pos": "left"
+            },
+            {
+              "t": "say",
+              "who": "karinSelf",
+              "text": "第一間是大人們的聚會，穿白披風的站了一整排，下面樂師跟舞者熱鬧得很。",
+              "pos": "left"
+            },
+            {
+              "t": "narr",
+              "text": "他沒有打斷，順手把腳邊的水壺往她那邊推了推。"
+            },
+            {
+              "t": "say",
+              "who": "karinSelf",
+              "text": "超漂亮的搭啦！",
+              "pos": "left"
+            },
+            {
+              "t": "narr",
+              "text": "她講完最後一句，自己喘了好一會兒。葉子落地，鳥又叫了起來。"
+            },
+            {
+              "t": "hide",
+              "who": "all"
+            },
+            {
+              "t": "show",
+              "who": "commander",
+              "pos": "left"
+            },
+            {
+              "t": "show",
+              "who": "messenger",
+              "pos": "right"
+            },
+            {
+              "t": "say",
+              "text": "隊長，我早上跑過一趟。南邊那條大路踩得很實，好走。",
+              "who": "messenger"
+            },
+            {
+              "t": "say",
+              "text": "北邊的小徑，我只走到入口。再進去二十步就看不到天，我沒敢走到底。",
+              "who": "messenger"
+            },
+            {
+              "t": "say",
+              "text": "沒走到底沒關係。沒看到就說沒看到，不要猜一個好聽的給我。",
+              "who": "commander"
+            },
+            {
+              "t": "say",
+              "text": "是。我只是怕你們說我偷懶。",
+              "who": "messenger"
+            },
+            {
+              "t": "say",
+              "text": "敢說自己沒看到的，不叫偷懶。",
+              "who": "commander"
+            },
+            {
+              "t": "hide",
+              "who": "messenger"
+            },
+            {
+              "t": "show",
+              "who": "karin",
+              "pos": "right"
+            },
+            {
+              "t": "say",
+              "text": "指揮，剛才那句，我在札記上寫成「北邊小徑，只看到入口」。不會寫成「北邊沒事」。",
+              "who": "karin"
+            },
+            {
+              "t": "say",
+              "text": "之後每一封回報，我都會問兩件事：什麼時候看到的？在哪裡看到的？沒人去看過的地方，我就寫「還不知道」。",
+              "who": "karin"
+            },
+            {
+              "t": "say",
+              "text": "隊長要的事，我再說一次。空地上我們的人要比對方多，而且撐滿六分鐘。中間只要打成一團，或是人變少了，就得從頭算。",
+              "who": "karin"
+            },
+            {
+              "t": "say",
+              "text": "對方要是先撐滿六分鐘，或是我們的人全倒了，就是我們輸。過了二十五分鐘還沒有哪邊撐到，就各自收兵。",
+              "who": "karin"
+            },
+            {
+              "t": "say",
+              "text": "傳令跑一趟要時間。看到消息，先想想那是多久以前的事。好了，走吧。",
+              "who": "commander"
+            },
+            {
+              "t": "end"
+            }
+          ]
+        }
+      }
+    },
+    "win": {
+      "title": "空地的路通了",
+      "style": "ancient-japan",
+      "start": "main",
+      "characters": {
+        "karin": {
+          "name": "札記書記 伊希 (夏凜)",
+          "glyph": "伊",
+          "color": "#206063",
+          "img": "karin"
+        },
+        "commander": {
+          "name": "林緣隊長",
+          "glyph": "隊",
+          "color": "#8b382a",
+          "img": "commander"
+        },
+        "messenger": {
+          "name": "林間傳令",
+          "glyph": "報",
+          "color": "#5f4a24",
+          "img": "messenger"
+        }
+      },
+      "images": {
+        "karin": "scenarios/bonampak/portraits/karin.webp",
+        "commander": "scenarios/bonampak/portraits/commander.webp",
+        "messenger": "scenarios/bonampak/portraits/messenger.webp",
+        "forest": "scenarios/bonampak/art/forest.webp"
+      },
+      "scenes": {
+        "main": {
+          "steps": [
+            {
+              "t": "bg",
+              "img": "forest"
+            },
+            {
+              "t": "show",
+              "who": "messenger",
+              "pos": "right"
+            },
+            {
+              "t": "show",
+              "who": "karin",
+              "pos": "left"
+            },
+            {
+              "t": "say",
+              "text": "空地是我們的了！回林邊的人可以直接走過去，不用再繞臺地那一圈。",
+              "who": "messenger"
+            },
+            {
+              "t": "say",
+              "text": "我寫「空地拿下了」。整片林子安不安全是另一件事，我們還不知道。",
+              "who": "karin"
+            },
+            {
+              "t": "say",
+              "text": "隊長問兩隊現在停在哪裡，我去跟他說。",
+              "who": "messenger"
+            },
+            {
+              "t": "say",
+              "text": "去吧。回來喝口水，陪我把今天的回報從頭排一次，看哪一封幫得最多。",
+              "who": "karin"
+            },
+            {
+              "t": "say",
+              "text": "新樓的畫師要是跑來打聽，我就照札記講。他牆上要怎麼畫是他的事，我這一份不添油加醋。",
+              "who": "karin"
+            },
+            {
+              "t": "end"
+            }
+          ]
+        }
+      }
+    },
+    "lose": {
+      "title": "回不到空地",
+      "style": "ancient-japan",
+      "start": "main",
+      "characters": {
+        "karin": {
+          "name": "札記書記 伊希 (夏凜)",
+          "glyph": "伊",
+          "color": "#206063",
+          "img": "karin"
+        },
+        "commander": {
+          "name": "林緣隊長",
+          "glyph": "隊",
+          "color": "#8b382a",
+          "img": "commander"
+        },
+        "messenger": {
+          "name": "林間傳令",
+          "glyph": "報",
+          "color": "#5f4a24",
+          "img": "messenger"
+        }
+      },
+      "images": {
+        "karin": "scenarios/bonampak/portraits/karin.webp",
+        "commander": "scenarios/bonampak/portraits/commander.webp",
+        "messenger": "scenarios/bonampak/portraits/messenger.webp",
+        "forest": "scenarios/bonampak/art/forest.webp"
+      },
+      "scenes": {
+        "main": {
+          "steps": [
+            {
+              "t": "bg",
+              "img": "forest"
+            },
+            {
+              "t": "show",
+              "who": "karin",
+              "pos": "center"
+            },
+            {
+              "t": "say",
+              "text": "空地沒守住。先別急著怪最後那一道命令。",
+              "who": "karin"
+            },
+            {
+              "t": "say",
+              "text": "我想把兩樣東西擺在一起看：圖上標的位置，還有消息送到的時間。",
+              "who": "karin"
+            },
+            {
+              "t": "say",
+              "text": "如果是看漏了，下次就多派一雙眼睛。如果是消息到得太晚，下令就得往前多想一步。",
+              "who": "karin"
+            },
+            {
+              "t": "say",
+              "text": "札記照寫。輸的日子要是不寫，下回就會在同一個地方再吃一次虧。",
+              "who": "karin"
+            },
+            {
+              "t": "end"
+            }
+          ]
+        }
+      }
+    },
+    "draw": {
+      "title": "林間尚未定下",
+      "style": "ancient-japan",
+      "start": "main",
+      "characters": {
+        "karin": {
+          "name": "札記書記 伊希 (夏凜)",
+          "glyph": "伊",
+          "color": "#206063",
+          "img": "karin"
+        },
+        "commander": {
+          "name": "林緣隊長",
+          "glyph": "隊",
+          "color": "#8b382a",
+          "img": "commander"
+        },
+        "messenger": {
+          "name": "林間傳令",
+          "glyph": "報",
+          "color": "#5f4a24",
+          "img": "messenger"
+        }
+      },
+      "images": {
+        "karin": "scenarios/bonampak/portraits/karin.webp",
+        "commander": "scenarios/bonampak/portraits/commander.webp",
+        "messenger": "scenarios/bonampak/portraits/messenger.webp",
+        "forest": "scenarios/bonampak/art/forest.webp"
+      },
+      "scenes": {
+        "main": {
+          "steps": [
+            {
+              "t": "bg",
+              "img": "forest"
+            },
+            {
+              "t": "show",
+              "who": "karin",
+              "pos": "center"
+            },
+            {
+              "t": "say",
+              "text": "太陽偏西了，兩邊都沒能把空地拿下來。我在札記上寫：各自收兵。",
+              "who": "karin"
+            },
+            {
+              "t": "say",
+              "text": "回頭找找看：有沒有哪一次快撐到了，又被打亂？那一段最值得再看。",
+              "who": "karin"
+            },
+            {
+              "t": "say",
+              "text": "明天要是還得走這一趟，先派哪一隊、走哪條路，你再想想。",
+              "who": "karin"
+            },
+            {
+              "t": "end"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "stages": [
+    {
+      "id": "briefing",
+      "type": "story",
+      "story": "briefing",
+      "next": "battle"
+    },
+    {
+      "id": "battle",
+      "type": "battle",
+      "battlefield": "clearing",
+      "onResult": {
+        "win": "win",
+        "lose": "lose",
+        "draw": "draw"
+      },
+      "fieldOptions": {
+        "mapArt": "scenarios/bonampak/art/battle-map-v2.webp",
+        "mapArtMode": "illustration",
+        "depthArt": {
+          "gloss": "mural",
+          "ground": "scenarios/bonampak/art/depth/ground.webp",
+          "height": "scenarios/bonampak/art/depth/height.webp",
+          "layers": [
+            {
+              "src": "scenarios/bonampak/art/depth/village.webp",
+              "depth": 0.25
+            },
+            {
+              "src": "scenarios/bonampak/art/depth/forest.webp",
+              "depth": 0.35
+            },
+            {
+              "src": "scenarios/bonampak/art/depth/hill.webp",
+              "depth": 0.6
+            }
+          ]
+        },
+        "moveHand": "scenarios/bonampak/art/karin-hand.webp",
+        "moveHandAnchor": [
+          0.9827,
+          0.0293
+        ],
+        "adjutantName": "札記書記 伊希 (夏凜)",
+        "portrait": "scenarios/bonampak/portraits/karin.webp",
+        "speed": 3,
+        "initialEnemyIntel": false,
+        "showObjective": true,
+        "talk": {
+          "briefing": [
+            "聚落那邊的路，跟林子裡的路，都在前面那塊空地接上。今天爭的就是它。",
+            "南邊那條大路踩得很實，好走。可是路上沒有遮的，誰都看得到你。",
+            "北邊的小徑，再進去二十步就看不到天。樹底下有沒有人，要走近了才知道。",
+            "空地正中間什麼都沒有。站在那裡看得遠，別人看你也一樣清楚。",
+            "臺地不高，可是要繞上一大圈。傳令每次提到那一圈，都先嘆一口氣。",
+            "我們兩隊，一隊一百七十人，一隊一百五十人。分開走看得多，合在一起打得動，你自己拿主意。",
+            "對面三隊，一隊都比我們的小。可是三隊要是湊在一塊，人就跟我們一樣多了。",
+            "傳令從北邊回來，腳上全是黑泥。他說林子裡的地是軟的，走起來比看起來慢。",
+            "隊長寧可多等一封回報，也不想讓人在林子裡摸黑撞上對面。",
+            "我的札記桌擺在石階旁邊。傳令一回來，第一件事就是找這張桌子。",
+            "空地上的草被踩得很平。像是常有人走，可是今天是誰踩的，我看不出來。",
+            "帳後偶爾傳來兩下鼓聲。等消息的時候有人敲幾下，心裡比較不悶。",
+            "空地要撐滿六分鐘才算拿下。撐到第五分鐘打成一團，還是得從頭算。",
+            "回報寫的是傳令看到的那一刻。送到我桌上的時候，那隊人可能早就走了。",
+            "別只盯著自己的兩隊。對面要是在空地撐滿六分鐘，我們就輸了。"
+          ],
+          "knowledge": [
+            "新樓有三間小房間，牆上全要畫。畫師說這是一整套，要一間接一間看。",
+            "第一間畫的是大人們的聚會。穿白披風的貴族站了一整排，樂師跟舞者在下面熱鬧。",
+            "畫師說第二間要畫打仗。高高的台階上，大人穿著豹皮背心，手拿長矛，腳邊坐著俘虜。",
+            "第三間要畫慶典。畫師說，舞者要站在台階上，背上插著長長的羽毛。",
+            "打仗抓到活的人，比殺掉他更有面子。所以老兵常說：眼睛要看人，不要只顧著砍。",
+            "矛頭多半是燧石或黑曜石做的。黑曜石很利，可是也脆，磕到盾牌就崩一角。",
+            "有人拿藤蓆編的盾，有人拿蒙鹿皮的硬盾。有錢的戰士，身上還多一層厚棉甲。",
+            "黑曜石是從南邊很遠的高地運來的。一小片刀刃，不知道換過幾雙手才到這裡。",
+            "市場上，可可豆可以當錢用。有人拿它買東西，也有人嘴饞，把錢煮成熱飲喝掉。",
+            "鹽是要緊的東西。肉抹上鹽就能多放幾天，出門打仗的人都想多帶一點。",
+            "管這裡的是昌・穆萬大人。夫人是從亞什奇蘭嫁過來的，所以兩邊常有人走動。",
+            "畫師磨顏料，用海螺殼裝著。筆是細管子插一撮毛做的，粗的細的排成一排。",
+            "牆上那種藍很特別。聽畫師說，是拿靛藍和一種白泥巴，用火慢慢烘出來的。",
+            "畫牆之前要先抹一層灰泥。畫師用紅線打稿，再上色，最後用黑線收邊。"
+          ],
+          "asides": [
+            "畫師畫人，多半畫側面。臉朝哪邊，你一看就知道他在跟誰說話。",
+            "牆上的顏色一塊一塊平塗，外面勾一圈深色的線。房裡暗，這樣才看得清楚。",
+            "大人物的頭飾畫得比臉還大。畫師說，認人先認頭上那一叢。",
+            "在畫裡，站得越高的人越要緊。我被畫進去的話，大概在最下面那一階。",
+            "這張圖是我拜託畫師照畫牆的辦法畫的：平塗、勾邊、不打陰影。他嫌我催得急。",
+            "圖上的樹畫成一團一團的葉子。真要一棵一棵畫，畫師說他畫到老都畫不完。",
+            "兩邊的隊伍和探路的人，各畫一個記號。顏色分開，忙起來才不會看錯。",
+            "舊牆角常有一小塊一小塊剝下來的灰泥。這地方潮，什麼都放不久。",
+            "畫師替我畫過像，也是側面。他說這半邊臉比較好看，我沒追問另一半。",
+            "札記上那隻指路的手是我自己畫的。畫師看了說手指太長，我說長一點指得遠。"
+          ]
+        },
+        "battleIcons": "scenarios/bonampak/art/battle-icons.webp",
+        "pieces": "scenarios/bonampak/art/pieces.webp"
+      }
+    },
+    {
+      "id": "win",
+      "type": "story",
+      "story": "win",
+      "next": "end"
+    },
+    {
+      "id": "lose",
+      "type": "story",
+      "story": "lose",
+      "next": "end"
+    },
+    {
+      "id": "draw",
+      "type": "story",
+      "story": "draw",
+      "next": "end"
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "text": "博南帕克・林間空地 · 終"
+    }
+  ]
+}

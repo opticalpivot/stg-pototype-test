@@ -1,0 +1,26 @@
+{
+ "ground": "ground.webp",
+ "height": "height.webp",
+ "layers": [
+  {
+   "id": "forest",
+   "src": "forest.webp",
+   "depth": 0.35
+  },
+  {
+   "id": "hill",
+   "src": "hill.webp",
+   "depth": 0.6
+  },
+  {
+   "id": "village",
+   "src": "village.webp",
+   "depth": 0.25
+  }
+ ],
+ "groundColour": [
+  0.878,
+  0.702,
+  0.49
+ ]
+}

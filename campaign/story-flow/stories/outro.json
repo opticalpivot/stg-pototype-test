@@ -1,0 +1,446 @@
+{
+ "title": "尾聲・桌上的兩樣東西",
+ "style": "classic",
+ "start": "main",
+ "characters": {
+  "karin": {
+   "name": "夏凜",
+   "color": "#7a4b37",
+   "img": "karin"
+  },
+  "karinJP": {
+   "name": "夏凜",
+   "color": "#7a4b37",
+   "img": "karinJP"
+  },
+  "player": {
+   "name": "宙",
+   "color": "#344b59",
+   "img": "playerHome",
+   "faces": {
+    "neutral": "playerHome",
+    "puzzled": "playerHomePuzzled"
+   }
+  },
+  "playerMaya": {
+   "name": "宙",
+   "color": "#344b59",
+   "img": "playerMaya"
+  }
+ },
+ "images": {
+  "karin": "../../scenarios/bonampak/portraits/karin.webp",
+  "karinJP": "../art/portraits/karin-nagakute.webp",
+  "forest": "../../scenarios/bonampak/art/forest.webp",
+  "plaza": "../../scenarios/bonampak/art/plaza.webp",
+  "pavilion": "../../scenarios/nagakute/art/survey-pavilion.webp",
+  "player": "../art/portraits/player.webp",
+  "playerPuzzled": "../art/portraits/player-puzzled.webp",
+  "playerMaya": "../art/portraits/player-bonampak.webp",
+  "bedroomRain": "../art/backgrounds/bedroom-rain.webp",
+  "souvenirs": "../art/backgrounds/souvenirs.webp",
+  "rainStreet": "../art/backgrounds/rain-street.webp",
+  "playerHome": "../art/portraits/player-home.webp",
+  "playerHomePuzzled": "../art/portraits/player-home-puzzled.webp"
+ },
+ "scenes": {
+  "main": {
+   "name": "尾聲・桌上的兩樣東西",
+   "steps": [
+    {
+     "t": "bg",
+     "img": "plaza"
+    },
+    {
+     "t": "show",
+     "who": "karin",
+     "pos": "center"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "指揮，各隊都回到林子邊了。",
+     "pos": "center"
+    },
+    {
+     "t": "narr",
+     "text": "太陽落到樹頂後面。話剛說完，四周就安靜下來了。"
+    },
+    {
+     "t": "narr",
+     "text": "停在半空的鳥、舉到一半的手。他已經不會嚇到了。"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "辛苦了。來，坐。",
+     "pos": "center"
+    },
+    {
+     "t": "narr",
+     "text": "兩個人在石階上坐下。地圖攤在中間。"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "這次找敵人的時候，你比上次沉得住氣。",
+     "pos": "center"
+    },
+    {
+     "t": "show",
+     "who": "karin",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "是嗎？我心裡很急。",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "急是正常的。急的時候還能想一下「這消息是多久以前的」，就很好了。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "妳怎麼都不罵人？",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "罵你做什麼？",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "一般教人做事的，都會來一句「我不是早就跟你講過了嗎」。",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "你上班很辛苦喔。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "普通辛苦。",
+     "pos": "left"
+    },
+    {
+     "t": "narr",
+     "text": "夏凜笑了一下，從石階旁邊撿起一塊東西。"
+    },
+    {
+     "t": "narr",
+     "text": "是一小塊剝落的牆面，上面還留著那種很亮的藍色。"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "你看。這麼小一塊，顏色還是這麼好看。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "畫的人早就不在了，這個藍還在跟你打招呼。很厲害吧。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "妳真的很喜歡這些。",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "喜歡啊。看一個地方怎麼畫人，大概就知道他們在意什麼。",
+     "pos": "right"
+    },
+    {
+     "t": "choice",
+     "options": [
+      {
+       "text": "「那妳在意什麼？」",
+       "goto": "pick1_1"
+      },
+      {
+       "text": "「下次是什麼畫風？」",
+       "goto": "pick1_2"
+      }
+     ]
+    }
+   ]
+  },
+  "pick1_1": {
+   "name": "「那妳在意什麼？」",
+   "steps": [
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "那妳呢？妳在意什麼？",
+     "pos": "left"
+    },
+    {
+     "t": "narr",
+     "text": "夏凜想了很久。"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "……現在的話，是你下次還會不會好好看軍報。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "好無聊的答案。",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "很重要的答案。",
+     "pos": "right"
+    },
+    {
+     "t": "goto",
+     "scene": "after1"
+    }
+   ]
+  },
+  "pick1_2": {
+   "name": "「下次是什麼畫風？」",
+   "steps": [
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "下次又是什麼畫風？",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "這個可以期待一下。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "先告訴我，我做心理準備。",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "不行。看你嚇一跳很好玩。",
+     "pos": "right"
+    },
+    {
+     "t": "goto",
+     "scene": "after1"
+    }
+   ]
+  },
+  "after1": {
+   "name": "尾聲・桌上的兩樣東西・2",
+   "steps": [
+    {
+     "t": "narr",
+     "text": "風吹過來，樹葉沙沙響了一下。整片林子裡，只有這裡在動。"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "欸，你白天都在做什麼？",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "上班。開會、回信、等別人回信。",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "一直在等？",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "大部分時間。所以「消息是舊的」這件事，我還滿能懂的。回信寄到的時候，對方的想法常常又變了。",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "喔——那你怎麼辦？",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "先問清楚他是什麼時候寫的。",
+     "pos": "left"
+    },
+    {
+     "t": "narr",
+     "text": "夏凜看了他好一會兒，低頭在紙角寫了幾個字。"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "妳寫什麼？",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "工作紀錄。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "寫我？",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "寫你很會等。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "這算稱讚嗎？",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "算喔。很大的那種。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "好了，差不多該醒了。",
+     "pos": "right"
+    },
+    {
+     "t": "narr",
+     "text": "她把那塊藍色的碎片放進他手心。"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "又帶回去？我抽屜要變博物館了。",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "那很好啊。記得放在不會被太陽曬到的地方。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "重點是那個嗎？",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "下個月底見。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "……嗯。下個月見。",
+     "pos": "left"
+    },
+    {
+     "t": "narr",
+     "text": "說完他才發現，自己回答得很自然。"
+    },
+    {
+     "t": "hide",
+     "who": "all"
+    },
+    {
+     "t": "bg",
+     "img": "bedroomRain"
+    },
+    {
+     "t": "narr",
+     "text": "鬧鐘響了。窗外在下雨，新聞沒有騙人。"
+    },
+    {
+     "t": "narr",
+     "text": "右手打開，一小塊藍色。"
+    },
+    {
+     "t": "hide",
+     "who": "all"
+    },
+    {
+     "t": "bg",
+     "img": "souvenirs"
+    },
+    {
+     "t": "narr",
+     "text": "他拉開抽屜，把它放在銅錢旁邊。想了一下，又墊了一張面紙。"
+    },
+    {
+     "t": "bg",
+     "img": "bedroomRain"
+    },
+    {
+     "t": "say",
+     "who": "player",
+     "text": "抽屜快不夠放了。",
+     "pos": "center",
+     "face": "puzzled"
+    },
+    {
+     "t": "narr",
+     "text": "嘴上這麼說，他還是看了好一會兒。"
+    },
+    {
+     "t": "narr",
+     "text": "出門前，他在月曆的月底那一格，畫了一個小小的圈。"
+    },
+    {
+     "t": "hide",
+     "who": "all"
+    },
+    {
+     "t": "bg",
+     "img": "rainStreet"
+    },
+    {
+     "t": "narr",
+     "text": "然後撐開傘，趕公車去了。"
+    },
+    {
+     "t": "end",
+     "text": ""
+    }
+   ]
+  }
+ }
+}

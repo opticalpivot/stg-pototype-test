@@ -1,0 +1,29 @@
+/* Original Bayeux-inspired artwork, scoped to Hastings only. */
+body[data-campaign-theme="hastings"]{--panel:#f2dfbf;--gold:#78392a;--linen:url("linen.webp");background:#d8ba8a;color:#382c20;font-family:"Noto Serif TC",Georgia,serif}
+body[data-campaign-theme="hastings"] :is(#clock,#feed,#reports,#sheet,#command-dock,#cmdbar,#rail,#adjbox,#dlg,#strip,#bubble,#end-card,#replay-top,#replay-side,#replay-events,#desktop-tools,#mission-status,#hint-text,#landmark-tooltip,.avg-box,.karin-script){
+ background:#ebd3ab var(--linen) center/380px auto!important;color:#382c20!important;border:1px solid #8d583b!important;border-radius:2px!important;box-shadow:none!important;text-shadow:none!important
+}
+body[data-campaign-theme="hastings"] :is(#feed,#reports,#sheet,#adjbox,#replay-events,.avg-box,.karin-script){border-top:4px double #7d3929!important;}
+body[data-campaign-theme="hastings"] :is(#stage-name,#adj-name,#adj-text,#dlg-name,#dlg-text,#dlg-meta,#dlg-nav,#sheet small,#sheet p,#sheet summary,#sheet h3,#log p,.order-row strong,.empty,#replay-time,#replay-scouts,#end-text,#mission-status,#cmdbar .cap,#cmdbar .route-caption,#cmdbar .route-cap,#desktop-help,.rep-t,.rep-b,.cap,.avg-text,.karin-speech){color:#382c20!important;text-shadow:none!important}
+body[data-campaign-theme="hastings"] :is(button:not(:where(#advance[data-reminder="gold"])),.file-button,.chip,.avg-btn,.avg-choice){background:#f4e5ca var(--linen) center/380px auto!important;color:#3c2920!important;border:1px solid #8d583b!important;border-radius:2px!important;box-shadow:none!important;text-shadow:none!important}
+body[data-campaign-theme="hastings"] :is(button.primary:not(:where(#advance[data-reminder="gold"])),button.active:not(:where(#advance[data-reminder="gold"])),.chip.active,#start-replay,#rep-toggle,#pause-pill[data-phase="running"],.avg-choice:hover){background:#25475e!important;color:#fff2d7!important;border-color:#25475e!important}
+body[data-campaign-theme="hastings"] :is(#phase,#pause-pill[data-phase="paused"],.avg-name){background:#78392a!important;color:#fff2d7!important}
+body[data-campaign-theme="hastings"] .chip :is(.cm,.ci,.cn){color:inherit!important;opacity:1}
+body[data-campaign-theme="hastings"] .rep{background:#f6e8cb!important;color:#382c20!important;border-left-color:#25475e!important}
+body[data-campaign-theme="hastings"] .rep.urgent{border-left-color:#78392a!important}
+body[data-campaign-theme="hastings"] #bubble::after{background:#f2dfbf;border-color:#8d583b}
+body[data-campaign-theme="hastings"] #adj-pt{background-color:transparent!important;background-size:contain!important;background-repeat:no-repeat!important;border-radius:0!important;box-shadow:none!important}
+body[data-campaign-theme="hastings"] #karin-launch .karin-caption{background:#78392a!important;color:#fff2d7!important}
+body[data-campaign-theme="hastings"] button:focus-visible{outline:3px solid #78392a!important}
+
+/* Linen across the story shell and all battle sub-panels. Keep the full-screen replay transparent. */
+body[data-campaign-theme="hastings"] :is(header,dialog,.avg-card,.avg-panel,.avg-map-cap,.finish){background:#ebd3ab var(--linen) center/380px auto!important;color:#382c20!important;border-color:#8d583b!important}
+body[data-campaign-theme="hastings"] :is(header,.avg-box,.karin-script,#replay-top){border-block-start:4px double #78392a!important}
+body[data-campaign-theme="hastings"] .avg-bg{filter:none!important}
+body[data-campaign-theme="hastings"] .avg .avg-ch img{border:none!important;box-shadow:none!important;filter:none!important}
+body[data-campaign-theme="hastings"] :is(.avg-text,.avg-prompt,.karin-name,.karin-cue,.karin-speech,#reports::before,.rep-t,.rep-b){color:#382c20!important}
+body[data-campaign-theme="hastings"] :is(.avg-choices,.karin-choices){background:#ebd3abdd!important}
+body[data-campaign-theme="hastings"] :is(.karin-choices button:hover,.avg-choices button:hover){background:#25475e!important;color:#fff2d7!important}
+body[data-campaign-theme="hastings"] :is(#replay-bar,.avg-stage){background-color:transparent!important}
+body[data-campaign-theme="hastings"] #karin-avg [data-status]{color:#fff3dc!important;background:#25475e!important;border-color:#25475e!important}
+body[data-campaign-theme="hastings"] #karin-avg[data-paused=true] [data-status]{color:#fff3dc!important;background:#78392a!important;border-color:#78392a!important}

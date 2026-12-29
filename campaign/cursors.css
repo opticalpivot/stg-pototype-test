@@ -1,0 +1,36 @@
+/* Scenario mouse cursors. Only desktop pointing devices and recognized scenarios. */
+@media (any-hover:hover) and (any-pointer:fine) {
+  body[data-scenario-cursor="nagakute"] {
+    --scenario-cursor:url("scenarios/nagakute/art/ui/cursor.png?v=selected1") 2 2, default;
+    --scenario-pointer:url("scenarios/nagakute/art/ui/cursor-point.png?v=selected1") 2 2, pointer;
+  }
+  body[data-scenario-cursor="kawanakajima"] {
+    --scenario-cursor:url("scenarios/kawanakajima/art/ui/cursor.png?v=selected1") 2 2, default;
+    --scenario-pointer:url("scenarios/kawanakajima/art/ui/cursor-point.png?v=selected1") 2 2, pointer;
+  }
+  body[data-scenario-cursor="sudomer-1420"] {
+    --scenario-cursor:url("scenarios/sudomer-1420/art/ui/cursor.png?v=selected1") 2 2, default;
+    --scenario-pointer:url("scenarios/sudomer-1420/art/ui/cursor-point.png?v=selected1") 2 2, pointer;
+  }
+  body[data-scenario-cursor="bonampak"] {
+    --scenario-cursor:url("scenarios/bonampak/art/ui/cursor.png?v=selected1") 2 2, default;
+    --scenario-pointer:url("scenarios/bonampak/art/ui/cursor-point.png?v=selected1") 2 2, pointer;
+  }
+  body[data-scenario-cursor="hastings"] {
+    --scenario-cursor:url("scenarios/hastings/art/ui/cursor.png?v=selected1") 2 2, default;
+    --scenario-pointer:url("scenarios/hastings/art/ui/cursor-point.png?v=selected1") 2 2, pointer;
+  }
+  body[data-scenario-cursor="manzikert-1071"] {
+    --scenario-cursor:url("scenarios/manzikert-1071/art/ui/cursor.png?v=selected1") 2 2, default;
+    --scenario-pointer:url("scenarios/manzikert-1071/art/ui/cursor-point.png?v=selected1") 2 2, pointer;
+  }
+  body[data-scenario-cursor="diaoyucheng-1259"] {
+    --scenario-cursor:url("scenarios/diaoyucheng-1259/art/ui/cursor.png?v=selected1") 2 2, default;
+    --scenario-pointer:url("scenarios/diaoyucheng-1259/art/ui/cursor-point.png?v=selected1") 2 2, pointer;
+  }
+  body[data-scenario-cursor] {cursor:var(--scenario-cursor,default)}
+  body[data-scenario-cursor] :is(button, a[href], summary, .file-button, .card, .rep, .dlg-main, #adjbox, .avg-box, .avg-choice, .avg-mark.pick, [role=button], [role=checkbox]):not(:disabled,[aria-disabled="true"]):not(:where(#karin-avg,#karin-avg *)) {cursor:var(--scenario-pointer,pointer)}
+  body[data-scenario-cursor]:not([data-map-zoomed]):not([data-map-dragging]):not([data-replay="1"]) #map {cursor:var(--scenario-pointer,pointer)}
+  body[data-scenario-cursor] :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,[contenteditable=true]) {cursor:text}
+  body[data-scenario-cursor] #karin-avg {cursor:auto}
+}

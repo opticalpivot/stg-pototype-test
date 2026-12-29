@@ -1,0 +1,78 @@
+/* 16:9 framing makes the lamp coordinates coincide with the approved raster at any landscape size. */
+.title-page{height:100%;min-height:100%;display:grid;place-items:center;background:#16140f;overflow:hidden}
+.title-stage{position:relative;isolation:isolate;width:min(100vw,177.777778vh);aspect-ratio:16/9;container-type:inline-size;overflow:hidden;background:var(--title-surface,#201c16);}
+.title-art{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.title-background{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:fill}
+.title-lamp-light,.title-smoke,.title-flame{position:absolute;pointer-events:none;visibility:hidden}
+.title-art[data-loaded="1"] :is(.title-lamp-light,.title-smoke,.title-flame){visibility:visible}
+.title-lamp-light{left:var(--title-glow-x,21%);top:var(--title-glow-y,37%);width:var(--title-glow-w,43%);height:var(--title-glow-h,44%);background:radial-gradient(ellipse at 51% 42%,rgba(255,165,60,.59),rgba(231,127,35,.25) 39%,transparent 72%);mix-blend-mode:screen;opacity:.46;transform-origin:51% 42%;animation:title-lamp-glow 4s ease-in-out infinite}
+.title-flame{left:var(--title-wick-x,42.95%);top:var(--title-flame-y,46.1%);width:var(--title-flame-w,1.45%);height:var(--title-flame-h,7.2%);object-fit:fill;transform-origin:50% 95%;transform:translateX(-50%);animation:title-flame-dance 2.8s ease-in-out infinite;filter:drop-shadow(0 0 .3cqw #ffac4277)}
+.title-smoke{left:var(--title-wick-x,42.95%);top:var(--title-smoke-y,30.9%);width:var(--title-smoke-w,4.7%);height:var(--title-smoke-h,16.7%);background-position:center bottom;background-size:contain;background-repeat:no-repeat;opacity:.22;transform-origin:50% 94%;mix-blend-mode:normal;filter:brightness(1.07) contrast(1.1);animation:title-smoke-rise 5.6s linear infinite}
+.title-smoke-two{animation-delay:-2.8s;animation-duration:6.3s}
+@keyframes title-flame-dance{0%,100%{transform:translateX(-50%) rotate(-1deg) scale(.98,1)}18%{transform:translateX(-50%) rotate(5deg) scale(.94,.9)}36%{transform:translateX(-50%) rotate(-6deg) scale(1.08,1.04)}55%{transform:translateX(-50%) rotate(2deg) scale(.94,.94)}72%{transform:translateX(-50%) rotate(-3deg) scale(1.04,1.06)}88%{transform:translateX(-50%) rotate(4deg) scale(.98,.92)}}
+@keyframes title-lamp-glow{0%,100%{opacity:.63;transform:scale(1.015)}18%{opacity:.23;transform:scale(.95)}36%{opacity:.72;transform:scale(1.045)}58%{opacity:.32;transform:scale(.98)}79%{opacity:.66;transform:scale(1.03)}}
+@keyframes title-smoke-rise{0%{opacity:0;transform:translate(-50%,9%) scale(.43)}18%{opacity:.73;transform:translate(-46%,-12%) scale(.63)}49%{opacity:.61;transform:translate(-25%,-43%) rotate(8deg) scale(.88)}76%{opacity:.36;transform:translate(-4%,-76%) rotate(14deg) scale(1.06)}100%{opacity:0;transform:translate(16%,-108%) rotate(19deg) scale(1.2)}}
+.title-stage[data-motion="off"] :is(.title-flame,.title-lamp-light,.title-smoke){animation:none!important}
+.title-stage[data-motion="off"] .title-smoke{opacity:.18;transform:translate(-50%,-19%) scale(.65)}
+.title-stage[data-motion="off"] .title-smoke-two{display:none}
+.title-logo{position:absolute;top:15.55%;left:68%;width:18.65%;height:16.65%;margin:0;display:grid;place-items:center;font-size:6.3cqw;color:var(--title-ink,#f5e4bf);text-align:center;}
+.title-lettering{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 1px #120e08aa)}
+.title-controls{position:absolute;top:37.6%;left:63%;right:8.3%;height:35.6%;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:0}
+.title-controls button{position:relative;display:grid;place-items:center;border:0;border-radius:0;background:transparent!important;padding:0;color:var(--title-text,#d5ccba);font-size:clamp(16px,2.19cqw,44px);line-height:1.13;box-shadow:none;text-shadow:0 2px 2px #100e0a;transition:color .16s,opacity .16s}
+.title-controls button:is(.primary,:hover:not(:disabled),:focus-visible){color:var(--title-ink,#fae7c2);font-weight:700;filter:none}
+.title-controls button::before{content:"";position:absolute;left:12%;width:7%;height:2px;background:var(--title-accent,#c18b43);opacity:0;top:50%}
+.title-controls button:is(.primary,:hover:not(:disabled),:focus-visible)::before{opacity:.93}
+.title-controls:has(button:hover:not(.primary):not(:disabled),button:focus-visible:not(.primary)) button.primary:not(:hover):not(:focus-visible)::before{opacity:0}
+.title-controls button:disabled{opacity:.4;cursor:default}
+.title-controls button:focus-visible{outline:1px solid #d2a66f;outline-offset:-3px}
+.title-footer{position:absolute;left:60%;right:5.3%;bottom:5.5%;display:grid;gap:.7cqw;text-align:center;font-size:clamp(11px,1.02cqw,19px);text-shadow:0 1px 2px #0c0b08}
+.title-footer small{font-size:inherit;color:#d6c7aa}
+.title-footer .title-notice{color:#ab9d84;font-size:.8em}
+@media(max-aspect-ratio:1/1){
+ .title-page{min-height:100%;height:auto;overflow:auto}
+ .title-stage{width:100%;height:100vh;min-height:560px;aspect-ratio:auto;container-type:inline-size}
+ .title-art{height:auto;bottom:auto;aspect-ratio:16/9}
+ .title-logo{top:32%;left:30%;width:40%;height:15%;font-size:12cqw}
+ .title-controls{top:49%;left:18%;right:18%;height:37%}
+ .title-controls button{font-size:clamp(19px,5cqw,32px)}
+ .title-footer{left:5%;right:5%;bottom:2%}
+}
+@media(max-height:320px) and (min-aspect-ratio:1/1){.title-controls button{font-size:clamp(12px,2.0cqw,22px)}.title-footer{font-size:9px}}
+
+/* Both secondary menus use the selected title scene, with a readable right-side surface.
+   The form's rows, controls and storage are unchanged. */
+.title-substage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 39%,#100e0a46 55%,#100e0abb 100%);z-index:1}
+.title-subpanel{position:absolute;z-index:2;top:7%;bottom:7%;left:56%;right:4%;display:flex;flex-direction:column;justify-content:center;align-items:stretch;text-align:center;overflow:auto;padding:1.4cqw 1.2cqw;color:var(--title-ink,#f5e4bf);text-shadow:0 1px 2px #100e0a;background:transparent;font-size:clamp(13px,1.27cqw,23px)}
+.title-subheading{flex:none;margin:0 0 1.3cqw;font-size:clamp(24px,3.15cqw,56px);font-weight:500;color:inherit}
+.title-subpanel .settings{width:100%;margin:0;gap:.13cqw;flex:none}
+.title-subpanel .settings label{min-height:0;gap:.7cqw;padding:.45cqw .35cqw;border-color:color-mix(in srgb,var(--title-ink,#f5e4bf) 20%,transparent);line-height:1.35}
+.title-subpanel .settings select{max-width:50%;font-size:inherit;background:color-mix(in srgb,var(--title-surface,#201c16) 88%,transparent);border:1px solid color-mix(in srgb,var(--title-accent,#c18b43) 35%,transparent);border-radius:2px;color:inherit;padding:.26cqw .45cqw}
+.title-subpanel input{accent-color:var(--title-accent,#c18b43)}
+.title-subpanel .actions{width:100%;margin:1.25cqw 0 0;gap:.4cqw}
+.title-subpanel button,.title-subpanel a.action{border:0;border-radius:0;background:transparent!important;color:var(--title-text,#d5ccba);text-shadow:inherit;box-shadow:none;padding:.55cqw .6cqw;text-decoration:none}
+.title-subpanel :is(button,a.action):is(:hover,:focus-visible){color:var(--title-ink,#f5e4bf);text-decoration:underline;text-underline-offset:.3em}
+.title-extras .title-subpanel{left:63%;right:8.3%;top:22%;bottom:18%}
+.title-extra-actions a.action{font-size:clamp(18px,2.19cqw,44px);padding:1.05cqw}
+.title-extras .title-subpanel>button{margin-top:2.3cqw}
+.title-options .title-subpanel{justify-content:safe center}
+@media(max-aspect-ratio:1/1){
+ .title-substage::after{background:linear-gradient(180deg,transparent 10%,var(--title-surface,#201c16) 46%)}
+ .title-substage .title-subpanel{top:25%;left:5%;right:5%;bottom:3%;padding:3cqw;justify-content:safe center;font-size:clamp(15px,4cqw,22px)}
+ .title-subheading{font-size:clamp(28px,7cqw,45px);margin-bottom:3cqw}
+ .title-subpanel .settings label{padding:1.5cqw .6cqw}
+ .title-subpanel .actions{margin-top:3cqw}
+ .title-subpanel button,.title-subpanel a.action{padding:2cqw}
+}
+@media(max-height:420px) and (min-aspect-ratio:1/1){
+ .title-subpanel{top:2%;bottom:2%;font-size:clamp(10px,1.5cqw,15px);padding:.6cqw;justify-content:safe center}
+ .title-subheading{font-size:clamp(20px,2.6cqw,30px);margin-bottom:.4cqw}
+ .title-subpanel .settings label{padding:.2cqw .25cqw}
+ .title-subpanel .actions{margin-top:.4cqw}
+}
+
+/* First-entry artwork uses the same reusable menu and true hard pixel effects. */
+.title-stage[data-theme="nagakute-first"] :is(.title-background,.title-lettering,.title-flame,.title-smoke){image-rendering:pixelated}
+.title-stage[data-theme="nagakute-first"] .title-flame{filter:none}
+/* Back and initialise share one row so the settings page keeps its height. */
+.title-subpanel .actions.title-settings-actions{display:flex;justify-content:center;width:100%;gap:8px}
+.title-subpanel input.title-name{width:min(14em,100%);box-sizing:border-box;margin:.6em auto;padding:.45em .6em;text-align:center;font:inherit;color:var(--title-ink,#f5e4bf);background:color-mix(in srgb,var(--title-surface,#201c16) 88%,transparent);border:1px solid var(--title-accent,#c18b43);border-radius:4px}

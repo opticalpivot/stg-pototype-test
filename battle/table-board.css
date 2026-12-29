@@ -1,0 +1,896 @@
+body[data-table-board][data-table-theme="nagakute"]{
+  --table-art-desk:url("../campaign/scenarios/nagakute/art/table/desk.webp");
+  --table-art-order:url("../campaign/scenarios/nagakute/art/table/order.webp");
+  --table-art-rolled-top:url("../campaign/scenarios/nagakute/art/table/rolled-top.webp");
+  --table-art-tag:url("../campaign/scenarios/nagakute/art/table/tag.webp");
+  --table-art-incense:url("../campaign/scenarios/nagakute/art/table/incense.webp?v=2");
+  --table-art-incense-ash:url("../campaign/scenarios/nagakute/art/table/incense-ash.webp");
+  --table-art-incense-stick:url("../campaign/scenarios/nagakute/art/table/incense-stick.webp");
+  --table-art-letters:url("../campaign/scenarios/nagakute/art/table/letters.webp");
+  --table-art-note-c:url("../campaign/scenarios/nagakute/art/table/note-c.webp");
+  --table-art-note-a:url("../campaign/scenarios/nagakute/art/table/note-a.webp");
+  --table-art-note-b:url("../campaign/scenarios/nagakute/art/table/note-b.webp");
+  --table-art-advance:url("../campaign/scenarios/nagakute/art/table/advance.webp");
+  --table-art-wait:url("../campaign/scenarios/nagakute/art/table/wait.webp");
+  --table-art-small:url("../campaign/scenarios/nagakute/art/table/small.webp");
+  --table-art-tray:url("../campaign/scenarios/nagakute/art/table/tray.webp");
+  --table-art-desk-clear:url("../campaign/scenarios/nagakute/art/table/desk-clear.webp");
+  --table-art-inkstone:url("../campaign/scenarios/nagakute/art/table/inkstone.webp");
+  --table-art-incense-ash-v2:url("../campaign/scenarios/nagakute/art/table/incense-ash-v2.webp");
+  --table-art-incense-stick-v2:url("../campaign/scenarios/nagakute/art/table/incense-stick-v2.webp");
+  --table-art-field-ground:url("../campaign/scenarios/nagakute/art/table/field-ground.webp");
+  --table-art-field-board:url("../campaign/scenarios/nagakute/art/table/field-board.webp");
+  --table-art-field-lamp:url("../campaign/scenarios/nagakute/art/table/field-lamp.webp");
+  --table-art-field-tea:url("../campaign/scenarios/nagakute/art/table/field-tea.webp");
+  --table-art-field-fan:url("../campaign/scenarios/nagakute/art/table/field-fan.webp");
+  --table-art-field-stone:url("../campaign/scenarios/nagakute/art/table/field-stone.webp");
+  --table-art-field-tray:url("../campaign/scenarios/nagakute/art/table/field-tray.webp");
+  --table-art-field-slat:url("../campaign/scenarios/nagakute/art/table/field-slat.webp");
+}
+body[data-table-board][data-table-theme="bonampak"]{
+  --table-art-desk:url("../campaign/scenarios/bonampak/art/table/field-board.webp");
+  --table-art-order:url("../campaign/scenarios/bonampak/art/table/order.webp");
+  --table-art-rolled-top:url("../campaign/scenarios/bonampak/art/table/rolled-top.webp");
+  --table-art-tag:url("../campaign/scenarios/bonampak/art/table/tag.webp");
+  --table-art-incense:url("../campaign/scenarios/bonampak/art/table/time-trough.webp");
+  --table-art-incense-ash:url("../campaign/scenarios/bonampak/art/table/time-dark.webp");
+  --table-art-incense-stick:url("../campaign/scenarios/bonampak/art/table/time-light.webp");
+  --table-art-letters:url("../campaign/scenarios/bonampak/art/table/letters.webp");
+  --table-art-note-c:url("../campaign/scenarios/bonampak/art/table/note-c.webp");
+  --table-art-note-a:url("../campaign/scenarios/bonampak/art/table/note-a.webp");
+  --table-art-note-b:url("../campaign/scenarios/bonampak/art/table/note-b.webp");
+  --table-art-advance:url("../campaign/scenarios/bonampak/art/table/advance.webp");
+  --table-art-wait:url("../campaign/scenarios/bonampak/art/table/field-slat.webp");
+  --table-art-small:url("../campaign/scenarios/bonampak/art/table/field-slat.webp");
+  --table-art-tray:url("../campaign/scenarios/bonampak/art/table/field-tray.webp");
+  --table-art-desk-clear:url("../campaign/scenarios/bonampak/art/table/field-board.webp");
+  --table-art-inkstone:url("../campaign/scenarios/bonampak/art/table/field-stone.webp");
+  --table-art-incense-ash-v2:url("../campaign/scenarios/bonampak/art/table/time-dark.webp");
+  --table-art-incense-stick-v2:url("../campaign/scenarios/bonampak/art/table/time-light.webp");
+  --table-art-field-ground:url("../campaign/scenarios/bonampak/art/table/field-ground.webp");
+  --table-art-field-board:url("../campaign/scenarios/bonampak/art/table/field-board.webp");
+  --table-art-field-lamp:url("../campaign/scenarios/bonampak/art/table/field-lamp.webp");
+  --table-art-field-tea:url("../campaign/scenarios/bonampak/art/table/field-tea.webp");
+  --table-art-field-fan:url("../campaign/scenarios/bonampak/art/table/field-fan.webp");
+  --table-art-field-stone:url("../campaign/scenarios/bonampak/art/table/field-stone.webp");
+  --table-art-field-tray:url("../campaign/scenarios/bonampak/art/table/field-tray.webp");
+  --table-art-field-slat:url("../campaign/scenarios/bonampak/art/table/field-slat.webp");
+}
+body[data-table-board][data-table-theme="kawanakajima"]{
+  --table-art-desk:url("../campaign/scenarios/kawanakajima/art/table/field-board.webp");
+  --table-art-order:url("../campaign/scenarios/kawanakajima/art/table/order.webp");
+  --table-art-rolled-top:url("../campaign/scenarios/kawanakajima/art/table/rolled-top.webp");
+  --table-art-tag:url("../campaign/scenarios/kawanakajima/art/table/tag.webp");
+  --table-art-incense:url("../campaign/scenarios/kawanakajima/art/table/time-trough.webp");
+  --table-art-incense-ash:url("../campaign/scenarios/kawanakajima/art/table/time-dark.webp");
+  --table-art-incense-stick:url("../campaign/scenarios/kawanakajima/art/table/time-light.webp");
+  --table-art-letters:url("../campaign/scenarios/kawanakajima/art/table/letters.webp");
+  --table-art-note-c:url("../campaign/scenarios/kawanakajima/art/table/note-c.webp");
+  --table-art-note-a:url("../campaign/scenarios/kawanakajima/art/table/note-a.webp");
+  --table-art-note-b:url("../campaign/scenarios/kawanakajima/art/table/note-b.webp");
+  --table-art-advance:url("../campaign/scenarios/kawanakajima/art/table/advance.webp");
+  --table-art-wait:url("../campaign/scenarios/kawanakajima/art/table/wait.webp");
+  --table-art-small:url("../campaign/scenarios/kawanakajima/art/table/small.webp");
+  --table-art-tray:url("../campaign/scenarios/kawanakajima/art/table/field-tray.webp");
+  --table-art-desk-clear:url("../campaign/scenarios/kawanakajima/art/table/field-board.webp");
+  --table-art-inkstone:url("../campaign/scenarios/kawanakajima/art/table/field-stone.webp");
+  --table-art-incense-ash-v2:url("../campaign/scenarios/kawanakajima/art/table/time-dark.webp");
+  --table-art-incense-stick-v2:url("../campaign/scenarios/kawanakajima/art/table/time-light.webp");
+  --table-art-field-ground:url("../campaign/scenarios/kawanakajima/art/table/field-ground.webp");
+  --table-art-field-board:url("../campaign/scenarios/kawanakajima/art/table/field-board.webp");
+  --table-art-field-lamp:url("../campaign/scenarios/kawanakajima/art/table/field-lamp.webp");
+  --table-art-field-tea:url("../campaign/scenarios/kawanakajima/art/table/field-tea.webp");
+  --table-art-field-fan:url("../campaign/scenarios/kawanakajima/art/table/field-fan.webp");
+  --table-art-field-stone:url("../campaign/scenarios/kawanakajima/art/table/field-stone.webp");
+  --table-art-field-tray:url("../campaign/scenarios/kawanakajima/art/table/field-tray.webp");
+  --table-art-field-slat:url("../campaign/scenarios/kawanakajima/art/table/field-slat.webp");
+}
+body[data-table-board][data-table-theme="sudomer-1420"]{
+  --table-art-desk:url("../campaign/scenarios/sudomer-1420/art/table/field-board.webp");
+  --table-art-order:url("../campaign/scenarios/sudomer-1420/art/table/order.webp");
+  --table-art-rolled-top:url("../campaign/scenarios/sudomer-1420/art/table/rolled-top.webp");
+  --table-art-tag:url("../campaign/scenarios/sudomer-1420/art/table/tag.webp");
+  --table-art-incense:url("../campaign/scenarios/sudomer-1420/art/table/time-trough.webp");
+  --table-art-incense-ash:url("../campaign/scenarios/sudomer-1420/art/table/time-dark.webp");
+  --table-art-incense-stick:url("../campaign/scenarios/sudomer-1420/art/table/time-light.webp");
+  --table-art-letters:url("../campaign/scenarios/sudomer-1420/art/table/letters.webp");
+  --table-art-note-c:url("../campaign/scenarios/sudomer-1420/art/table/note-c.webp");
+  --table-art-note-a:url("../campaign/scenarios/sudomer-1420/art/table/note-a.webp");
+  --table-art-note-b:url("../campaign/scenarios/sudomer-1420/art/table/note-b.webp");
+  --table-art-advance:url("../campaign/scenarios/sudomer-1420/art/table/advance.webp");
+  --table-art-wait:url("../campaign/scenarios/sudomer-1420/art/table/field-slat.webp");
+  --table-art-small:url("../campaign/scenarios/sudomer-1420/art/table/field-slat.webp");
+  --table-art-tray:url("../campaign/scenarios/sudomer-1420/art/table/field-tray.webp");
+  --table-art-desk-clear:url("../campaign/scenarios/sudomer-1420/art/table/field-board.webp");
+  --table-art-inkstone:url("../campaign/scenarios/sudomer-1420/art/table/field-stone.webp");
+  --table-art-incense-ash-v2:url("../campaign/scenarios/sudomer-1420/art/table/time-dark.webp");
+  --table-art-incense-stick-v2:url("../campaign/scenarios/sudomer-1420/art/table/time-light.webp");
+  --table-art-field-ground:url("../campaign/scenarios/sudomer-1420/art/table/field-ground.webp");
+  --table-art-field-board:url("../campaign/scenarios/sudomer-1420/art/table/field-board.webp");
+  --table-art-field-lamp:url("../campaign/scenarios/sudomer-1420/art/table/field-lamp.webp");
+  --table-art-field-tea:url("../campaign/scenarios/sudomer-1420/art/table/field-tea.webp");
+  --table-art-field-fan:url("../campaign/scenarios/sudomer-1420/art/table/field-fan.webp");
+  --table-art-field-stone:url("../campaign/scenarios/sudomer-1420/art/table/field-stone.webp");
+  --table-art-field-tray:url("../campaign/scenarios/sudomer-1420/art/table/field-tray.webp");
+  --table-art-field-slat:url("../campaign/scenarios/sudomer-1420/art/table/field-slat.webp");
+}
+body[data-table-board][data-table-theme="hastings"]{
+  --table-art-desk:url("../campaign/scenarios/hastings/art/table/field-board.webp");
+  --table-art-order:url("../campaign/scenarios/hastings/art/table/order.webp");
+  --table-art-rolled-top:url("../campaign/scenarios/hastings/art/table/rolled-top.webp");
+  --table-art-tag:url("../campaign/scenarios/hastings/art/table/tag.webp");
+  --table-art-incense:url("../campaign/scenarios/hastings/art/table/time-trough.webp");
+  --table-art-incense-ash:url("../campaign/scenarios/hastings/art/table/time-dark.webp");
+  --table-art-incense-stick:url("../campaign/scenarios/hastings/art/table/time-light.webp");
+  --table-art-letters:url("../campaign/scenarios/hastings/art/table/letters.webp");
+  --table-art-note-c:url("../campaign/scenarios/hastings/art/table/note-c.webp");
+  --table-art-note-a:url("../campaign/scenarios/hastings/art/table/note-a.webp");
+  --table-art-note-b:url("../campaign/scenarios/hastings/art/table/note-b.webp");
+  --table-art-advance:url("../campaign/scenarios/hastings/art/table/advance.webp");
+  --table-art-wait:url("../campaign/scenarios/hastings/art/table/field-slat.webp");
+  --table-art-small:url("../campaign/scenarios/hastings/art/table/field-slat.webp");
+  --table-art-tray:url("../campaign/scenarios/hastings/art/table/field-tray.webp");
+  --table-art-desk-clear:url("../campaign/scenarios/hastings/art/table/field-board.webp");
+  --table-art-inkstone:url("../campaign/scenarios/hastings/art/table/field-stone.webp");
+  --table-art-incense-ash-v2:url("../campaign/scenarios/hastings/art/table/time-dark.webp");
+  --table-art-incense-stick-v2:url("../campaign/scenarios/hastings/art/table/time-light.webp");
+  --table-art-field-ground:url("../campaign/scenarios/hastings/art/table/field-ground.webp");
+  --table-art-field-board:url("../campaign/scenarios/hastings/art/table/field-board.webp");
+  --table-art-field-lamp:url("../campaign/scenarios/hastings/art/table/field-lamp.webp");
+  --table-art-field-tea:url("../campaign/scenarios/hastings/art/table/field-tea.webp");
+  --table-art-field-fan:url("../campaign/scenarios/hastings/art/table/field-fan.webp");
+  --table-art-field-stone:url("../campaign/scenarios/hastings/art/table/field-stone.webp");
+  --table-art-field-tray:url("../campaign/scenarios/hastings/art/table/field-tray.webp");
+  --table-art-field-slat:url("../campaign/scenarios/hastings/art/table/field-slat.webp");
+}
+body[data-table-board][data-table-theme="manzikert-1071"]{
+  --table-art-desk:url("../campaign/scenarios/manzikert-1071/art/table/field-board.webp");
+  --table-art-order:url("../campaign/scenarios/manzikert-1071/art/table/order.webp");
+  --table-art-rolled-top:url("../campaign/scenarios/manzikert-1071/art/table/rolled-top.webp");
+  --table-art-tag:url("../campaign/scenarios/manzikert-1071/art/table/tag.webp");
+  --table-art-incense:url("../campaign/scenarios/manzikert-1071/art/table/time-trough.webp");
+  --table-art-incense-ash:url("../campaign/scenarios/manzikert-1071/art/table/time-dark.webp");
+  --table-art-incense-stick:url("../campaign/scenarios/manzikert-1071/art/table/time-light.webp");
+  --table-art-letters:url("../campaign/scenarios/manzikert-1071/art/table/letters.webp");
+  --table-art-note-c:url("../campaign/scenarios/manzikert-1071/art/table/note-c.webp");
+  --table-art-note-a:url("../campaign/scenarios/manzikert-1071/art/table/note-a.webp");
+  --table-art-note-b:url("../campaign/scenarios/manzikert-1071/art/table/note-b.webp");
+  --table-art-advance:url("../campaign/scenarios/manzikert-1071/art/table/advance.webp");
+  --table-art-wait:url("../campaign/scenarios/manzikert-1071/art/table/field-slat.webp");
+  --table-art-small:url("../campaign/scenarios/manzikert-1071/art/table/field-slat.webp");
+  --table-art-tray:url("../campaign/scenarios/manzikert-1071/art/table/field-tray.webp");
+  --table-art-desk-clear:url("../campaign/scenarios/manzikert-1071/art/table/field-board.webp");
+  --table-art-inkstone:url("../campaign/scenarios/manzikert-1071/art/table/field-stone.webp");
+  --table-art-incense-ash-v2:url("../campaign/scenarios/manzikert-1071/art/table/time-dark.webp");
+  --table-art-incense-stick-v2:url("../campaign/scenarios/manzikert-1071/art/table/time-light.webp");
+  --table-art-field-ground:url("../campaign/scenarios/manzikert-1071/art/table/field-ground.webp");
+  --table-art-field-board:url("../campaign/scenarios/manzikert-1071/art/table/field-board.webp");
+  --table-art-field-lamp:url("../campaign/scenarios/manzikert-1071/art/table/field-lamp.webp");
+  --table-art-field-tea:url("../campaign/scenarios/manzikert-1071/art/table/field-tea.webp");
+  --table-art-field-fan:url("../campaign/scenarios/manzikert-1071/art/table/field-fan.webp");
+  --table-art-field-stone:url("../campaign/scenarios/manzikert-1071/art/table/field-stone.webp");
+  --table-art-field-tray:url("../campaign/scenarios/manzikert-1071/art/table/field-tray.webp");
+  --table-art-field-slat:url("../campaign/scenarios/manzikert-1071/art/table/field-slat.webp");
+}
+body[data-table-board][data-table-theme="diaoyucheng-1259"]{
+  --table-art-desk:url("../campaign/scenarios/diaoyucheng-1259/art/table/field-board.webp");
+  --table-art-order:url("../campaign/scenarios/diaoyucheng-1259/art/table/order.webp");
+  --table-art-rolled-top:url("../campaign/scenarios/diaoyucheng-1259/art/table/rolled-top.webp");
+  --table-art-tag:url("../campaign/scenarios/diaoyucheng-1259/art/table/tag.webp");
+  --table-art-incense:url("../campaign/scenarios/diaoyucheng-1259/art/table/time-trough.webp");
+  --table-art-incense-ash:url("../campaign/scenarios/diaoyucheng-1259/art/table/time-dark.webp");
+  --table-art-incense-stick:url("../campaign/scenarios/diaoyucheng-1259/art/table/time-light.webp");
+  --table-art-letters:url("../campaign/scenarios/diaoyucheng-1259/art/table/letters.webp");
+  --table-art-note-c:url("../campaign/scenarios/diaoyucheng-1259/art/table/note-c.webp");
+  --table-art-note-a:url("../campaign/scenarios/diaoyucheng-1259/art/table/note-a.webp");
+  --table-art-note-b:url("../campaign/scenarios/diaoyucheng-1259/art/table/note-b.webp");
+  --table-art-advance:url("../campaign/scenarios/diaoyucheng-1259/art/table/advance.webp");
+  --table-art-wait:url("../campaign/scenarios/diaoyucheng-1259/art/table/field-slat.webp");
+  --table-art-small:url("../campaign/scenarios/diaoyucheng-1259/art/table/field-slat.webp");
+  --table-art-tray:url("../campaign/scenarios/diaoyucheng-1259/art/table/field-tray.webp");
+  --table-art-desk-clear:url("../campaign/scenarios/diaoyucheng-1259/art/table/field-board.webp");
+  --table-art-inkstone:url("../campaign/scenarios/diaoyucheng-1259/art/table/field-stone.webp");
+  --table-art-incense-ash-v2:url("../campaign/scenarios/diaoyucheng-1259/art/table/time-dark.webp");
+  --table-art-incense-stick-v2:url("../campaign/scenarios/diaoyucheng-1259/art/table/time-light.webp");
+  --table-art-field-ground:url("../campaign/scenarios/diaoyucheng-1259/art/table/field-ground.webp");
+  --table-art-field-board:url("../campaign/scenarios/diaoyucheng-1259/art/table/field-board.webp");
+  --table-art-field-lamp:url("../campaign/scenarios/diaoyucheng-1259/art/table/field-lamp.webp");
+  --table-art-field-tea:url("../campaign/scenarios/diaoyucheng-1259/art/table/field-tea.webp");
+  --table-art-field-fan:url("../campaign/scenarios/diaoyucheng-1259/art/table/field-fan.webp");
+  --table-art-field-stone:url("../campaign/scenarios/diaoyucheng-1259/art/table/field-stone.webp");
+  --table-art-field-tray:url("../campaign/scenarios/diaoyucheng-1259/art/table/field-tray.webp");
+  --table-art-field-slat:url("../campaign/scenarios/diaoyucheng-1259/art/table/field-slat.webp");
+}
+/* #35: shared physical tabletop for opted-in campaign themes only. */
+@font-face{font-family:"Table Noto Serif TC";src:url("../shared/assets/fonts/noto-serif-tc-500.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Table Noto Serif TC";src:url("../shared/assets/fonts/noto-serif-tc-700.woff2") format("woff2");font-weight:700;font-display:swap}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"]{--ti:#3c2a1e;--tl:#f4e4cb;--tr:#8c4030}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage{background:#403021 var(--table-art-desk) center/100% 100% no-repeat!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #map{background:transparent!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #info-left-surface,body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #battle-caption{display:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] :is(#clock,#reports,#command-dock,#feed,#clock button,#command-dock button,#feed button){font-family:"Table Noto Serif TC","Noto Serif TC",serif!important;letter-spacing:normal}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock{padding:8px 2px 0!important;gap:7px!important;background:none!important;overflow:visible}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#mission-status{order:1;position:relative!important;min-height:174px;padding:27px 17px 22px!important;margin:0 auto!important;width:calc(100% - 20px)!important;background:var(--table-art-order) center/100% 100% no-repeat!important;color:var(--ti)!important;font-size:14px!important;line-height:1.45!important;box-shadow:none!important;border:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#mission-status::before{content:var(--l10n-9,"")!important;display:block!important;color:#704531!important;font-size:20px!important;text-align:center;margin:0 0 10px!important;letter-spacing:.08em}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#mission-status .mission-row{font-size:14px!important;line-height:1.65!important;color:#392c22!important;margin:5px 0!important;padding-left:1.2em!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#mission-status .mission-row::before{color:#8b4d35;font-weight:700}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#mission-status .mission-row[data-state="done"]::before{color:#356345}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-folded="1"] #clock>#mission-status{min-height:119px!important;padding:46px 9px 3px!important;background:var(--table-art-rolled-top) center top/90% 59px no-repeat!important;display:flex;justify-content:center;gap:7px;align-items:flex-start}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-folded="1"] #clock>#mission-status::before{display:none!important;content:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-folded="1"] #clock>#mission-status .mission-row{display:flex;position:relative;flex:0 1 83px;height:76px!important;min-width:0;justify-content:center;align-items:flex-end;font-size:0!important;padding:38px 3px 9px!important;margin:0!important;background:var(--table-art-tag) center/100% 100% no-repeat!important;text-align:center!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-folded="1"] #clock>#mission-status .mission-row::before{left:0;right:0;top:27px;position:absolute;font-size:19px;line-height:1;text-align:center}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-folded="1"] #clock>#mission-status .mission-row::after{content:attr(data-table-label);font-size:12px;white-space:nowrap;color:#4d3827}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter]{order:2;position:relative!important;isolation:isolate;width:100%!important;height:78px!important;min-height:78px!important;padding:0!important;background:transparent var(--table-art-incense) center top/98% 52px no-repeat!important;border:0!important;box-shadow:none!important;text-align:center!important;overflow:visible}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter]::before,body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter]::after{position:absolute;display:block!important;content:""!important;width:81%;height:7px;top:23px;left:9.5%;right:auto;bottom:auto;background-size:auto 100%;background-repeat:repeat-x;background-color:transparent;pointer-events:none}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter]::before{background-image:var(--table-art-incense-ash);clip-path:inset(0 var(--compact-progress,100%) 0 0)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter]::after{background-image:var(--table-art-incense-stick);clip-path:inset(0 0 0 calc(100% - var(--compact-progress,100%)))}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter] .compact-time{position:absolute;left:0;right:0;bottom:0;padding:0!important;background:transparent!important;font-size:16px!important;color:var(--tl)!important;line-height:24px;text-shadow:0 1px 2px #23170f!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#info-report{order:3;position:relative!important;min-height:34px!important;width:100%!important;text-align:left!important;background:transparent!important;color:var(--tl)!important;border:none!important;box-shadow:none!important;font-size:18px!important;padding:6px 13px!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#info-report .themed-icon{display:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-info-open="0"] #clock>#info-report{height:143px!important;min-height:143px!important;padding:20px 28px!important;background:var(--table-art-letters) center/100% 100% no-repeat!important;color:#402b20!important;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:10px;line-height:1.28}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-info-open="0"] #clock>#info-report::after{content:attr(data-table-summary);font-size:14px;line-height:1.45;color:#4a3527;display:-webkit-box;width:100%;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-align:left;white-space:normal}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-info-open="0"] #clock>#info-report[data-urgent="1"]{color:#a33e2d!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed{background:transparent var(--table-art-note-c) center/100% 100% no-repeat!important;outline:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;color:var(--ti)!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports{background:transparent!important;outline:none!important;border:none!important;box-shadow:none!important;padding:29px 0 3px!important;overflow:hidden!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports #rep-list{height:100%!important;padding:0 6px 4px 1px!important;overflow-y:auto!important;scrollbar-color:#9b815c #4b3727;scrollbar-width:thin;gap:5px}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports .rep{display:block!important;flex:0 0 auto!important;min-height:60px!important;background:var(--table-art-note-a) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:10px 14px 11px!important;margin:0!important;color:#37271c!important;line-height:1.45!important;text-shadow:none!important;font-size:14px!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports .rep:nth-child(3n+2){background-image:var(--table-art-note-b)!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports .rep:nth-child(3n){background-image:var(--table-art-note-c)!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports .rep.urgent{border:0!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports .rep-t{display:block!important;color:#72634f!important;text-align:left!important;font-size:12px!important;line-height:1.25!important;white-space:normal!important;width:auto!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports .rep:first-child .rep-t{color:#9c4430!important;font-weight:700!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports .rep:first-child .rep-t::before{content:"● ";font-size:10px}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports .rep-b{display:block!important;white-space:pre-line!important;overflow-wrap:anywhere!important;color:#3c2d23!important;text-shadow:none!important;font-size:14px!important;line-height:1.5!important;margin-top:4px}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports .rep .kw{color:#9b402e!important;background:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports .rep:not(:first-child){opacity:.9}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #rep-toggle{right:5px!important;top:0!important;min-height:24px!important;color:#eee0c2!important;background:transparent!important;border:0!important;box-shadow:none!important;font-size:12px!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #rep-toggle .themed-icon{display:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock{background:transparent!important;border:none!important;outline:none!important;box-shadow:none!important;padding:2px 4px!important;gap:9px!important;overflow:auto!important;scrollbar-width:thin}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #desktop-tools{padding:0!important;gap:7px!important;grid-template-rows:auto auto auto!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #desktop-tools::before{display:none!important;content:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #desktop-tools #advance{grid-row:1!important;height:61px!important;min-height:61px!important;font-size:25px!important;color:#3c291b!important;background:var(--table-art-advance) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;text-shadow:none!important;font-weight:700!important;letter-spacing:.16em}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #desktop-tools #advance .themed-icon{display:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #desktop-tools #advance[data-state="running"]{background-image:var(--table-art-wait)!important;color:#f4e2c7!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #desktop-tools #advance[data-reminder="gold"]{outline:2px solid #e0bd68!important;outline-offset:-4px}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #desktop-tools #karin-launch{grid-row:2!important;background:var(--table-art-small) center/100% 100% no-repeat!important;height:68px!important;min-height:68px!important;border:none!important;box-shadow:none!important;color:#f5e6c9!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #desktop-tools #karin-launch .karin-caption{color:#f5e6c9!important;background:transparent!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #desktop-tools :is(#auto-scout,#gear){grid-row:3!important;height:38px!important;min-height:38px!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock :is(#auto-scout,#gear,#cmdbar button,#reform,#end-chip,#mapmode){background:var(--table-art-small) center/100% 100% no-repeat!important;border:0!important;color:#f4e5c9!important;box-shadow:none!important;border-radius:0!important;font-size:14px!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #auto-scout[data-mode="auto"]{outline:1px solid #c9b880;outline-offset:-3px}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail{background:var(--table-art-tray) center/100% 100% no-repeat!important;box-shadow:none!important;border:0!important;padding:13px 12px 17px!important;gap:1px!important;flex:none!important;overflow:visible!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail::before{color:#e9d6af!important;padding:1px 0 6px!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip{border-color:#a9987350!important;min-height:51px!important;height:51px!important;flex-basis:51px!important;color:#f5e7ca!important;padding:4px 3px!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip.scout{min-height:40px!important;height:40px!important;flex-basis:40px!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip.active{background:#b9b18524!important;box-shadow:inset 2px 0 #d7ba7e!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip .cn,body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip .commander{font-size:14px!important;color:#f6e9d0!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip>.compact-value{font-family:"Table Noto Serif TC",serif!important;font-size:12px!important;color:#eadbbb!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip:not(.scout)>.cm{background:#2d2c23!important;border-color:#8d7e59!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip:not(.scout)>.cm::before{background:#b4a574!important;background-image:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #rail .chip:not(.scout)+.scout::after{color:#e9d6af!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #cmdbar{background:none!important;color:#f4e5c9!important;flex:0 0 auto!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #cmdbar .cap{color:#edddba!important;font-size:13px!important;white-space:normal!important;overflow-wrap:anywhere}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #cmdbar button:disabled{opacity:.48}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #adjbox{background:transparent!important;border:0!important;box-shadow:none!important;padding:17px 24px!important;gap:13px!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #adj-name{color:#87442e!important;font-size:18px!important;border:0!important;font-weight:700!important;text-shadow:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #adj-text{color:#392c21!important;line-height:1.6!important;font-size:clamp(16px,1.4vw,20px)!important;text-shadow:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #adj-text .speech-report{color:#5b3d2a!important;background:#e1cda75e!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #adj-text .speech-urgent{color:#923d2c!important;background:#ebd4ae88!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #map-zoom-tools{background:#f0dfbedb!important;border:1px solid #8c795c!important;box-shadow:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #map-zoom-tools button{color:#533c2b!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #map-zoom-tools .themed-icon{background-color:#5f432b!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] button:focus-visible{outline:2px solid #e0b75a!important;outline-offset:-2px}
+
+/* Wide-screen acceptance pass: objects have fixed maximum physical sizes; the map rectangle is unchanged. */
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage{background:#403021 var(--table-art-desk-clear) center/100% 100% no-repeat!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage::before{content:"";position:absolute;bottom:10px;left:14px;width:67px;height:83px;background:var(--table-art-inkstone) center/contain no-repeat;pointer-events:none;z-index:0}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#mission-status{cursor:pointer;pointer-events:auto;width:min(100%,265px)!important;max-width:265px!important;min-height:180px;padding:28px 24px 22px!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#mission-status::before{content:var(--l10n-10,"")!important;font-size:19px!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#mission-status:focus-visible{outline:2px solid #e0b75a;outline-offset:-3px}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#mission-status .mission-row{padding-left:1.25em!important;font-size:14px!important;line-height:1.55!important;overflow-wrap:anywhere}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-folded="1"] #clock>#mission-status{width:min(100%,255px)!important;min-height:135px!important;padding:47px 10px 0!important;gap:13px;background-size:94% 61px!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-folded="1"] #clock>#mission-status::before{display:block!important;content:var(--l10n-11,"")!important;position:absolute;left:15%;top:16px;font-size:12px!important;letter-spacing:0;margin:0!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-folded="1"] #clock>#mission-status .mission-row{width:77px!important;flex:0 1 77px;height:88px!important;padding:42px 4px 9px!important;background-size:77px 88px!important;background-repeat:no-repeat!important;text-align:center!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-folded="1"] #clock>#mission-status .mission-row::before{top:39px!important;font-size:17px!important;line-height:1!important;left:0!important;right:0!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-folded="1"] #clock>#mission-status .mission-row::after{font-size:11px!important;display:block;line-height:1.15!important;margin-bottom:4px;max-width:100%;white-space:nowrap}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter]{width:min(100%,280px)!important;max-width:280px;align-self:center;height:64px!important;min-height:64px!important;background-size:100% 64px!important;background-position:center!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter] .compact-time{top:7px!important;bottom:auto!important;line-height:18px!important;font-size:14px!important;color:#faecd3!important;text-shadow:0 1px 2px #1a1009!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter]::before,body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter]::after{top:35px!important;left:10%!important;width:80%!important;height:7px!important;margin:0!important;padding:0!important;transform:none!important;inset-block-end:auto!important;background-position:left center!important;background-size:auto 100%!important;background-repeat:repeat-x!important;line-height:0!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter]::before{background-image:var(--table-art-incense-ash-v2)!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter]::after{background-image:var(--table-art-incense-stick-v2)!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#info-report{width:min(100%,290px)!important;max-width:290px!important;align-self:center;text-align:center!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-info-open="0"] #clock>#info-report{height:149px!important;min-height:149px!important;text-align:left!important;padding:24px 10% 26px 17%!important;gap:8px!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-info-open="0"] #clock>#info-report::after{font-size:13px!important;line-height:1.45!important;-webkit-line-clamp:3}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-info-open="1"] #clock>#info-report{min-height:39px!important;background:var(--table-art-note-b) center/100% 100% no-repeat!important;color:#513c2c!important;padding:6px 15px!important;font-size:16px!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports #rep-list{padding:1px 5px 6px!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports .rep{padding:10px 17px 12px!important;min-height:65px!important;background-size:100% 100%!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports .rep-b{font-size:14px!important;line-height:1.55!important;overflow-wrap:anywhere}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #desktop-tools #karin-launch img{left:12px!important;top:7px!important;width:62px!important;height:calc(100% - 14px)!important;max-width:30%!important;object-fit:cover!important;object-position:center 22%!important;transform:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #desktop-tools #karin-launch .karin-caption{inset:0 12px 0 84px!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail{padding:17px 18px 19px!important;gap:1px!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail::before,body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip:not(.scout)+.scout::after{content:none!important;display:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip:not(.scout)+.scout{margin-top:7px!important;border-top:1px solid #c3ae7c55!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;padding:4px 3px!important;overflow:hidden!important;grid-template-columns:32px minmax(0,1fr) minmax(0,auto) 20px!important;column-gap:4px!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip .cn,body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip .commander{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:clamp(12px,1vw,14px)!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip .compact-piece{width:31px!important;height:31px!important;max-width:100%!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip .ci{width:20px!important;height:20px!important;max-width:100%!important;overflow:hidden!important;justify-self:center!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip>.compact-value{min-width:0!important;max-width:78px!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:clamp(10px,.85vw,12px)!important;text-align:right}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip:not(.scout)>.cm{min-width:0!important}
+
+/* #35 V2c: physical board, separate layered raster props, no world-coordinate change. */
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage{background:#503824 var(--table-art-field-ground) center/cover no-repeat!important;isolation:isolate}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage::before{display:none!important;content:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,transparent 52%,#1c150c40 100%);pointer-events:none;z-index:2}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #table-scene,body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #table-stones{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #table-scene{z-index:0}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #map{z-index:1;background:transparent!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #table-stones{z-index:2}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #table-scene .table-planks{position:absolute;left:var(--table-board-x);top:var(--table-board-y);width:var(--table-board-w);height:var(--table-board-h);background:var(--table-art-field-board) center/100% 100% no-repeat;filter:drop-shadow(2px 3px 2px #21170ca8) drop-shadow(9px 10px 8px #21170c80)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #table-scene .table-planks::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 8% 9%,#efa74e38 0%,transparent 34%),radial-gradient(ellipse at 55% 50%,transparent 50%,#180f0940 100%);mix-blend-mode:soft-light;pointer-events:none}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #table-scene .table-prop{position:absolute;background-position:center;background-size:100% 100%;background-repeat:no-repeat;filter:drop-shadow(1px 2px 1px #20160cb8) drop-shadow(4px 5px 3px #21170c70)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #table-scene .table-lamp{left:var(--table-lamp-x);top:var(--table-lamp-y);width:var(--table-lamp-w);height:var(--table-lamp-h);background-image:var(--table-art-field-lamp);transform:rotate(2deg)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #table-scene .table-tea{left:var(--table-tea-x);top:var(--table-tea-y);width:var(--table-tea-w);height:var(--table-tea-h);background-image:var(--table-art-field-tea);transform:rotate(-1deg)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #table-scene .table-fan{left:var(--table-fan-x);top:var(--table-fan-y);width:var(--table-fan-w);height:var(--table-fan-h);background-image:var(--table-art-field-fan);transform:rotate(-3deg)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #table-scene .table-map-shadow{position:absolute;left:var(--table-map-x);top:var(--table-map-y);width:var(--table-map-w);height:var(--table-map-h);box-shadow:1px 2px 3px #21170cbb,6px 7px 9px #21170c7a}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #table-stones i{position:absolute;width:35px;height:25px;background:var(--table-art-field-stone) center/100% 100% no-repeat;filter:drop-shadow(1px 2px 1px #25160cb0) drop-shadow(3px 4px 3px #20180c6c)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #table-stones i:nth-child(1){left:calc(var(--table-map-x) - 13px);top:calc(var(--table-map-y) - 8px);transform:rotate(17deg)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #table-stones i:nth-child(2){left:calc(var(--table-map-x) + var(--table-map-w) - 18px);top:calc(var(--table-map-y) - 8px);transform:rotate(-13deg)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #table-stones i:nth-child(3){left:calc(var(--table-map-x) - 13px);top:calc(var(--table-map-y) + var(--table-map-h) - 15px);transform:rotate(-22deg)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #table-stones i:nth-child(4){left:calc(var(--table-map-x) + var(--table-map-w) - 19px);top:calc(var(--table-map-y) + var(--table-map-h) - 15px);transform:rotate(15deg)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #map-zoom-tools,body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #map-zoom-reset{z-index:3}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#mission-status{transform:rotate(-1.3deg);filter:drop-shadow(1px 2px 1px #20160ca0) drop-shadow(3px 5px 4px #21170c88)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter]{transform:rotate(-1deg);filter:drop-shadow(1px 2px 1px #20160cb8) drop-shadow(3px 5px 3px #21170c80)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#info-report{transform:rotate(1.4deg);filter:drop-shadow(1px 2px 1px #20160ca0) drop-shadow(3px 5px 3px #21170c70)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed{background:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed::before{content:"";position:absolute;inset:0;background:var(--table-art-note-c) center/100% 100% no-repeat;transform:rotate(-.8deg);filter:drop-shadow(1px 2px 1px #20160c99) drop-shadow(4px 5px 4px #21170c80);z-index:-1;pointer-events:none}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports .rep{transform:rotate(-.65deg);filter:drop-shadow(1px 2px 1px #20160c7a)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports .rep:nth-child(2n){transform:rotate(.65deg)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #desktop-tools #advance{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;line-height:1.05!important;transform:rotate(1deg);filter:drop-shadow(1px 2px 1px #20160cb0) drop-shadow(3px 5px 3px #21170c75)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #desktop-tools #advance::after{content:none!important;display:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #desktop-tools #karin-launch{transform:rotate(-1deg);filter:drop-shadow(1px 2px 1px #20160ca0) drop-shadow(3px 4px 3px #21170c60)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #desktop-tools :is(#auto-scout,#gear){transform:rotate(.6deg);filter:drop-shadow(1px 2px 1px #20160c99)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail{background:var(--table-art-field-tray) center/100% 100% no-repeat!important;padding:20px 19px 22px!important;gap:4px!important;filter:drop-shadow(1px 2px 1px #21170ca0) drop-shadow(4px 5px 4px #21170c70)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip{background:transparent var(--table-art-field-slat) center/100% 100% no-repeat!important;border:0!important;padding:4px 8px!important;filter:drop-shadow(1px 2px 1px #0d08078c);transform:rotate(-.35deg)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip:nth-child(2n){transform:rotate(.4deg)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip.active{background:transparent var(--table-art-field-slat) center/100% 100% no-repeat!important;outline:1px solid #d8bc79!important;outline-offset:-3px;box-shadow:inset 3px 0 #d7ba7e!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip:not(.scout)+.scout{margin-top:1px!important;border-top:0!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #cmdbar .cap{text-shadow:0 1px 3px #24190e,0 0 5px #24190e!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #table-scene[hidden],body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #table-stones[hidden]{display:none!important}
+
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #adj-text :is(.speech-report,.speech-urgent){background:none!important;color:inherit!important;padding:0!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #adj-text mark .kw{color:#9b402e!important;font-weight:700!important}
+
+/* #35 close-up physical view and independent folded mission tags. */
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-display="simple"] #stage::after{background:radial-gradient(ellipse at 50% 48%,transparent 58%,#21150938 100%)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-folded="1"] #clock>#mission-status{display:block!important;min-height:135px!important;padding:47px 8px 0!important;box-sizing:border-box!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-folded="1"] #clock>#mission-status::before{display:none!important;content:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-folded="1"] #clock>#mission-status .table-fold-title{position:absolute!important;top:15px!important;left:25%!important;right:25%!important;text-align:center!important;display:block!important;font-size:13px!important;line-height:1.2!important;font-weight:700!important;color:#57351e!important;text-shadow:0 1px #f7e2bd!important;white-space:nowrap!important;z-index:1}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-folded="1"] #clock>#mission-status .table-fold-tags{display:flex!important;justify-content:center!important;gap:10px!important;align-items:flex-start!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-folded="1"] #clock>#mission-status .table-fold-tag{display:block!important;position:relative!important;flex:0 0 77px!important;width:77px!important;height:88px!important;background:var(--table-art-tag) center/100% 100% no-repeat!important;color:#50341f!important;overflow:visible!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-folded="1"] #clock>#mission-status .table-fold-mark,body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-folded="1"] #clock>#mission-status .table-fold-label{display:block!important;position:absolute!important;left:2px!important;right:2px!important;text-align:center!important;font-family:inherit!important;font-weight:700!important;color:#50341f!important;line-height:1.1!important;text-shadow:none!important;background:none!important;opacity:1!important;visibility:visible!important;white-space:normal!important;z-index:1}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-folded="1"] #clock>#mission-status .table-fold-mark{top:35px!important;font-size:19px!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-folded="1"] #clock>#mission-status .table-fold-label{top:57px!important;font-size:12px!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-folded="1"] #clock>#mission-status .table-fold-tag[data-state="done"] .table-fold-mark{color:#24542f!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-folded="1"] #clock>#mission-status .table-fold-tag[data-state="active"] .table-fold-mark{color:#8b4b19!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-folded="1"] #clock>#mission-status .table-fold-tag[data-state="failed"] .table-fold-mark{color:#a33525!important}
+
+/* Bonampak physical surroundings: no plaster-painted UI frame. Keep the original map and cast. */
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] :is(#clock,#feed,#reports,#command-dock,#desktop-tools,#rail,#cmdbar,#karin-launch,#adjbox,#mission-status){border-image:none!important;border-radius:0!important}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] :is(#clock,#command-dock,#desktop-tools,#cmdbar,#adjbox){background:none!important;border:0!important;box-shadow:none!important}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #rail .chip .cn::before{content:none!important;display:none!important}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #map-zoom-tools button{background:transparent!important;border:0!important;color:#503c29!important}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter]::before,body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter]::after{top:28px!important;height:16px!important;left:9%!important;width:82%!important}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter] .compact-time{top:5px!important;line-height:20px!important}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #table-scene .table-planks::after{background:linear-gradient(#432b1933,#432b1933),radial-gradient(ellipse at 8% 9%,#efa74e28 0%,transparent 34%),radial-gradient(ellipse at 55% 50%,transparent 50%,#180f0940 100%);mix-blend-mode:multiply}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #clock>#mission-status .mission-row{color:#3b2a1d!important}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #feed #adj-name{color:#884328!important}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #feed #adj-text{color:#382b20!important}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #command-dock #rail .chip .cn{color:#f6e9d0!important}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #command-dock #desktop-tools #karin-launch .karin-caption{background:none!important;color:#f5e6c9!important}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #clock>#mission-status .table-fold-mark{top:38px!important}
+
+/* Shared physical tabletop overrides: only in active campaign battles. */
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] :is(#clock,#feed,#reports,#command-dock,#desktop-tools,#rail,#cmdbar,#karin-launch,#adjbox,#mission-status){border-image:none!important;border-radius:0!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] :is(#clock,#command-dock,#desktop-tools,#cmdbar,#adjbox){background:none!important;border:0!important;box-shadow:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #rail .chip .cn::before{content:none!important;display:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #map-zoom-tools button{background:transparent!important;border:0!important;color:#503c29!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#mission-status .table-fold-tag{flex:1 1 77px!important;width:auto!important;max-width:77px!important;min-width:0!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#mission-status .table-fold-tags{gap:9px!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports .rep{outline:none!important;border:0!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports .rep.urgent .rep-t{color:#9a3928!important;font-weight:700!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #desktop-tools #karin-launch .karin-caption{background:none!important;color:#f5e6c9!important}
+body[data-table-board][data-table-theme]:not([data-table-theme="nagakute"]):not([data-table-theme="kawanakajima"])[data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter]::before,body[data-table-board][data-table-theme]:not([data-table-theme="nagakute"]):not([data-table-theme="kawanakajima"])[data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter]::after{top:28px!important;height:16px!important;left:9%!important;width:82%!important}
+body[data-table-board][data-table-theme]:not([data-table-theme="nagakute"]):not([data-table-theme="kawanakajima"])[data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter] .compact-time{top:5px!important;line-height:20px!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip:not(.scout) .compact-piece{filter:drop-shadow(0 0 1px #e9d3a0a8)}
+
+/* Preserve new real-object proportions inside each shared anchor box. */
+body[data-table-board][data-table-theme]:not([data-table-theme="nagakute"]):not([data-table-theme="bonampak"])[data-info-board][data-desktop="1"] #table-scene .table-prop{background-size:contain!important}
+
+/* #35 pilot: A2 (594 × 420 mm) plaster-map display, Bonampak only.
+   Physical props have a common map-relative scale and preserved raster proportions. */
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #table-stones{display:none!important}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #table-scene .table-map-shadow{
+  box-shadow:0 2px 0 #a38c69,0 5px 0 #79684d,2px 7px 5px #21170caa,7px 10px 11px #21170c60;
+}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #table-scene .table-prop{background-size:contain!important}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #table-scene .table-lamp{transform:rotate(-19deg)}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #table-scene .table-tea{transform:rotate(13deg)}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #table-scene .table-fan{transform:rotate(-25.7deg)}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #clock>#mission-status::before{content:var(--l10n-9,"")!important}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter]{
+  background:transparent url("../campaign/scenarios/bonampak/art/table/solar-plaque.webp") center 24px/100% 36px no-repeat!important;
+  transform:rotate(-2deg);
+}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter]::before,
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter]::after{
+  top:37px!important;height:16px!important;left:9%!important;width:82%!important;background-size:100% 100%!important;background-repeat:no-repeat!important;
+}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter]::before{
+  background-image:url("../campaign/scenarios/bonampak/art/table/solar-dark.webp")!important;
+}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter]::after{
+  background-image:url("../campaign/scenarios/bonampak/art/table/solar-light.webp")!important;
+}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter] .compact-time{
+  top:2px!important;line-height:20px!important;font-size:14px!important;color:#f7e6c3!important;text-shadow:0 1px 2px #21170b!important;z-index:2;
+}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter] .compact-time::after{
+  content:"";position:absolute;left:calc(91% - var(--compact-progress,100%)*.82);top:31px;width:25px;height:25px;
+  background:url("../campaign/scenarios/bonampak/art/table/solar-disc.webp") center/contain no-repeat;
+  transform:translateX(-50%);filter:drop-shadow(1px 2px 1px #302114b0);pointer-events:none;
+}
+/* Subtle rising copal smoke. Two staggered layers, no continuous canvas redraw. */
+.table-smoke{display:none;pointer-events:none}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #table-scene .table-smoke{
+  display:block;position:absolute;left:calc(var(--table-lamp-x) + var(--table-lamp-w)*.5);top:calc(var(--table-lamp-y) + var(--table-lamp-h)*.48);
+  width:0;height:0;z-index:1;
+}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] .table-smoke i{
+  position:absolute;left:-26px;top:-76px;width:53px;height:91px;background:url("../campaign/scenarios/bonampak/art/table/copal-smoke.webp") center/contain no-repeat;
+  opacity:0;transform-origin:50% 94%;animation:bonampak-copal-drift 5.8s ease-in-out infinite;
+}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] .table-smoke i:nth-child(2){animation-delay:-2.9s;animation-duration:7s}
+@keyframes bonampak-copal-drift{
+  0%{opacity:0;transform:translate(0,5px) scale(.45)}
+  24%{opacity:.42} 55%{opacity:.36;transform:translate(10px,-10px) rotate(7deg) scale(.83)}
+  100%{opacity:0;transform:translate(21px,-32px) rotate(15deg) scale(1.25)}
+}
+@media(prefers-reduced-motion:reduce){
+  body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] .table-smoke i{animation:none;opacity:.22;transform:scale(.7)}
+  body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] .table-smoke i:nth-child(2){display:none}
+}
+
+/* #35 v11: Bonampak, a physical lifted plaster fragment and tropical afternoon.
+   Map geometry stays rectangular and untouched for canvas hit-testing. */
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #stage{
+  --table-art-field-ground:url("../campaign/scenarios/bonampak/art/table/field-ground-v11.webp");
+  background-size:100% 100%!important;
+}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #stage::after{
+  background:radial-gradient(ellipse at 50% 48%,transparent 55%,#251e1130 100%)!important;
+}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #table-scene .table-planks::after{
+  background:radial-gradient(ellipse at 9% 12%,#eed8a040 0%,transparent 45%),radial-gradient(ellipse at 85% 75%,#26271f22 0%,transparent 66%)!important;
+  mix-blend-mode:soft-light!important;
+}
+/* Physical matte fragment under the map; rough overhang is purely decorative. */
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #table-scene .table-map-shadow{
+  left:calc(var(--table-map-x) - var(--table-map-w)*.05);
+  top:calc(var(--table-map-y) - var(--table-map-h)*.057);
+  width:calc(var(--table-map-w)*1.10);
+  height:calc(var(--table-map-h)*1.114);
+  background:url("../campaign/scenarios/bonampak/art/table/mural-fragment-v11.webp") center/100% 100% no-repeat;
+  box-shadow:none!important;
+  filter:drop-shadow(1px 2px 1px #44341ecd) drop-shadow(4px 6px 4px #251a1180);
+}
+/* The fine old wisps could disappear into the pattern of the mat.
+   Increase their size/contrast and guarantee overlap between drifting plumes. */
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] .table-smoke i{
+  left:-44px;top:-116px;width:88px;height:132px;
+  filter:brightness(1.25);
+  opacity:0;
+  mix-blend-mode:screen;
+  animation:bonampak-copal-visible 4.2s linear infinite;
+}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] .table-smoke i:nth-child(2){
+  animation-delay:-2.1s;animation-duration:4.2s;
+}
+@keyframes bonampak-copal-visible{
+  0%{opacity:.06;transform:translate(0,6px) scale(.52)}
+  18%{opacity:.82;transform:translate(2px,0) scale(.68)}
+  45%{opacity:.77;transform:translate(9px,-15px) rotate(4deg) scale(.9)}
+  75%{opacity:.43;transform:translate(19px,-37px) rotate(12deg) scale(1.12)}
+  100%{opacity:.02;transform:translate(30px,-58px) rotate(18deg) scale(1.3)}
+}
+@media(prefers-reduced-motion:reduce){
+  body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] .table-smoke i{
+    opacity:.65;animation:none!important;transform:translate(6px,-12px) scale(.83)
+  }
+  body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] .table-smoke i:nth-child(2){display:none}
+}
+
+/* #35 v12: independent plaster footprint and readable military report papers. */
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #map{outline:none!important;border:0!important;box-shadow:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed::before{transform:rotate(-.35deg)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-info-open="0"] #clock>#info-report{height:142px!important;min-height:142px!important;box-sizing:border-box!important;overflow:hidden!important;padding:20px 18% 42px 17%!important;gap:4px!important;font-size:16px!important;line-height:1.25!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-info-open="0"] #clock>#info-report::after{display:-webkit-box!important;flex:none!important;min-height:0!important;max-height:2.85em!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:anywhere!important;white-space:normal!important;font-size:13px!important;line-height:1.42!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports{padding:26px 0 0!important;overflow:hidden!important;box-sizing:border-box!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports #rep-list{padding:4px 6px 9px!important;height:100%!important;box-sizing:border-box!important;justify-content:flex-start!important;overflow:auto!important;overscroll-behavior:contain!important;gap:6px!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports .rep{position:relative!important;isolation:isolate!important;box-sizing:border-box!important;flex:0 0 auto!important;height:auto!important;max-height:none!important;min-height:72px!important;padding:13px 19px 16px!important;transform:none!important;opacity:1!important;overflow:visible!important;white-space:normal!important;word-break:normal!important;overflow-wrap:anywhere!important;color:#352319!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports .rep :is(.rep-t,.rep-b,.kw){position:relative!important;visibility:visible!important;opacity:1!important;max-height:none!important;height:auto!important;overflow:visible!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;text-overflow:clip!important;color:#3a281b!important;text-shadow:none!important;z-index:1}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports .rep .rep-t{color:#76503a!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports .rep.urgent .rep-t,body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports .rep .kw{color:#9b3526!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #rep-toggle{top:1px!important;right:6px!important;min-height:24px!important;font-size:12px!important;color:#fff0ca!important;text-shadow:0 1px 3px #25170f!important}
+/* Explicit ambient smoke switch, independent of generic animation throttling. */
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"][data-table-smoke="1"] .table-smoke i{display:block!important;animation:bonampak-copal-v12 3.7s linear infinite!important;filter:brightness(1.45);mix-blend-mode:screen}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"][data-table-smoke="1"] .table-smoke i:nth-child(2){animation-delay:-1.85s!important}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"][data-table-smoke="0"] .table-smoke i{animation:none!important;opacity:.45;transform:translate(4px,-7px) scale(.65)}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"][data-table-smoke="0"] .table-smoke i:nth-child(2){display:none!important}
+@keyframes bonampak-copal-v12{0%{opacity:0;transform:translate(-4px,22px) scale(.42)}18%{opacity:.91;transform:translate(-2px,8px) scale(.7)}48%{opacity:.78;transform:translate(13px,-17px) rotate(9deg) scale(.92)}77%{opacity:.43;transform:translate(31px,-43px) rotate(18deg) scale(1.12)}100%{opacity:0;transform:translate(48px,-70px) rotate(23deg) scale(1.35)}}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #table-smoke-setting[hidden]{display:none!important}
+
+/* Cached paper textures carry their own relief: avoid filter-layer flicker during camera motion. */
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #clock>#info-report,body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #feed #reports .rep{filter:none!important;transform:none!important}
+
+/* #35 v13: true transparent tabletop silhouette and a single continuous mural surface. */
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #table-scene .table-planks{background-image:var(--bonampak-clean-board,var(--table-art-field-board))!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #table-scene .table-planks::after{display:none!important;content:none!important}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #table-scene .table-map-shadow{background-image:var(--bonampak-merged-map,url("../campaign/scenarios/bonampak/art/table/mural-fragment-v11.webp"))!important}
+
+/* #35 v14: warm local selection light, physical two-sided limestone turn plaque. */
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #advance[data-table-plaque]{
+  position:relative!important;isolation:isolate;perspective:480px;overflow:visible!important;
+  outline:none!important;border:0!important;box-shadow:none!important;background:none!important;
+  padding:0!important;filter:none!important;transform:rotate(.65deg);
+}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #advance[data-table-plaque]::after{
+  display:none!important;content:none!important
+}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #advance[data-table-plaque]::before{
+  content:"";position:absolute;inset:-12px -16px;pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse at center,rgba(249,188,82,.63) 12%,rgba(239,163,61,.37) 49%,rgba(230,141,40,.11) 68%,transparent 84%);
+  opacity:0;transition:opacity .65s ease;
+}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #advance[data-table-plaque][data-state="paused"]::before{opacity:.78}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #advance[data-table-plaque][data-state="paused"][data-reminder]::before{opacity:.95}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #advance[data-table-plaque][data-state="paused"][data-reminder] .table-plaque-face.front{
+  filter:drop-shadow(2px 4px 3px #21170c88) drop-shadow(0 0 4px #ffce77cc) drop-shadow(0 0 10px #f7a447aa);
+}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-ui-motion="1"] #stage #command-dock #desktop-tools #advance[data-table-plaque][data-state="paused"][data-reminder] .table-plaque-face.front{
+  animation:table-advance-idle-halo 4s ease-in-out infinite!important;
+}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-ui-motion="1"] #stage #command-dock #desktop-tools #advance[data-table-plaque][data-state="paused"][data-reminder]::before{
+  animation:table-advance-idle-ambient 4s ease-in-out infinite!important;
+}
+@keyframes table-advance-idle-halo{
+  0%,100%{filter:drop-shadow(2px 4px 3px #21170c88) drop-shadow(0 0 2px #ffce7755) drop-shadow(0 0 5px #f7a44744)}
+  50%{filter:drop-shadow(2px 4px 3px #21170c88) drop-shadow(0 0 5px #ffe19bfa) drop-shadow(0 0 12px #ffae49d9)}
+}
+@keyframes table-advance-idle-ambient{0%,100%{opacity:.35}50%{opacity:1}}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #advance[data-table-plaque]:focus-visible::before{opacity:1;background:radial-gradient(ellipse at center,#fbd78faa 35%,#edb74b77 55%,transparent 84%)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #advance .table-plaque-flip{position:absolute;inset:0;display:block;transform-style:preserve-3d;transform:rotateX(0deg);transition:transform .48s cubic-bezier(.4,.08,.26,1)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #advance[data-state="running"] .table-plaque-flip{transform:rotateX(180deg)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #advance .table-plaque-face{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  background:var(--table-art-advance) center/100% 100% no-repeat!important;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  color:#3c291b!important;font-size:25px;font-weight:700;line-height:1.05;letter-spacing:.12em;
+  text-shadow:0 1px #e6d2a1a0;filter:drop-shadow(2px 4px 3px #21170c88)
+}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #advance .table-plaque-face.front{transform:translateZ(2px)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #advance .table-plaque-face.back{transform:rotateX(180deg) translateZ(2px);filter:brightness(.92) saturate(.94) drop-shadow(2px 4px 3px #21170c88)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #advance .table-plaque-face small{display:block;font-size:12px;font-weight:700;line-height:1.1;letter-spacing:0;color:#58432d!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #advance .table-plaque-edge{position:absolute;left:2%;right:2%;top:calc(50% - 3px);height:6px;background:var(--table-art-advance) center 82%/100% auto;transform:rotateX(90deg);filter:brightness(.68);border-radius:25%}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #rail .chip.active{
+  outline:none!important;outline-offset:0!important;border:0!important;box-shadow:none!important;
+  background:transparent var(--table-art-field-slat) center/100% 100% no-repeat!important;
+  filter:brightness(1.17) drop-shadow(1px 2px 1px #21170ccc) drop-shadow(0 0 5px #e7ad55b0) drop-shadow(0 0 12px #e78c3290)!important;
+  transform:translateX(-4px) rotate(-.4deg)!important;
+}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #rail .chip.active .cn{color:#fff1c9!important;text-shadow:0 1px 2px #38210b!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #rail .chip:focus-visible{outline:none!important;filter:brightness(1.25) drop-shadow(0 0 4px #ffdb99) drop-shadow(0 0 9px #c18b4f)!important}
+@media(prefers-reduced-motion:reduce){body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #advance .table-plaque-flip{transition:none!important}}
+
+/* Keep the soft halo from creating a horizontal web scrollbar in the command tray. */
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock{overflow-x:hidden!important;padding:14px 16px 2px!important}
+
+/* #35 v15: action-only stone, mode-only wood, and Karin's two-frame wave. */
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #advance[data-table-plaque] .table-plaque-face{font-size:24px;letter-spacing:.08em}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #advance[data-table-plaque] .table-plaque-edge{
+  left:1%;right:1%;top:calc(50% - 4px);height:8px;border-radius:0;
+  background:var(--table-art-advance) center 77%/100% auto;filter:brightness(.65);
+  clip-path:polygon(0 26%,2% 9%,6% 20%,11% 3%,16% 14%,23% 0,30% 10%,37% 4%,45% 17%,53% 2%,61% 12%,68% 0,75% 16%,83% 7%,91% 18%,97% 4%,100% 26%,99% 83%,95% 100%,89% 84%,80% 96%,73% 90%,65% 100%,56% 85%,48% 97%,39% 91%,30% 100%,21% 87%,12% 98%,5% 85%,0 76%);
+}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #auto-scout[data-table-scout]{position:relative!important;isolation:isolate;perspective:420px;overflow:visible!important;background:none!important;border:0!important;outline:none!important;box-shadow:none!important;padding:0!important;filter:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #auto-scout[data-table-scout]::after{display:none!important;content:none!important;background:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #auto-scout[data-table-scout]::before{content:"";position:absolute;inset:-9px -6px;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at center,#f8bd687a 22%,#e5a04442 53%,transparent 84%);opacity:0;transition:opacity .45s ease}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #auto-scout[data-mode="auto"]::before,body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #auto-scout[data-table-scout]:focus-visible::before{opacity:1}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #auto-scout .table-plaque-flip{position:absolute;inset:0;display:block;transform-style:preserve-3d;transform:rotateX(0deg)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #auto-scout[data-mode="auto"] .table-plaque-flip{transform:rotateX(180deg)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #auto-scout .table-plaque-face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--table-art-field-slat) center/100% 100% no-repeat;color:#f5e8c8;font-size:17px;font-weight:700;letter-spacing:.08em;text-shadow:0 1px 2px #382313;filter:drop-shadow(1px 3px 2px #21170c99)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #auto-scout .table-plaque-face.front{transform:translateZ(2px)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #auto-scout .table-plaque-face.back{transform:rotateX(180deg) translateZ(2px);filter:brightness(1.10) drop-shadow(1px 3px 2px #21170c99)}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #auto-scout .table-plaque-edge{position:absolute;left:1%;right:1%;top:calc(50% - 3px);height:6px;transform:rotateX(90deg);background:var(--table-art-field-slat) center 72%/100% auto;filter:brightness(.70);clip-path:polygon(0 25%,4% 12%,13% 7%,22% 16%,30% 3%,43% 8%,51% 2%,61% 12%,70% 5%,83% 8%,94% 2%,100% 22%,99% 86%,93% 100%,82% 91%,69% 97%,55% 90%,44% 100%,34% 94%,23% 96%,12% 89%,3% 96%,0 75%)}
+/* Explicitly opt in to these gentle motions even when system-level reduced-motion is active. */
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-ui-motion="1"] #stage #advance .table-plaque-flip,body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-ui-motion="1"] #stage #auto-scout .table-plaque-flip{transition:transform .55s cubic-bezier(.4,.08,.26,1)!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-ui-motion="0"] #stage #advance .table-plaque-flip,body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-ui-motion="0"] #stage #auto-scout .table-plaque-flip{transition:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #karin-launch{outline:none!important;border:0!important;box-shadow:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #karin-launch:focus-visible,body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #karin-launch:has([data-fresh]:not([hidden])){outline:none!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 0 6px #e8ae63c0) drop-shadow(0 0 11px #dc9a4866) drop-shadow(2px 3px 2px #21170c88)!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #karin-launch [data-fresh]{display:none!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #karin-launch:has([data-fresh]:not([hidden]))>img{visibility:hidden!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #karin-launch:has([data-fresh]:not([hidden]))::before,body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #karin-launch:has([data-fresh]:not([hidden]))::after{
+  content:"";display:block!important;position:absolute;left:7px;top:2px;bottom:2px;width:76px;pointer-events:none;z-index:1;
+  background-position:center bottom;background-size:contain;background-repeat:no-repeat;
+}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #karin-launch:has([data-fresh]:not([hidden]))::before{background-image:url("../campaign/scenarios/bonampak/art/table/karin-wave-a.webp?v=table22");opacity:1}
+body[data-table-board][data-table-theme="bonampak"][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #karin-launch:has([data-fresh]:not([hidden]))::after{background-image:url("../campaign/scenarios/bonampak/art/table/karin-wave-b.webp?v=table22");opacity:0}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-ui-motion="1"] #stage #karin-launch:has([data-fresh]:not([hidden]))::before{animation:bonampak-wave-a 2.6s steps(1,end) infinite!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-ui-motion="1"] #stage #karin-launch:has([data-fresh]:not([hidden]))::after{animation:bonampak-wave-b 2.6s steps(1,end) infinite!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-ui-motion="0"] #stage #karin-launch:has([data-fresh]:not([hidden]))::before,body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-ui-motion="0"] #stage #karin-launch:has([data-fresh]:not([hidden]))::after{animation:none!important}
+@keyframes bonampak-wave-a{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes bonampak-wave-b{0%,100%{opacity:0}50%{opacity:1}}
+
+/* #35 Kawanakajima: dawn field, washi, A2-scaled physical props; shared polished interactions. */
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] #stage{
+  --table-art-field-ground:url("../campaign/scenarios/kawanakajima/art/table/field-ground-dawn.webp");
+}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] #stage::after{background:radial-gradient(ellipse at 32% 24%,#b6c8d51a,transparent 55%),radial-gradient(ellipse at 50% 48%,transparent 55%,#17212a35 100%)}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] #table-scene .table-planks::after{display:none!important;content:none!important}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] #table-scene .table-map-shadow{
+  left:calc(var(--table-map-x) - var(--table-map-w)*.027);top:calc(var(--table-map-y) - var(--table-map-h)*.03);
+  width:calc(var(--table-map-w)*1.054);height:calc(var(--table-map-h)*1.06);
+  background:var(--bonampak-merged-map,url("../campaign/scenarios/kawanakajima/art/table/map-paper-edge.webp")) center/100% 100% no-repeat;
+  box-shadow:none!important;filter:drop-shadow(1px 2px 1px #332713c0) drop-shadow(4px 6px 4px #251a1180);
+}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] #table-scene .table-lamp{transform:rotate(-24deg)}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] #table-scene .table-tea{transform:rotate(14deg)}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] #table-scene .table-fan{transform:rotate(-23deg)}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] #table-stones i{width:var(--table-stone-w);height:var(--table-stone-h);background-size:contain}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] #table-stones i:nth-child(1){left:calc(var(--table-map-x) - 17px);top:calc(var(--table-map-y) - 13px);transform:rotate(-24deg) scale(.84)}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] #table-stones i:nth-child(2){left:calc(var(--table-map-x) + var(--table-map-w) - 28px);top:calc(var(--table-map-y) - 12px);transform:rotate(31deg) scale(.68)}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] #table-stones i:nth-child(3){left:calc(var(--table-map-x) - 16px);top:calc(var(--table-map-y) + var(--table-map-h) - 18px);transform:rotate(57deg) scale(.73)}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] #table-stones i:nth-child(4){left:calc(var(--table-map-x) + var(--table-map-w) - 21px);top:calc(var(--table-map-y) + var(--table-map-h) - 19px);transform:rotate(-16deg) scale(.91)}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #advance[data-table-plaque] .table-plaque-edge{
+  top:calc(50% - 3px);height:6px;filter:brightness(.74);
+  clip-path:polygon(0 26%,4% 12%,13% 7%,23% 13%,32% 5%,43% 10%,54% 2%,65% 12%,78% 4%,89% 10%,97% 2%,100% 22%,99% 82%,93% 100%,81% 91%,70% 96%,57% 85%,45% 98%,32% 91%,20% 96%,10% 89%,3% 96%,0 75%);
+}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #karin-launch:has([data-fresh]:not([hidden]))::before{background-image:url("../campaign/scenarios/kawanakajima/art/table/karin-wave-a-v18.webp?v=table19");opacity:1}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #karin-launch:has([data-fresh]:not([hidden]))::after{background-image:url("../campaign/scenarios/kawanakajima/art/table/karin-wave-b-v18.webp?v=table19");opacity:0}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter] .compact-time::before{
+  content:"";position:absolute;left:calc(10% + (100% - var(--compact-progress,100%))*.8);top:26px;width:5px;height:5px;transform:translateX(-50%);border-radius:50%;background:#e2a65e;box-shadow:0 0 5px 2px #de8a4aaa;pointer-events:none
+}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter] .compact-time::after{
+  content:"";position:absolute;left:calc(10% + (100% - var(--compact-progress,100%))*.8 - 25px);top:-29px;width:50px;height:58px;
+  background:url("../campaign/scenarios/bonampak/art/table/copal-smoke.webp") center bottom/contain no-repeat;pointer-events:none;transform-origin:50% 95%;opacity:.4
+}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"][data-table-smoke="1"] #clock>#pause-pill[data-compact-meter] .compact-time::after{animation:ink-incense-drift 4.6s linear infinite!important}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"][data-table-smoke="0"] #clock>#pause-pill[data-compact-meter] .compact-time::after{animation:none!important;transform:scale(.7);opacity:.4}
+@keyframes ink-incense-drift{0%{opacity:.04;transform:translate(0,4px) scale(.4)}22%{opacity:.65;transform:translate(1px,-3px) scale(.75)}62%{opacity:.5;transform:translate(10px,-17px) scale(1.0)}100%{opacity:0;transform:translate(23px,-39px) scale(1.25)}}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] #table-scene .table-smoke{display:block;position:absolute;left:calc(var(--table-lamp-x) + var(--table-lamp-w)*.59);top:calc(var(--table-lamp-y) + var(--table-lamp-h)*.50);width:0;height:0;z-index:2}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] .table-smoke i{position:absolute;left:-15px;top:-36px;width:30px;height:40px;background:url("../campaign/scenarios/bonampak/art/table/copal-smoke.webp") center/contain no-repeat;transform-origin:50% 94%;opacity:.35;pointer-events:none}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"][data-table-smoke="1"] .table-smoke i{animation:ink-incense-drift 5s linear infinite!important}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"][data-table-smoke="1"] .table-smoke i:nth-child(2){animation-delay:-2.5s!important}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"][data-table-smoke="0"] .table-smoke i:nth-child(2){display:none}
+
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] :is(#clock,#feed,#reports,#command-dock,#desktop-tools,#rail,#cmdbar,#karin-launch,#adjbox,#mission-status){border-image:none!important;border-radius:0!important}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] :is(#clock,#command-dock,#desktop-tools,#cmdbar,#adjbox){background:none!important;border:0!important;box-shadow:none!important}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] #clock>#mission-status::before{content:var(--l10n-9,"")!important}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] #command-dock #rail .chip .cn{color:#f6e9d0!important}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] #command-dock #desktop-tools #karin-launch .karin-caption{background:none!important;color:#f5e6c9!important}
+
+/* Keep the entire visible physical tabletop under the lower props and dialogue sheet. The board raster has interior transparent margins. */
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] #table-scene .table-planks{height:calc(var(--table-board-h) + 100px)!important}
+body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter] .compact-time::after,body[data-table-board][data-table-theme="kawanakajima"][data-info-board][data-desktop="1"] .table-smoke i{filter:brightness(1.45);mix-blend-mode:screen}
+
+/* A common physical strength scale: a short intact unit has a short full bar, not a long empty bar. */
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip:not(.scout)>.cm{
+ width:var(--compact-capacity,100%)!important;justify-self:start;box-sizing:border-box!important
+}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip:not(.scout)>.compact-value{width:clamp(46px,4.8vw,67px);justify-self:end}
+
+/* Unknown strength: preserve only the last delivered length and distinguish with muted cool pigment. */
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip:not(.scout)>.cm[data-unknown][data-last-known]{background:#2d2c23!important;border-color:#8d7e59!important}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"] #command-dock #rail .chip:not(.scout)>.cm[data-unknown][data-last-known]::before{display:block!important;background:#8faab0!important;background-image:none!important;width:var(--compact-progress,0%)}
+
+/* Final physical tabletop: nagakute; only theme-specific material and geometry. */
+body[data-table-board][data-table-theme="nagakute"][data-info-board][data-desktop="1"] #stage::after{background:radial-gradient(ellipse at 50% 48%,transparent 57%,#1f211b36 100%)}
+body[data-table-board][data-table-theme="nagakute"][data-info-board][data-desktop="1"] #table-scene .table-planks{height:calc(var(--table-board-h) + 100px)!important}
+body[data-table-board][data-table-theme="nagakute"][data-info-board][data-desktop="1"] #table-scene .table-prop{background-size:contain!important}
+body[data-table-board][data-table-theme="nagakute"][data-info-board][data-desktop="1"] #table-scene .table-lamp{transform:rotate(-21deg)}
+body[data-table-board][data-table-theme="nagakute"][data-info-board][data-desktop="1"] #table-scene .table-tea{transform:rotate(13deg)}
+body[data-table-board][data-table-theme="nagakute"][data-info-board][data-desktop="1"] #table-scene .table-fan{transform:rotate(-24deg)}
+body[data-table-board][data-table-theme="nagakute"][data-info-board][data-desktop="1"] #table-scene .table-map-shadow{
+ left:calc(var(--table-map-x) - var(--table-map-w)*.027);top:calc(var(--table-map-y) - var(--table-map-h)*.03);
+ width:calc(var(--table-map-w)*1.054);height:calc(var(--table-map-h)*1.06);
+ background:var(--bonampak-merged-map,url("../campaign/scenarios/nagakute/art/table/map-paper-edge.webp")) center/100% 100% no-repeat;
+ box-shadow:none!important;filter:drop-shadow(1px 2px 1px #332713c0) drop-shadow(4px 6px 4px #251a1180)
+}
+body[data-table-board][data-table-theme="nagakute"][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #karin-launch:has([data-fresh]:not([hidden]))::before{background-image:url("../campaign/scenarios/nagakute/art/table/karin-wave-a.webp");opacity:1}
+body[data-table-board][data-table-theme="nagakute"][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #karin-launch:has([data-fresh]:not([hidden]))::after{background-image:url("../campaign/scenarios/nagakute/art/table/karin-wave-b.webp");opacity:0}
+body[data-table-board][data-table-theme="nagakute"][data-info-board][data-desktop="1"] #table-stones i{width:var(--table-stone-w);height:var(--table-stone-h);background-size:contain}
+body[data-table-board][data-table-theme="nagakute"][data-info-board][data-desktop="1"] #table-stones i:nth-child(1){left:calc(var(--table-map-x) - 17px);top:calc(var(--table-map-y) - 13px);transform:rotate(-24deg) scale(.84)}
+body[data-table-board][data-table-theme="nagakute"][data-info-board][data-desktop="1"] #table-stones i:nth-child(2){left:calc(var(--table-map-x) + var(--table-map-w) - 28px);top:calc(var(--table-map-y) - 12px);transform:rotate(31deg) scale(.68)}
+body[data-table-board][data-table-theme="nagakute"][data-info-board][data-desktop="1"] #table-stones i:nth-child(3){left:calc(var(--table-map-x) - 16px);top:calc(var(--table-map-y) + var(--table-map-h) - 18px);transform:rotate(57deg) scale(.73)}
+body[data-table-board][data-table-theme="nagakute"][data-info-board][data-desktop="1"] #table-stones i:nth-child(4){left:calc(var(--table-map-x) + var(--table-map-w) - 21px);top:calc(var(--table-map-y) + var(--table-map-h) - 19px);transform:rotate(-16deg) scale(.91)}
+
+/* Final physical tabletop: sudomer-1420; only theme-specific material and geometry. */
+body[data-table-board][data-table-theme="sudomer-1420"][data-info-board][data-desktop="1"] #stage::after{background:radial-gradient(ellipse at 50% 48%,transparent 57%,#1f211b36 100%)}
+body[data-table-board][data-table-theme="sudomer-1420"][data-info-board][data-desktop="1"] #table-scene .table-planks{height:calc(var(--table-board-h) + 100px)!important}
+body[data-table-board][data-table-theme="sudomer-1420"][data-info-board][data-desktop="1"] #table-scene .table-prop{background-size:contain!important}
+body[data-table-board][data-table-theme="sudomer-1420"][data-info-board][data-desktop="1"] #table-scene .table-lamp{transform:rotate(-21deg)}
+body[data-table-board][data-table-theme="sudomer-1420"][data-info-board][data-desktop="1"] #table-scene .table-tea{transform:rotate(13deg)}
+body[data-table-board][data-table-theme="sudomer-1420"][data-info-board][data-desktop="1"] #table-scene .table-fan{transform:rotate(-24deg)}
+body[data-table-board][data-table-theme="sudomer-1420"][data-info-board][data-desktop="1"] #table-scene .table-map-shadow{
+ left:calc(var(--table-map-x) - var(--table-map-w)*.027);top:calc(var(--table-map-y) - var(--table-map-h)*.03);
+ width:calc(var(--table-map-w)*1.054);height:calc(var(--table-map-h)*1.06);
+ background:var(--bonampak-merged-map,url("../campaign/scenarios/sudomer-1420/art/table/map-paper-edge.webp")) center/100% 100% no-repeat;
+ box-shadow:none!important;filter:drop-shadow(1px 2px 1px #332713c0) drop-shadow(4px 6px 4px #251a1180)
+}
+body[data-table-board][data-table-theme="sudomer-1420"][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #karin-launch:has([data-fresh]:not([hidden]))::before{background-image:url("../campaign/scenarios/sudomer-1420/art/table/karin-wave-a.webp");opacity:1}
+body[data-table-board][data-table-theme="sudomer-1420"][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #karin-launch:has([data-fresh]:not([hidden]))::after{background-image:url("../campaign/scenarios/sudomer-1420/art/table/karin-wave-b.webp");opacity:0}
+body[data-table-board][data-table-theme="sudomer-1420"][data-info-board][data-desktop="1"] #table-stones i{width:var(--table-stone-w);height:var(--table-stone-h);background-size:contain}
+body[data-table-board][data-table-theme="sudomer-1420"][data-info-board][data-desktop="1"] #table-stones i:nth-child(1){left:calc(var(--table-map-x) - 17px);top:calc(var(--table-map-y) - 13px);transform:rotate(-24deg) scale(.84)}
+body[data-table-board][data-table-theme="sudomer-1420"][data-info-board][data-desktop="1"] #table-stones i:nth-child(2){left:calc(var(--table-map-x) + var(--table-map-w) - 28px);top:calc(var(--table-map-y) - 12px);transform:rotate(31deg) scale(.68)}
+body[data-table-board][data-table-theme="sudomer-1420"][data-info-board][data-desktop="1"] #table-stones i:nth-child(3){left:calc(var(--table-map-x) - 16px);top:calc(var(--table-map-y) + var(--table-map-h) - 18px);transform:rotate(57deg) scale(.73)}
+body[data-table-board][data-table-theme="sudomer-1420"][data-info-board][data-desktop="1"] #table-stones i:nth-child(4){left:calc(var(--table-map-x) + var(--table-map-w) - 21px);top:calc(var(--table-map-y) + var(--table-map-h) - 19px);transform:rotate(-16deg) scale(.91)}
+
+/* Final physical tabletop: hastings; only theme-specific material and geometry. */
+body[data-table-board][data-table-theme="hastings"][data-info-board][data-desktop="1"] #stage::after{background:radial-gradient(ellipse at 50% 48%,transparent 57%,#1f211b36 100%)}
+body[data-table-board][data-table-theme="hastings"][data-info-board][data-desktop="1"] #table-scene .table-planks{height:calc(var(--table-board-h) + 100px)!important}
+body[data-table-board][data-table-theme="hastings"][data-info-board][data-desktop="1"] #table-scene .table-prop{background-size:contain!important}
+body[data-table-board][data-table-theme="hastings"][data-info-board][data-desktop="1"] #table-scene .table-lamp{transform:rotate(-21deg)}
+body[data-table-board][data-table-theme="hastings"][data-info-board][data-desktop="1"] #table-scene .table-tea{transform:rotate(13deg)}
+body[data-table-board][data-table-theme="hastings"][data-info-board][data-desktop="1"] #table-scene .table-fan{transform:rotate(-24deg)}
+body[data-table-board][data-table-theme="hastings"][data-info-board][data-desktop="1"] #table-scene .table-map-shadow{
+ left:calc(var(--table-map-x) - var(--table-map-w)*.027);top:calc(var(--table-map-y) - var(--table-map-h)*.03);
+ width:calc(var(--table-map-w)*1.054);height:calc(var(--table-map-h)*1.06);
+ background:var(--bonampak-merged-map,url("../campaign/scenarios/hastings/art/table/map-paper-edge.webp")) center/100% 100% no-repeat;
+ box-shadow:none!important;filter:drop-shadow(1px 2px 1px #332713c0) drop-shadow(4px 6px 4px #251a1180)
+}
+body[data-table-board][data-table-theme="hastings"][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #karin-launch:has([data-fresh]:not([hidden]))::before{background-image:url("../campaign/scenarios/hastings/art/table/karin-wave-a.webp");opacity:1}
+body[data-table-board][data-table-theme="hastings"][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #karin-launch:has([data-fresh]:not([hidden]))::after{background-image:url("../campaign/scenarios/hastings/art/table/karin-wave-b.webp");opacity:0}
+body[data-table-board][data-table-theme="hastings"][data-info-board][data-desktop="1"] #table-stones i{width:var(--table-stone-w);height:var(--table-stone-h);background-size:contain}
+body[data-table-board][data-table-theme="hastings"][data-info-board][data-desktop="1"] #table-stones i:nth-child(1){left:calc(var(--table-map-x) - 17px);top:calc(var(--table-map-y) - 13px);transform:rotate(-24deg) scale(.84)}
+body[data-table-board][data-table-theme="hastings"][data-info-board][data-desktop="1"] #table-stones i:nth-child(2){left:calc(var(--table-map-x) + var(--table-map-w) - 28px);top:calc(var(--table-map-y) - 12px);transform:rotate(31deg) scale(.68)}
+body[data-table-board][data-table-theme="hastings"][data-info-board][data-desktop="1"] #table-stones i:nth-child(3){left:calc(var(--table-map-x) - 16px);top:calc(var(--table-map-y) + var(--table-map-h) - 18px);transform:rotate(57deg) scale(.73)}
+body[data-table-board][data-table-theme="hastings"][data-info-board][data-desktop="1"] #table-stones i:nth-child(4){left:calc(var(--table-map-x) + var(--table-map-w) - 21px);top:calc(var(--table-map-y) + var(--table-map-h) - 19px);transform:rotate(-16deg) scale(.91)}
+
+/* Final physical tabletop: manzikert-1071; only theme-specific material and geometry. */
+body[data-table-board][data-table-theme="manzikert-1071"][data-info-board][data-desktop="1"] #stage::after{background:radial-gradient(ellipse at 50% 48%,transparent 57%,#1f211b36 100%)}
+body[data-table-board][data-table-theme="manzikert-1071"][data-info-board][data-desktop="1"] #table-scene .table-planks{height:calc(var(--table-board-h) + 100px)!important}
+body[data-table-board][data-table-theme="manzikert-1071"][data-info-board][data-desktop="1"] #table-scene .table-prop{background-size:contain!important}
+body[data-table-board][data-table-theme="manzikert-1071"][data-info-board][data-desktop="1"] #table-scene .table-lamp{transform:rotate(-21deg)}
+body[data-table-board][data-table-theme="manzikert-1071"][data-info-board][data-desktop="1"] #table-scene .table-tea{transform:rotate(13deg)}
+body[data-table-board][data-table-theme="manzikert-1071"][data-info-board][data-desktop="1"] #table-scene .table-fan{transform:rotate(-24deg)}
+body[data-table-board][data-table-theme="manzikert-1071"][data-info-board][data-desktop="1"] #table-scene .table-map-shadow{
+ left:calc(var(--table-map-x) - var(--table-map-w)*.05);top:calc(var(--table-map-y) - var(--table-map-h)*.057);
+ width:calc(var(--table-map-w)*1.10);height:calc(var(--table-map-h)*1.114);
+ background:var(--bonampak-merged-map,url("../campaign/scenarios/manzikert-1071/art/table/map-mosaic-edge.webp")) center/100% 100% no-repeat;
+ box-shadow:none!important;filter:drop-shadow(1px 2px 1px #332713c0) drop-shadow(4px 6px 4px #251a1180)
+}
+body[data-table-board][data-table-theme="manzikert-1071"][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #karin-launch:has([data-fresh]:not([hidden]))::before{background-image:url("../campaign/scenarios/manzikert-1071/art/table/karin-wave-a.webp");opacity:1}
+body[data-table-board][data-table-theme="manzikert-1071"][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #karin-launch:has([data-fresh]:not([hidden]))::after{background-image:url("../campaign/scenarios/manzikert-1071/art/table/karin-wave-b.webp");opacity:0}
+body[data-table-board][data-table-theme="manzikert-1071"][data-info-board][data-desktop="1"] #table-stones{display:none!important}
+
+/* Final physical tabletop: diaoyucheng-1259; only theme-specific material and geometry. */
+body[data-table-board][data-table-theme="diaoyucheng-1259"][data-info-board][data-desktop="1"] #stage::after{background:radial-gradient(ellipse at 50% 48%,transparent 57%,#1f211b36 100%)}
+body[data-table-board][data-table-theme="diaoyucheng-1259"][data-info-board][data-desktop="1"] #table-scene .table-planks{height:calc(var(--table-board-h) + 100px)!important}
+body[data-table-board][data-table-theme="diaoyucheng-1259"][data-info-board][data-desktop="1"] #table-scene .table-prop{background-size:contain!important}
+body[data-table-board][data-table-theme="diaoyucheng-1259"][data-info-board][data-desktop="1"] #table-scene .table-lamp{transform:rotate(-21deg)}
+body[data-table-board][data-table-theme="diaoyucheng-1259"][data-info-board][data-desktop="1"] #table-scene .table-tea{transform:rotate(13deg)}
+body[data-table-board][data-table-theme="diaoyucheng-1259"][data-info-board][data-desktop="1"] #table-scene .table-fan{transform:rotate(-24deg)}
+body[data-table-board][data-table-theme="diaoyucheng-1259"][data-info-board][data-desktop="1"] #table-scene .table-map-shadow{
+ left:calc(var(--table-map-x) - var(--table-map-w)*.027);top:calc(var(--table-map-y) - var(--table-map-h)*.03);
+ width:calc(var(--table-map-w)*1.054);height:calc(var(--table-map-h)*1.06);
+ background:var(--bonampak-merged-map,url("../campaign/scenarios/diaoyucheng-1259/art/table/map-paper-edge.webp")) center/100% 100% no-repeat;
+ box-shadow:none!important;filter:drop-shadow(1px 2px 1px #332713c0) drop-shadow(4px 6px 4px #251a1180)
+}
+body[data-table-board][data-table-theme="diaoyucheng-1259"][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #karin-launch:has([data-fresh]:not([hidden]))::before{background-image:url("../campaign/scenarios/diaoyucheng-1259/art/table/karin-wave-a.webp");opacity:1}
+body[data-table-board][data-table-theme="diaoyucheng-1259"][data-info-board][data-desktop="1"] #stage #command-dock #desktop-tools #karin-launch:has([data-fresh]:not([hidden]))::after{background-image:url("../campaign/scenarios/diaoyucheng-1259/art/table/karin-wave-b.webp");opacity:0}
+body[data-table-board][data-table-theme="diaoyucheng-1259"][data-info-board][data-desktop="1"] #table-stones i{width:var(--table-stone-w);height:var(--table-stone-h);background-size:contain}
+body[data-table-board][data-table-theme="diaoyucheng-1259"][data-info-board][data-desktop="1"] #table-stones i:nth-child(1){left:calc(var(--table-map-x) - 17px);top:calc(var(--table-map-y) - 13px);transform:rotate(-24deg) scale(.84)}
+body[data-table-board][data-table-theme="diaoyucheng-1259"][data-info-board][data-desktop="1"] #table-stones i:nth-child(2){left:calc(var(--table-map-x) + var(--table-map-w) - 28px);top:calc(var(--table-map-y) - 12px);transform:rotate(31deg) scale(.68)}
+body[data-table-board][data-table-theme="diaoyucheng-1259"][data-info-board][data-desktop="1"] #table-stones i:nth-child(3){left:calc(var(--table-map-x) - 16px);top:calc(var(--table-map-y) + var(--table-map-h) - 18px);transform:rotate(57deg) scale(.73)}
+body[data-table-board][data-table-theme="diaoyucheng-1259"][data-info-board][data-desktop="1"] #table-stones i:nth-child(4){left:calc(var(--table-map-x) + var(--table-map-w) - 21px);top:calc(var(--table-map-y) + var(--table-map-h) - 19px);transform:rotate(-16deg) scale(.91)}
+
+body[data-table-board]:is([data-table-theme="nagakute"],[data-table-theme="sudomer-1420"],[data-table-theme="hastings"],[data-table-theme="manzikert-1071"],[data-table-theme="diaoyucheng-1259"])[data-info-board][data-desktop="1"] #table-scene .table-smoke{display:block;position:absolute;left:calc(var(--table-lamp-x) + var(--table-lamp-w)*.58);top:calc(var(--table-lamp-y) + var(--table-lamp-h)*.47);width:0;height:0;z-index:2}
+body[data-table-board]:is([data-table-theme="nagakute"],[data-table-theme="sudomer-1420"],[data-table-theme="hastings"],[data-table-theme="manzikert-1071"],[data-table-theme="diaoyucheng-1259"])[data-info-board][data-desktop="1"] .table-smoke i{position:absolute;left:-15px;top:-38px;width:30px;height:42px;background:url("../campaign/scenarios/bonampak/art/table/copal-smoke.webp") center/contain no-repeat;transform-origin:50% 94%;opacity:.35;pointer-events:none;mix-blend-mode:screen}
+body[data-table-board]:is([data-table-theme="nagakute"],[data-table-theme="sudomer-1420"],[data-table-theme="hastings"],[data-table-theme="manzikert-1071"],[data-table-theme="diaoyucheng-1259"])[data-info-board][data-desktop="1"][data-table-smoke="1"] .table-smoke i{animation:ink-incense-drift 5s linear infinite!important}
+body[data-table-board]:is([data-table-theme="nagakute"],[data-table-theme="sudomer-1420"],[data-table-theme="hastings"],[data-table-theme="manzikert-1071"],[data-table-theme="diaoyucheng-1259"])[data-info-board][data-desktop="1"][data-table-smoke="1"] .table-smoke i:nth-child(2){animation-delay:-2.5s!important}
+body[data-table-board]:is([data-table-theme="nagakute"],[data-table-theme="sudomer-1420"],[data-table-theme="hastings"],[data-table-theme="manzikert-1071"],[data-table-theme="diaoyucheng-1259"])[data-info-board][data-desktop="1"][data-table-smoke="0"] .table-smoke i:nth-child(2){display:none}
+
+body[data-table-board][data-table-theme="nagakute"][data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter] .compact-time::before{
+  content:"";position:absolute;left:calc(10% + (100% - var(--compact-progress,100%))*.8);top:26px;width:5px;height:5px;transform:translateX(-50%);border-radius:50%;background:#e2a65e;box-shadow:0 0 5px 2px #de8a4aaa;pointer-events:none
+}
+
+body[data-table-board][data-table-theme="nagakute"][data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter] .compact-time::after{
+  content:"";position:absolute;left:calc(10% + (100% - var(--compact-progress,100%))*.8 - 25px);top:-29px;width:50px;height:58px;
+  background:url("../campaign/scenarios/bonampak/art/table/copal-smoke.webp") center bottom/contain no-repeat;pointer-events:none;transform-origin:50% 95%;opacity:.4
+}
+
+body[data-table-board][data-table-theme="nagakute"][data-info-board][data-desktop="1"][data-table-smoke="1"] #clock>#pause-pill[data-compact-meter] .compact-time::after{animation:ink-incense-drift 4.6s linear infinite!important}
+body[data-table-board][data-table-theme="nagakute"][data-info-board][data-desktop="1"][data-table-smoke="0"] #clock>#pause-pill[data-compact-meter] .compact-time::after{animation:none!important;transform:scale(.7);opacity:.4}
+
+body[data-table-board][data-table-theme="sudomer-1420"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter]{background-position:center 24px!important;background-size:100% 40px!important}
+body[data-table-board][data-table-theme="sudomer-1420"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter]::before,body[data-table-board][data-table-theme="sudomer-1420"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter]::after{top:24px!important;left:0%!important;width:100%!important;height:40px!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
+body[data-table-board][data-table-theme="sudomer-1420"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter] .compact-time{top:3px!important;line-height:20px!important;font-size:14px!important}
+
+body[data-table-board][data-table-theme="hastings"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter]{background-position:center 24px!important;background-size:100% 40px!important}
+body[data-table-board][data-table-theme="hastings"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter]::before,body[data-table-board][data-table-theme="hastings"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter]::after{top:36px!important;left:4%!important;width:92%!important;height:15px!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
+body[data-table-board][data-table-theme="hastings"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter] .compact-time{top:3px!important;line-height:20px!important;font-size:14px!important}
+
+body[data-table-board][data-table-theme="diaoyucheng-1259"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter]{background-position:center!important;background-size:100% 64px!important}
+body[data-table-board][data-table-theme="diaoyucheng-1259"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter]::before,body[data-table-board][data-table-theme="diaoyucheng-1259"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter]::after{top:34px!important;left:10%!important;width:80%!important;height:7px!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
+body[data-table-board][data-table-theme="diaoyucheng-1259"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter] .compact-time{top:5px!important;line-height:20px!important;font-size:14px!important}
+
+/* Distinct map weights; their contact points stay outside the playable map. */
+body[data-table-board][data-table-theme="sudomer-1420"][data-info-board][data-desktop="1"] #table-stones i:first-child{
+ background-image:url("../campaign/scenarios/sudomer-1420/art/table/weight-iron.webp");width:calc(var(--table-stone-w)*1.65);height:calc(var(--table-stone-w)*1.5);transform:rotate(-23deg) scale(.85)
+}
+body[data-table-board][data-table-theme="hastings"][data-info-board][data-desktop="1"] #table-stones i:nth-child(1),
+body[data-table-board][data-table-theme="hastings"][data-info-board][data-desktop="1"] #table-stones i:nth-child(4){background-image:url("../campaign/scenarios/hastings/art/table/map-weight-flint.webp")}
+body[data-table-board][data-table-theme="hastings"][data-info-board][data-desktop="1"] #table-stones i:nth-child(2){background-image:url("../campaign/scenarios/hastings/art/table/map-weight-whorl.webp")}
+body[data-table-board][data-table-theme="hastings"][data-info-board][data-desktop="1"] #table-stones i:nth-child(3){background-image:url("../campaign/scenarios/hastings/art/table/map-weight-pouch.webp")}
+
+body[data-table-board][data-table-theme="diaoyucheng-1259"][data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter] .compact-time::before{
+  content:"";position:absolute;left:calc(10% + (100% - var(--compact-progress,100%))*.8);top:26px;width:5px;height:5px;transform:translateX(-50%);border-radius:50%;background:#e2a65e;box-shadow:0 0 5px 2px #de8a4aaa;pointer-events:none
+}
+
+body[data-table-board][data-table-theme="diaoyucheng-1259"][data-info-board][data-desktop="1"] #clock>#pause-pill[data-compact-meter] .compact-time::after{
+  content:"";position:absolute;left:calc(10% + (100% - var(--compact-progress,100%))*.8 - 25px);top:-29px;width:50px;height:58px;
+  background:url("../campaign/scenarios/bonampak/art/table/copal-smoke.webp") center bottom/contain no-repeat;pointer-events:none;transform-origin:50% 95%;opacity:.4
+}
+
+body[data-table-board][data-table-theme="diaoyucheng-1259"][data-info-board][data-desktop="1"][data-table-smoke="1"] #clock>#pause-pill[data-compact-meter] .compact-time::after{animation:ink-incense-drift 4.6s linear infinite!important}
+
+body[data-table-board][data-table-theme="diaoyucheng-1259"][data-info-board][data-desktop="1"][data-table-smoke="0"] #clock>#pause-pill[data-compact-meter] .compact-time::after{animation:none!important;transform:scale(.7);opacity:.4}
+
+body[data-table-board][data-table-theme="manzikert-1071"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter]{background:transparent url("../campaign/scenarios/manzikert-1071/art/table/oil-trough.webp") center 24px/98% 36px no-repeat!important}
+body[data-table-board][data-table-theme="manzikert-1071"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter]::before,body[data-table-board][data-table-theme="manzikert-1071"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter]::after{top:24px!important;left:1%!important;width:98%!important;height:36px!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
+body[data-table-board][data-table-theme="manzikert-1071"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter]::before{background-image:url("../campaign/scenarios/manzikert-1071/art/table/oil-dark.webp")!important}
+body[data-table-board][data-table-theme="manzikert-1071"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter]::after{background-image:url("../campaign/scenarios/manzikert-1071/art/table/oil-light.webp")!important}
+body[data-table-board][data-table-theme="manzikert-1071"][data-info-board][data-desktop="1"] #stage #clock>#pause-pill[data-compact-meter] .compact-time{top:3px!important;font-size:14px!important;line-height:20px!important}
+body[data-table-board][data-table-theme="manzikert-1071"][data-info-board][data-desktop="1"] #table-scene .table-smoke{left:calc(var(--table-lamp-x) + var(--table-lamp-w)*.92);top:calc(var(--table-lamp-y) + var(--table-lamp-h)*.38)}
+
+/* #35: one period-specific photographic platform + surrounding ground.
+   The safe-surface geometry is anchored to the same logical tabletop layout;
+   separately sized objects keep their A2-based scale. Legacy scene remains if loading fails. */
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-platform="1"] #stage{
+  background:#3c342c var(--table-platform-photo) var(--table-platform-x) var(--table-platform-y)/var(--table-platform-w) var(--table-platform-h) no-repeat!important;
+}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-platform="1"] #table-scene .table-planks{
+  display:none!important;
+}
+
+/* Fixed historical decorations share each platform photo's light and contact shadows.
+   Keep interaction layers; only remove redundant sprites after the new photo decodes.
+   Reproject the animated smoke from the generated wick or ember, for both camera modes. */
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-platform="1"] #table-scene .table-prop{
+  display:none!important;
+}
+body[data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-platform="1"] #table-scene .table-smoke{
+  left:var(--table-baked-smoke-x)!important;
+  top:var(--table-baked-smoke-y)!important;
+}
+
+/* Responsive tabletop pilot: a single uniformly scaled raster + fixed physical roster tray. */
+body[data-responsive-table][data-table-board][data-table-theme][data-info-board][data-desktop="1"][data-table-platform="1"] #stage{
+ background-color:#3c342c!important;background-image:var(--table-platform-photo),var(--table-art-field-ground)!important;
+ background-position:var(--table-platform-x) var(--table-platform-y),center!important;
+ background-size:var(--table-platform-w) var(--table-platform-h),auto 100%!important;
+ background-repeat:no-repeat,repeat!important;
+}
+body[data-responsive-table] #stage #command-dock{overflow:visible!important}
+body[data-responsive-table] #stage #command-dock #rail{box-sizing:border-box!important;height:var(--table-roster-height,314px)!important;min-height:0!important;max-height:var(--table-roster-height,314px)!important;overflow:hidden!important;padding:17px 16px 19px!important;gap:5px!important;flex:0 0 auto!important;display:flex!important;flex-direction:column!important}
+body[data-responsive-table] #rail .table-rail-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:3px;scrollbar-width:thin;scrollbar-color:#a48555 #33271d;padding:2px 3px;overscroll-behavior:contain}
+body[data-responsive-table] #rail .table-rail-tabs{display:flex;flex:0 0 auto;gap:4px}
+body[data-responsive-table] #rail .table-rail-tabs[hidden],body[data-responsive-table] #rail .chip[hidden]{display:none!important}
+body[data-responsive-table] #rail .table-rail-tabs button{flex:1;min-width:0;padding:3px;background:var(--table-art-field-slat) center/100% 100%;border:0;color:#f4e5c9;font:inherit;font-size:13px;cursor:pointer}
+body[data-responsive-table] #rail .table-rail-tabs button[aria-pressed="true"]{filter:brightness(1.35);box-shadow:inset 0 -2px #d7ba7e}
+body[data-responsive-table] #stage #command-dock #rail .chip{height:43px!important;min-height:43px!important;flex:0 0 43px!important}
+body[data-responsive-table] #stage #command-dock #rail .chip.scout{height:35px!important;min-height:35px!important;flex:0 0 35px!important}
+body[data-responsive-table] #stage>#cmdbar{left:var(--table-command-x)!important;top:var(--table-command-y)!important;width:var(--table-command-w)!important;height:auto!important;transform:translateY(-100%);z-index:4;box-sizing:border-box;background:var(--table-art-note-b) center/100% 100% no-repeat!important;border:1px solid #947651!important;border-radius:3px!important;color:#493520!important;box-shadow:0 3px 6px #24180d66!important;padding:11px 14px!important;overflow:visible!important}
+body[data-responsive-table] #stage>#cmdbar .cap{color:#493520!important;text-shadow:none!important}
+body[data-responsive-table] #stage>#cmdbar .row button{color:#493520!important;background:#ead8b7!important;border:1px solid #987d56!important;padding:0 9px!important}
+
+body[data-responsive-table] #stage #command-dock #rail .table-rail-tabs button{background:var(--table-art-field-slat) center/100% 100% no-repeat!important;color:#eadaaf!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-shadow:0 1px 2px #23180c!important;font-weight:600!important}
+body[data-responsive-table] #stage #command-dock #rail .table-rail-tabs button[aria-pressed="true"]{filter:brightness(1.3)!important;box-shadow:inset 0 -2px #d7ba7e!important;color:#fff4d0!important}

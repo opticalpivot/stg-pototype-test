@@ -1,0 +1,21 @@
+// Static markup of campaign/review/index.html
+I18N.add('zh-Hant',{
+  'page-review.1':"戰場重現｜夏凜",
+  'page-review.2':"戰場重現",
+  'page-review.3':"和夏凜一起回顧",
+  'page-review.4':"功能開發測試用",
+  'page-review.5':"戰場回放地圖",
+  'page-review.6':"準備中",
+  'page-review.7':"真實戰況",
+  'page-review.8':"當時情報",
+  'page-review.9':"開始回放",
+  'page-review.10':"回放時間軸",
+  'page-review.11':"播放速度",
+  'page-review.12':"重頭再看",
+  'page-review.13':"↺ 重播",
+  'page-review.14':"聊天：開",
+  'page-review.15':"進入後續劇情",
+  'page-review.16':"夏凜",
+  'page-review.17':"推進夏凜對話",
+  'page-review.18':"▼ 點一下繼續",
+});

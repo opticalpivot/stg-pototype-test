@@ -1,0 +1,20 @@
+// battle/interlude.js
+I18N.add('zh-Hant',{
+  'avg-battle.mountAvg.innerHTML.1':'從頭重讀',
+  'avg-battle.mountAvg.innerHTML.2':'回戰場',
+  'avg-battle.mountAvg.innerHTML.3':'對話選項',
+  'avg-battle.reveal.textContent.1':'點一下顯示整句',
+  'avg-battle.render.textContent.1':'請選擇',
+  'avg-battle.render.textContent.2':'▼ 點一下繼續',
+  'avg-battle.render.textContent.3':'▼ 本段結束，點一下返回',
+  'avg-battle.render.textContent.4':'▼ 點一下收起',
+  'avg-battle.mountAvg.interrupt.1':'戰役那邊有變化。先回去看看吧，我在這裡等你。',
+  'avg-battle.entries.waitLabel.1':'等待下一段：{title}',
+  'avg-battle.entries.waitLabel.2':'戰役開始後開放：{title}',
+  'avg-battle.meters.innerHTML.1':'好感',
+  'avg-battle.meters.innerHTML.2':'夏凜好感度',
+  'avg-battle.host.statusText.1':"Ⅱ 戰役已暫停 · {clock}",
+  'avg-battle.host.statusText.2':"▶ 戰役仍在進行 · {clock}",
+  'avg-battle.skip.label':'快轉 ▸▸',
+  'avg-battle.skip.hint':'按住快轉（或按住 Ctrl）',
+});

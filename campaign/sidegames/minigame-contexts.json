@@ -1,0 +1,51 @@
+[
+  {
+    "id": "nagakute",
+    "theme": "nagakute-survey",
+    "music": "nagakute",
+    "background": "scenarios/nagakute/art/survey-pavilion.webp",
+    "portrait": "../shared/assets/sengoku-adjutant.webp"
+  },
+  {
+    "id": "bonampak",
+    "theme": "bonampak",
+    "music": "bonampak",
+    "background": "scenarios/bonampak/art/camp.webp",
+    "portrait": "scenarios/bonampak/portraits/karin.webp"
+  },
+  {
+    "id": "kawanakajima",
+    "music": "kawanakajima",
+    "background": "scenarios/kawanakajima/art/hachimanbara.webp",
+    "portrait": "scenarios/kawanakajima/portraits/rin.webp",
+    "theme": "ukiyo-e"
+  },
+  {
+    "id": "sudomer-1420",
+    "theme": "bohemian",
+    "music": "sudomer-1420",
+    "background": "scenarios/sudomer-1420/art/ponds.webp",
+    "portrait": "scenarios/sudomer-1420/art/figure-adjutant.webp"
+  },
+  {
+    "id": "hastings",
+    "theme": "hastings",
+    "music": "hastings",
+    "background": "scenarios/hastings/art/camp.webp",
+    "portrait": "scenarios/hastings/portraits/karin.webp"
+  },
+  {
+    "id": "manzikert-1071",
+    "theme": "manzikert-1071",
+    "music": "manzikert-1071",
+    "background": "scenarios/manzikert-1071/art/camp.webp",
+    "portrait": "scenarios/manzikert-1071/portraits/karin.webp"
+  },
+  {
+    "id": "diaoyucheng-1259",
+    "theme": "diaoyucheng-1259",
+    "music": "diaoyucheng-1259",
+    "background": "scenarios/diaoyucheng-1259/art/camp.webp",
+    "portrait": "scenarios/diaoyucheng-1259/portraits/karin.webp"
+  }
+]
