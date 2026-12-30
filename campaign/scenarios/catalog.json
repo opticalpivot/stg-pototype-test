@@ -4,13 +4,13 @@
     "title": "長久手之戰",
     "subtitle": "1584 · 佛ヶ根",
     "summary": "從御旗山麓出發。先弄清楚林子後面的動靜，再決定走哪條路去拿佛ヶ根。",
-    "config": "scenarios/nagakute/campaign.json?v=art52",
+    "config": "scenarios/nagakute/campaign.json?v=demo2",
     "battlefields": {
-      "hotokegane": "scenarios/nagakute/battlefield.json?v=names1"
+      "hotokegane": "scenarios/nagakute/battlefield.json?v=demo2"
     },
-    "interludes": "scenarios/nagakute/interlude.json?v=names1",
+    "interludes": "scenarios/nagakute/interlude.json?v=demo2",
     "music": "nagakute",
-    "review": "scenarios/nagakute/review.json?v=names1",
+    "review": "scenarios/nagakute/review.json?v=demo2",
     "thumbnail": "scenarios/nagakute/art/menu-thumb.webp"
   },
   {
@@ -19,12 +19,12 @@
     "subtitle": "約 8 世紀末 · 林間空地",
     "summary": "先到林子邊找出對方的隊伍，再去搶下中間那塊空地。這是依古典馬雅壁畫畫風想像的一場小戰。",
     "music": "bonampak",
-    "config": "scenarios/bonampak/campaign.json?v=art52",
+    "config": "scenarios/bonampak/campaign.json?v=demo2",
     "battlefields": {
-      "clearing": "scenarios/bonampak/battlefield.json?v=names1"
+      "clearing": "scenarios/bonampak/battlefield.json?v=demo2"
     },
-    "interludes": "scenarios/bonampak/interlude.json?v=names1",
-    "review": "scenarios/bonampak/review.json?v=names1",
+    "interludes": "scenarios/bonampak/interlude.json?v=demo2",
+    "review": "scenarios/bonampak/review.json?v=demo2",
     "thumbnail": "scenarios/bonampak/art/menu-thumb.webp"
   }
 ]

@@ -22,7 +22,7 @@ I18N.add('zh-Hant',{
   'campaign.showScenarios.1':'戰役試玩',
   'campaign.showScenarios.textContent.1':'戰役試玩',
   'campaign.showScenarios.textContent.2':'選擇劇本',
-  'campaign.showScenarios.textContent.3':'選擇戰役劇本（功能開發測試用）',
+  'campaign.showScenarios.textContent.3':'選擇戰役劇本',
   'campaign.showScenarios.textContent.4':'小遊戲測試台（戰中小遊戲／AVG）',
   'campaign.showScenarios.textContent.5':'配樂試聽',
   'campaign.showScenarios.textContent.6':'音效試聽',
@@ -34,3 +34,4 @@ I18N.add('zh-Hant',{
   'campaign.loadScenario.2':'劇本載入失敗：{message}',
   'campaign.loadScenario.textContent.3':'選擇劇本',
 });
+

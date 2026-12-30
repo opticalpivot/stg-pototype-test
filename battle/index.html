@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-Hant"><meta charset="utf-8"><script>if(window.parent===window)location.replace("../campaign/story-flow/")</script>
+<html lang="zh-Hant"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#192021"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>本陣軍報 · 戰場引擎</title>
-<link rel="stylesheet" href="interlude.css?v=skip2"><link rel="stylesheet" href="info-board.css?v=i18n2"><link rel="stylesheet" href="themed-controls.css?v=themed7b"><link rel="stylesheet" href="table-board.css?v=responsive-table4"><style>
+<link rel="stylesheet" href="interlude.css?v=skip2"><link rel="stylesheet" href="info-board.css?v=fuzzy59"><link rel="stylesheet" href="themed-controls.css?v=rosterreport2"><link rel="stylesheet" href="table-board.css?v=fuzzy59-order-notes7-rosterreport2"><style>
 :root{--ink:#e6dcc6;--gold:#edca86;--line:#72694f;--panel:rgba(24,31,30,.93)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -15,6 +15,8 @@ button.active{background:#77582b;border-color:#c0a069}
 #safe-probe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 #stage{position:fixed;inset:0;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px)}
 #map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+/* Map weights remain above the map, but below the operator; controls stay clickable. */
+#table-hand-layer{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
 
 /* Top-left: time. Tapping the pill pauses / resumes. */
 #clock{position:absolute;left:calc(var(--sl) + 8px);right:calc(var(--sr) + 62px);top:4px;display:flex;gap:6px;z-index:3;pointer-events:none}
@@ -554,11 +556,12 @@ body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
 <button type="button" id="map-zoom-in" aria-label="放大地圖" title="放大地圖"></button>
 <button type="button" id="map-zoom-fit" aria-label="回到整幅地圖" title="回到整幅地圖"></button>
 </div>
+<canvas id="table-hand-layer" aria-hidden="true" hidden></canvas>
 <div id="landmark-tooltip" role="tooltip" hidden></div>
 
 <div id="clock"><div id="battle-caption" hidden></div><button id="info-report" type="button" aria-controls="reports" aria-expanded="true" hidden>軍報 ▴</button><button id="pause-pill" type="button"></button><button id="advance" class="primary" type="button"></button><button id="auto-scout" type="button" aria-pressed="false"></button><button id="mapmode" type="button" hidden>✕ 返回</button><div id="hint" role="status"><span id="hint-text"></span><button id="reform" type="button" hidden>♻ 整隊（保留80%）</button><button id="end-chip" type="button" hidden>⚑ 戰事結束・開啟結果</button></div></div>
 
-<div id="desktop-tools"><small id="desktop-shortcuts">1–7 選隊 · Enter 排入 · Space 推進／暫停 · Esc 取消</small></div><div id="desktop-help">1–7 選部隊 · Enter 排入前往／循環偵查 · Space 繼續／暫停 · Esc 取消 · 右鍵取消草案</div>
+<div id="desktop-tools"><small id="desktop-shortcuts">Enter 排入 · Space 繼續／暫停 · Esc 取消</small></div><div id="desktop-help">點棋子選隊 · 點地圖下令 · 右鍵取消草案 · Enter 排入 · Space 繼續／暫停 · Esc 取消</div>
 <div id="toast" role="status" aria-live="polite"></div>
 <button id="gear" type="button" aria-label="設定">⚙</button>
 <div id="rail" role="group" aria-label="選擇部隊或斥候"></div>
@@ -626,7 +629,7 @@ body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
 </div>
 <div id="rotate"><span class="ph">📱</span><strong>請將手機橫放</strong><span style="font-size:14px;color:#b9b8a8">本畫面為橫向操作設計。轉為橫放後遊戲會繼續。</span></div>
 
-<script src="../shared/i18n/load.js"></script>
+<script src="../shared/i18n/load.js?v=demo2"></script>
 <script src="../shared/i18n/dom.js"></script>
 <script>
 // BEGIN I18N
@@ -695,6 +698,8 @@ if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);
 // Battle state labels. Code uses the ids after "battle.task." / "battle.status."; only these lines are shown.
 I18N.add('zh-Hant',{
+  'battle.order.move':'前往',
+  'battle.order.disengage':'脫戰',
   'battle.task.move':'移動',
   'battle.task.hold':'固守',
   'battle.task.disengage':'脫離戰鬥',
@@ -749,8 +754,10 @@ I18N.add('zh-Hant',{
     ['正在行軍','行軍'],['正在固守','固守'],['原地待命','待命'],
     ['約\\s*(\\d+)\\s*人','約{num:1}人'],
   ],
+  // A head count inside any sentence, replaced by words where a scenario uses vague strength. [] keeps digits.
+  'battle-compact.figure':['(?:大約|約莫|約)?\\s*(\\d+)\\s*人'],
   // Words coloured inside a spoken report (alternatives of one pattern).
-  'battle-compact.keywords':['敵軍第\\d+隊','敵斥候\\d*','第\\d+隊','約?\\d+人','全滅','潰逃','交上手','接戰','交戰','佔領','抵達','固守','返營'],
+  'battle-compact.keywords':['敵軍第\\d+隊','敵斥候\\d*','第\\d+隊','約?\\d+人','(?:近)?[一二兩三四五六七八九十百千萬零]+(?:多人|人上下)','近[一二兩三四五六七八九十百千萬零]+人','全滅','潰逃','交上手','接戰','交戰','佔領','抵達','固守','返營'],
   // Unit names are shortened on map name plates.
   'battle-compact.plateName':[['(?:預備隊|前衛|隊)$','']],
   // Unit names are shortened on the replay board.
@@ -787,7 +794,7 @@ I18N.add('zh-Hant',{
   'battle-ui.sendDraft.1':'{short} 已無法接受指揮',
   'battle-ui.sendDraft.2':'只有最後回報為交戰中的部隊才能下達脫戰命令',
   'battle-ui.sendDraft.3':'直線路徑受阻，請改用最佳路徑或另選目的地',
-  'battle-ui.sendDraft.4':'已排入計畫：{short} → {label}（按「▶ 繼續」封發）',
+  'battle-ui.sendDraft.4':'已排入計畫：{short} → {label}（繼續進軍時封發）',
   'battle-ui.commitPlans.1':'{name}：了解',
   'battle-ui.commitPlans.entry.1':'了解',
   'battle-ui.entry.kind.1':'閒談',
@@ -815,7 +822,7 @@ I18N.add('zh-Hant',{
   'battle-ui.speechFor.3':'部隊全滅',
   'battle-ui.speechFor.4':'全滅',
   'battle-ui.speechFor.5':'{s} 已確認全滅',
-  'battle-ui.speechFor.6':'指揮官，{s}已確認全滅，無法再執行軍令。',
+  'battle-ui.speechFor.6':'{s}已確認全滅，無法再執行軍令。',
   'battle-ui.speechFor.7':'潰兵返營',
   'battle-ui.speechFor.8':'{s} 殘部返營，約{n}人',
   'battle-ui.speechFor.9':'整隊完成',
@@ -983,9 +990,9 @@ I18N.add('zh-Hant',{
   'battle-ui.say.engaged.2':'我先把這一刻記下來。後面的消息一到就告訴你。',
   'battle-ui.say.ongoing.1':'{s}還在{place}打著。傷亡多少，信上沒寫，我不亂猜。',
   'battle-ui.say.routine.1':'{s}在{place}{doing}，約{n}人。沒出事。',
-  'battle-ui.say.contact.1':'前方{place}看到{e}，約{n}人（{task}）。指揮官，要怎麼應對？',
+  'battle-ui.say.contact.1':'前方{place}看到{e}，約{n}人（{task}）。要怎麼應對？',
   'battle-ui.say.historical.1':'還有幾封舊一點的回報：{list}。看的時候記得它們舊了。',
-  'battle-ui.say.intro.1':'指揮官，{count}支部隊編成完畢，每隊約{per}人，在本陣待命。',
+  'battle-ui.say.intro.1':'{count}支部隊編成完畢，每隊約{per}人，在本陣待命。',
   'battle-ui.say.intro.2':'敵軍有兩隊，各約五百人，駐紮在東邊本陣。',
   'battle-ui.say.intro.3':'先派斥候出去看看吧。空著猜，不如看一眼。',
   'battle-ui.say.win.1':'拿下了。先讓我把名冊對一遍，看誰還沒回來。',
@@ -1008,7 +1015,7 @@ I18N.add('zh-Hant',{
   'battle-ui.chat.pool.14':'第一份情報先別全信。我的意思是，也不要丟掉。',
   'battle-ui.chat.pool.15':'要是能在午飯前結束就好了。我的飯糰快硬了。',
   'battle-ui.chat.pool.16':'士兵在傳，說對面的指揮官很沉得住氣。傳話的人沒見過他。',
-  'battle-ui.chat.pool.17':'今天還沒有人問過現在幾點。九點多了，指揮官。',
+  'battle-ui.chat.pool.17':'今天還沒有人問過現在幾點。九點多了喔。',
   'battle-ui.chat.pool.18':'等消息比趕路還累人。我的腳沒動，肩膀倒是很痠。',
   'battle-ui.chat.pool.19':'這批乾糧比上一批好一點。只好一點。',
   'battle-ui.chat.pool.20':'地圖上的線是直的，路可不是。',
@@ -1133,7 +1140,7 @@ I18N.add('zh-Hant',{
   'battle-ui.react.scoutFound.3':'這份消息很要緊，趁還新的時候用。',
   'battle-ui.react.enemyFled.1':'敵人退了。先別放鬆，他們可能再回來。',
   'battle-ui.react.enemyFled.2':'對面跑了。要追還是要守，你決定。',
-  'battle-ui.react.late.1':'時間不多了，指揮官。',
+  'battle-ui.react.late.1':'時間不多了。',
   'battle-ui.react.late.2':'時限快到了，要做決定就趁現在。',
   'battle-ui.react.late.3':'沙漏快漏完了。最想拿下的是哪一處？',
   'battle-ui.react.steady.1':'嗯，目前沒什麼異狀。',
@@ -1156,7 +1163,7 @@ I18N.add('zh-Hant',{
   'battle-ui.propose.regroup.2':'我建議先整隊，其他的晚一步沒關係。',
   'battle-ui.propose.reformGo.1':'整隊完直接再上，怎麼樣？',
   'battle-ui.propose.reformGo.2':'整好就出發，趁對面還沒站穩。',
-  'battle-ui.openers.urgent.1':'指揮官！',
+  'battle-ui.openers.urgent.1':'快看！',
   'battle-ui.openers.urgent.2':'先聽這個——',
   'battle-ui.openers.urgent.3':'等一下，',
   'battle-ui.openers.urgent.4':'抱歉打斷，',
@@ -1256,7 +1263,7 @@ I18N.add('zh-Hant',{
   'battle-ui.renderCompactRoster.2':'目前兵力未知／初始兵力',
   'battle-ui.renderCompactRoster.3':'最後回報：約 {compactReportNumber} 人（開局兵力 {n}%）',
   'battle-ui.renderCompactRoster.4':'兵力未知，等候軍報',
-  'battle-ui.refresh.1':'已擬定計畫，按「推進」封發',
+  'battle-ui.refresh.1':'已擬定計畫，繼續進軍時封發',
   'battle-ui.marker.loop.1':'↻ 循環',
   'battle-ui.marker.observe.1':'① 單次',
   'battle-ui.marker.watch.1':'⌖ 蹲點',
@@ -1286,7 +1293,7 @@ I18N.add('zh-Hant',{
   'battle-ui.renderCmdbar.button.1':'整隊（保留八成）',
   'battle-ui.renderCmdbar.task.1':'➜ 前往',
   'battle-ui.renderCmdbar.hold.1':'🛡 固守',
-  'battle-ui.renderCmdbar.1':'抵達後原地固守，受到傷害減少20%，不追擊；移動或撤退則解除',
+  'battle-ui.renderCmdbar.1':'抵達後原地固守，受到傷害減少20%，不追擊；新命令送到後解除',
   'battle-ui.renderCmdbar.retreat.1':'↩ 脫戰',
   'battle-ui.renderCmdbar.2':'撤往所選地點；接令時仍交戰會損失約7%兵力',
   'battle-ui.renderCmdbar.3':'僅最後回報為交戰中時可用',
@@ -1301,7 +1308,7 @@ I18N.add('zh-Hant',{
   'battle-ui.suggestScoutSpot.reason.1':'最後敵情已過 {age} 秒，建議再確認',
   'battle-ui.suggestScoutSpot.reason.2':'尚未建議過的地標，離本隊最近',
   'battle-ui.suggestScout.1':'目前沒有合適的建議，請自行選點',
-  'battle-ui.suggestScout.2':'建議：{label}（{reason}）。確認請選偵查方式，不要可按 ✕',
+  'battle-ui.suggestScout.2':'建議：{label}（{reason}）。確認請選偵查方式，不要請按「取消」',
   'battle-ui.autoScoutPick.reason.1':'已知戰場，情報已過 {n} 秒',
   'battle-ui.autoScoutPick.reason.2':'道路要衝',
   'battle-ui.autoScoutPick.reason.3':'道路或要地附近尚未偵查的地帶',
@@ -1313,7 +1320,7 @@ I18N.add('zh-Hant',{
   'battle-ui.renderBubble.defs.1':'➜ 前往',
   'battle-ui.renderBubble.defs.2':'🛡 固守',
   'battle-ui.renderBubble.defs.3':'↩ 脫戰',
-  'battle-ui.renderBubble.1':'抵達後原地固守，受到傷害減少20%，不追擊',
+  'battle-ui.renderBubble.1':'抵達後原地固守，受到傷害減少20%，不追擊；新命令送到後解除',
   'battle-ui.renderBubble.2':'撤往所選地點；接令時仍交戰會損失約7%兵力',
   'battle-ui.renderBubble.3':'僅最後回報為交戰中時可用',
   'battle-ui.renderBubble.4':'取消',
@@ -1328,7 +1335,7 @@ I18N.add('zh-Hant',{
   'battle-ui.updateInfoReport.1':'{extra}軍報{extra2}{extra3}',
   'battle-ui.main.12':'（直線）',
   'battle-ui.main.13':'計畫已擬：{short} → {label}{extra}',
-  'battle-ui.add.1':'抵達後原地固守，受到傷害減少20%，不追擊',
+  'battle-ui.add.1':'抵達後原地固守，受到傷害減少20%，不追擊；新命令送到後解除',
   'battle-ui.add.2':'撤往所選地點；接令時仍交戰會損失約7%兵力',
   'battle-ui.add.3':'僅最後回報為交戰中時可用',
   'battle-ui.main.14':'➜ 排入前往',
@@ -1339,7 +1346,7 @@ I18N.add('zh-Hant',{
   'battle-ui.main.19':'▶ 封發並繼續',
   'battle-ui.main.20':'保留計畫',
   'battle-ui.main.21':'撤銷計畫',
-  'battle-ui.main.22':'1–7 選隊伍；Enter 排入前往／循環偵查；Space 繼續／暫停；Esc 取消。',
+  'battle-ui.main.22':'點名冊或地圖上的棋子選部隊，再點地圖下令；右鍵取消草案。鍵盤：Enter 排入、Space 繼續／暫停、Esc 取消。',
   'battle-ui.report.cannotGo':"{s} 去不了：{reason}",
   'battle-ui.report.cannotDo':"{s} 辦不到：{reason}",
   'battle-ui.report.enemyRouted':"{e} 已被擊退，潰逃中，{place}",
@@ -1349,7 +1356,7 @@ I18N.add('zh-Hant',{
   'battle-ui.scoutName.long':"斥候{n}",
   'battle-ui.scoutName.short':"探{n}",
   'battle-ui.pickTarget.map':"{short}：點地圖選目的地。",
-  'battle-ui.pickTarget.side':"{short}：點右側地圖選目的地；也可使用精確模式。",
+  'battle-ui.pickTarget.side':'{short}：點右側地圖選目的地；要更準可按「精確位置」。',
   'battle-ui.table.rosterKnown':"最後回報：約 {n} 人（本隊滿格 {full} 人；共同尺度最大 {max} 人）",
   'battle-ui.table.rosterUnknown':"目前兵力未知（最後回報約 {n} 人）",
   'battle-ui.table.paused':"暫停中{extra}",
@@ -1373,6 +1380,28 @@ I18N.add('zh-Hant',{
   'battle-ui.table.trayTroops':"部隊",
   'battle-ui.table.trayScouts':"斥候",
   'battle-ui.table.reportAria':"{label}：{summary}",
+  'battle-ui.fuzzy.condition.0':'全沒了',
+  'battle-ui.fuzzy.condition.1':'沒剩幾個',
+  'battle-ui.fuzzy.condition.2':'剩不到一半',
+  'battle-ui.fuzzy.condition.3':'少了不少',
+  'battle-ui.fuzzy.condition.4':'少了一些',
+  'battle-ui.fuzzy.condition.5':'人都還在',
+  'battle-ui.fuzzy.unknown':'不清楚',
+  'battle-ui.fuzzy.valueTip':'最後回報的現況',
+  'battle-ui.fuzzy.musterTip':'出陣時{size}',
+  'battle-ui.fuzzy.meterKnown':'出陣時{size}；最後回報：{condition}',
+  'battle-ui.fuzzy.meterStale':'出陣時{size}；目前情況未明（先前回報：{condition}）',
+  'battle-ui.fuzzy.meterNone':'出陣時{size}；情況未明，等候軍報',
+  'battle-ui.fuzzy.digits':['零','一','二','三','四','五','六','七','八','九','兩'],
+  'battle-ui.fuzzy.units':['','十','百','千','萬'],
+  'battle-ui.fuzzy.about':'{n}上下',
+  'battle-ui.fuzzy.over':'{n}多',
+  'battle-ui.fuzzy.under':'近{n}',
+  'battle-ui.fuzzy.few':'不到十個',
+  'battle-ui.fuzzy.aboutMen':'{n}人上下',
+  'battle-ui.fuzzy.overMen':'{n}多人',
+  'battle-ui.fuzzy.underMen':'近{n}人',
+  'battle-ui.fuzzy.fewMen':'不到十個人',
 });
 // battle/src/scenario-adapter.js
 I18N.add('zh-Hant',{
@@ -1421,7 +1450,16 @@ I18N.add('zh-Hant',{
   'field.mission.defeatUnit':"擊潰{name}",
   'field.mission.ownStrength':"我軍折損約{value}成兵力",
   'field.mission.enemyStrength':"削弱敵方約{value}成兵力",
+  'field.mission.ownLoss':"我軍死傷{loss}",
+  'field.mission.enemyLoss':"讓敵軍死傷{loss}",
+  'field.mission.lossWords':["", "一點", "一些", "三成上下", "快一半", "一半上下", "超過一半", "大半", "大半", "幾乎全部", "全部"],
   'field.mission.tenths':["零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"],
+  'field.difficulty.label':'戰役難度',
+  'field.difficulty.easy':'簡單',
+  'field.difficulty.normal':'普通',
+  'field.difficulty.hard':'困難',
+  'field.difficulty.hint':'影響敵軍判斷、傳令及策略；兵力不變。下場戰役生效，尚未下令時可立即調整。',
+  'field.difficulty.next':'已設定，下場戰役生效。',
 });
 // shared/scenario.js
 I18N.add('zh-Hant',{
@@ -1517,6 +1555,7 @@ var _t=(key,params)=>globalThis.I18N.t(key,params);
 const BATTLE_LIMIT=2700;
 const places={camp:{x:80,y:310,label:_t('battle-ui.places.camp.1')},'south-west':{x:300,y:460,label:_t('battle-ui.places.southwest.1')},'south-east':{x:600,y:460,label:_t('battle-ui.places.southeast.1')},'north-west':{x:300,y:160,label:_t('battle-ui.places.northwest.1')},'north-east':{x:600,y:160,label:_t('battle-ui.places.northeast.1')},village:{x:450,y:390,label:_t('battle-ui.places.village.1')},woods:{x:450,y:160,label:_t('battle-ui.places.woods.1')},'enemy-camp':{x:820,y:310,label:_t('battle-ui.places.enemycamp.1')}};
 const canvas = document.querySelector('#map');
+const tableHandLayer = document.querySelector('#table-hand-layer');
 let ctx = canvas.getContext('2d');   // draw() swaps in an off-screen context while an event focus is playing
 const $ = selector => document.querySelector(selector);
 const bases = [{x:80,y:310},{x:820,y:310}];
@@ -1646,9 +1685,11 @@ function cameraTransform(from,to,zoom){
   mapCamera.x=worldX+(c.x+c.w/2-to.x)/S;mapCamera.y=worldY+(c.y+c.h/2-to.y)/S;
   applyMapCamera();$('#landmark-tooltip').hidden=true;renderBubble();draw();
 }
-const taskName=id=>id?I18N.t('battle.task.'+id):'',statusName=id=>id?I18N.t('battle.status.'+id):'';
+const taskName=id=>id?I18N.t('battle.task.'+id):'',orderName=id=>id==='move'||id==='disengage'?I18N.t('battle.order.'+id):taskName(id),statusName=id=>id?I18N.t('battle.status.'+id):'';
 const TASK_TEXT=Object.fromEntries(['move','hold','charge','melee','idle','evacuated','disengage','fallback','arrived','routed','regrouped'].map(k=>[k,I18N.t('battle.doing.'+k)]));
-const short = id => id.startsWith('ps')?_t('battle-ui.short.1',{value:(Number(id.slice(2))+1)}):id.startsWith('es')?_t('battle-ui.short.2',{value:(Number(id.slice(2))+1)}):id.startsWith('p')?_t('battle-ui.short.3',{slice:id.slice(1)}):_t('battle-ui.short.4',{slice:id.slice(1)});
+// #60: a unit with a name of its own is called by it; numbers are only the fallback (and for scouts).
+const unitName=id=>{try{return activeScenario?.scenario.units.find(u=>u.id===id&&!u.scout)?.name||'';}catch(e){return '';}};   // declared further down
+const short = id => unitName(id)||(id.startsWith('ps')?_t('battle-ui.short.1',{value:(Number(id.slice(2))+1)}):id.startsWith('es')?_t('battle-ui.short.2',{value:(Number(id.slice(2))+1)}):id.startsWith('p')?_t('battle-ui.short.3',{slice:id.slice(1)}):_t('battle-ui.short.4',{slice:id.slice(1)}));
 const r50 = n => Math.round(n/50)*50;
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
 // Place + compass word: "村莊南方", "南側道路西交界點東北方". Within 30 units of a landmark it is the landmark.
@@ -1669,8 +1710,27 @@ function coarseTarget(p) {
   return{point,label:describePoint(point).label};   // named from where it really ends up, as later reports will name it
 }
 
+// Local command feedback is not frontline intelligence. UI-only, never receive()/speech/replay.
+function reportEntries(){
+  return [...(game?.briefings||[]),...(polishedTable()&&infoBoard()?(game?.localNotices||[]):[])];
+}
+function noticeAge(e){
+  const age=compactReportAge(game.time,e.time);
+  return e.local?_t('battle-ui.places.camp.1')+' · '+age:age;
+}
+function appendLocalNotice(text){
+  const notices=game.localNotices||(game.localNotices=[]);
+  if(notices[0]?.report===text&&notices[0].time===game.time)return;
+  notices.unshift({id:++entrySeq,time:game.time,report:text,local:true,important:false,role:'local'});
+  notices.length=Math.min(12,notices.length);
+  renderReports();
+}
 function toast(text) {
   if(game&&game.reveal)return;   // nothing floats over the replay
+  if(game&&polishedTable()&&infoBoard()){
+    clearTimeout(toastTimer);$('#toast').classList.remove('show');
+    appendLocalNotice(text);return;
+  }
   const t=$('#toast');t.textContent=text;t.classList.add('show');
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400);
 }
@@ -1847,6 +1907,11 @@ function fillBody(body,e) {
 // The feed column has two parts: a terse battle report (no typing; tap the button for the history) and
 // the adjutant's speech box (read aloud, with suggested orders at an important stop).
 const SPEECH_KEYWORDS=new RegExp('('+(I18N.raw('battle-compact.keywords').join('|')||'(?!)')+')');
+// Unit names are coloured like unit numbers; the names are only known once a scenario is loaded.
+function speechKeywords(){
+  const names=(activeScenario?.scenario.units||[]).filter(u=>!u.scout&&u.name).map(u=>u.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  return names.length?new RegExp('('+[...names,SPEECH_KEYWORDS.source.slice(1,-1)].join('|')+')'):SPEECH_KEYWORDS;
+}
 function fillSpeechBody(body,entry,count=entry.text.length) {
   const text=entry.text.slice(0,count);
   const offset=entry.important?0:entry.reportOffset;
@@ -1858,7 +1923,7 @@ function fillSpeechBody(body,entry,count=entry.text.length) {
   const report=document.createElement('mark');
   report.className='speech-report'+(entry.important?' speech-urgent':'');
   // Cut into plain and coloured runs; numbers, units and turning points are what the eye needs.
-  text.slice(offset).split(SPEECH_KEYWORDS).forEach((part,i)=>{
+  text.slice(offset).split(speechKeywords()).forEach((part,i)=>{
     if(!part)return;
     if(!(i%2)){report.append(part);return;}
     const key=document.createElement('b');key.className='kw';key.textContent=part;report.append(key);
@@ -1872,6 +1937,7 @@ function compactReportAge(now,received){
 }
 function compactReportNumber(n){
   n=Number(n);if(n<=0)return 0;
+  if(fuzzyStrength()&&!game?.reveal)return Math.round(n);   // worded by vagueFigures, not rounded twice
   const step=n>=100?50:n>=10?10:1;
   return Math.max(1,Math.round(n/step)*step);
 }
@@ -1879,14 +1945,14 @@ function compactReportText(report){
   const figures=(text,match)=>text.replace(/\{num:(\d)\}|\$(\d)/g,(_,n,g)=>n?compactReportNumber(match[n]):match[g]);
   const apply=([pattern,to],text)=>text.replace(new RegExp(pattern,'g'),(...match)=>figures(to,match));
   const opening=I18N.raw('battle-compact.opening');
-  if(opening.length&&new RegExp(opening[0]).test(report))return apply(opening,report);
+  if(opening.length&&new RegExp(opening[0]).test(report))return vagueFigures(apply(opening,report));
   const rules=I18N.raw('battle-compact.lines');
-  return report.split('\n').map(line=>rules.reduce((text,rule)=>apply(rule,text),line)).join('\n');
+  return vagueFigures(report.split('\n').map(line=>rules.reduce((text,rule)=>apply(rule,text),line)).join('\n'));
 }
 function updateCompactReportAges(){
   if(!infoBoard())return;
   for(const t of document.querySelectorAll('#rep-list .rep-t[data-received]')){
-    setTxt(t,(t.dataset.urgent==='1'?'◆':'')+compactReportAge(game.time,Number(t.dataset.received)));
+    setTxt(t,(t.dataset.urgent==='1'?'◆':'')+noticeAge({time:Number(t.dataset.received),local:t.dataset.local==='1'}));
   }
 }
 function renderMissionStatus() {
@@ -1924,7 +1990,7 @@ function renderFeed() {if(!game)return;renderMissionStatus();renderReports();ren
 function renderReports() {
   const list=$('#rep-list'),rows=[],grouped=dialogueBoard(),info=infoBoard();
   const limit=grouped?(histOpen?60:5):(histOpen?90:3);
-  for(const e of info?[...game.briefings].sort((a,b)=>b.time-a.time||b.id-a.id):game.briefings){
+  for(const e of info?reportEntries().sort((a,b)=>b.time-a.time||b.id-a.id):game.briefings){
     if(!e.report)continue;
     const lines=grouped?[e.report]:e.report.split('\n').reverse();
     for(const line of lines)rows.push({e,line});
@@ -1935,12 +2001,12 @@ function renderReports() {
   list.replaceChildren();
   for(const {e,line} of info?rows:rows.reverse()){
     const r=document.createElement('div'),t=document.createElement('span'),b=document.createElement('span');
-    r.className='rep'+(e.important?' urgent':'')+(e.role==='scout'?' scout':'')+(e.id===feed.focus?' focus':'');
-    t.className='rep-t';t.dataset.received=String(e.time);t.dataset.urgent=e.id===feed.pauseId?'1':'0';
-    t.textContent=(e.id===feed.pauseId?'◆':'')+(info?compactReportAge(game.time,e.time):replayClock(e.time));
-    t.title=e.meta||_t('battle-ui.renderReports.1',{replayClock:replayClock(e.time)});
+    r.className='rep'+(e.important?' urgent':'')+(e.role==='scout'?' scout':'')+(e.id===feed.focus?' focus':'')+(e.local?' local-notice':'');
+    t.className='rep-t';t.dataset.received=String(e.time);t.dataset.urgent=e.id===feed.pauseId?'1':'0';t.dataset.local=e.local?'1':'0';
+    t.textContent=(e.id===feed.pauseId?'◆':'')+(info?noticeAge(e):replayClock(e.time));
+    t.title=e.local?noticeAge(e):(e.meta||_t('battle-ui.renderReports.1',{replayClock:replayClock(e.time)}));
     b.className='rep-b';fillBody(b,{text:info?compactReportText(line):line,kw:e.kw});
-    r.append(t);r.append(b);r.onclick=()=>focusEntry(e);list.append(r);
+    r.append(t);r.append(b);if(!e.local)r.onclick=()=>focusEntry(e);list.append(r);
   }
   list.scrollTop=info?(infoHistory===histOpen&&(histOpen||polishedTable()&&previousTop>3)?previousTop:0):grouped&&histOpen&&!atBottom?previousTop:list.scrollHeight;
   infoHistory=info?histOpen:null;
@@ -2345,7 +2411,7 @@ function issue(u,target,task,routeMode='best'){
   if(u.side===0){
     for(const d of game.dispatches.filter(d=>d.unitId===u.id&&!d.confirmedAt&&!['failed','notReached'].includes(d.status)))d.status='superseded';
     const dispatch={number:game.nextDispatch++,unitId:u.id,seq,target:{...target},task,routeMode,sentAt:game.time,status:'sent',confirmedAt:null};game.dispatches.push(dispatch);
-    log(_t('battle-ui.issue.3',{name:name(u.id),taskName:taskName(task),locationName:locationName(target)}),{toast:_t('battle-ui.issue.toast.2',{short:short(u.id),taskName:taskName(task),whereIs:whereIs(target)})});renderLedger();
+    log(_t('battle-ui.issue.3',{name:name(u.id),taskName:orderName(task),locationName:locationName(target)}),{toast:_t('battle-ui.issue.toast.2',{short:short(u.id),taskName:orderName(task),whereIs:whereIs(target)})});renderLedger();
     resumeWhenAllAssigned();
   }
   recordHistory();return true;
@@ -4437,6 +4503,40 @@ function actionIcon(el,label){
 }
 function strengthLabel(u,known,full){return (known?(u.n>0?Math.max(1,Math.round(u.n)):0):'？')+'/'+Math.max(0,Math.round(full));}
 const compactImageWatches=new WeakSet();
+// #59: commanders never had exact head counts. When a scenario turns this on, the roster shows the muster size in
+// vague words (never changes) plus the last reported condition in five steps; the simulation keeps exact numbers.
+// On for every scenario battle; a scenario may opt out with fieldOptions.fuzzyStrength:false.
+const fuzzyStrength=()=>{try{return !!activeScenario&&campaignFieldOptions.fuzzyStrength!==false;}catch(e){return false;}};   // both are declared further down
+// A head count as a headquarters would say it: a round figure plus "about / a bit over / nearly".
+function chineseFigure(v){
+  const d=I18N.raw('battle-ui.fuzzy.digits'),unit=I18N.raw('battle-ui.fuzzy.units');let out='',gap=false;
+  for(let p=4;p>=0;p--){
+    const n=Math.floor(v/10**p)%10;
+    if(!n){gap=!!out;continue;}
+    if(gap){out+=d[0];gap=false;}
+    out+=(p===1&&n===1&&!out?'':n===2&&p>=2?d[10]:d[n])+unit[p];
+  }
+  return out;
+}
+function amountWord(n,men){
+  const suffix=men?'Men':'';
+  if(n<10)return _t('battle-ui.fuzzy.few'+suffix);
+  const step=n>=1000?500:n>=300?100:n>=100?50:10,base=Math.round(n/step)*step,off=n-base;
+  return _t('battle-ui.fuzzy.'+(off>step/5?'over':off<-step/5?'under':'about')+suffix,{n:chineseFigure(base)});
+}
+// Every "about N men" a report or a line of speech produces. After the battle the plain rounded figures return.
+function vagueFigures(text){
+  const [pattern]=I18N.raw('battle-compact.figure');
+  return pattern&&typeof text==='string'&&fuzzyStrength()&&!game?.reveal?text.replace(new RegExp(pattern,'g'),(all,n)=>amountWord(Number(n),true)):text;
+}
+{
+  // Wrap I18N.t itself: later scripts declare their own global _t. The opening report keeps its digits
+  // until compactReportText has shortened it.
+  const plain=I18N.t;
+  I18N.t=(key,params)=>key==='field.scenarioBriefing.report.1'?plain(key,params):vagueFigures(plain(key,params));
+}
+function conditionStep(n,full){const r=n/full;return n<=0?0:r>=.9?5:r>=.7?4:r>=.5?3:r>=.25?2:1;}
+const conditionWord=step=>_t('battle-ui.fuzzy.condition.'+step);
 function compactStatusKey(st){
   if(st.kind)return st.kind;
   return st.state in COMPACT_STATUS?st.state:'unknown';
@@ -4472,13 +4572,25 @@ function renderCompactRoster(b,u,st,id,isScout){
   const capacity=tableMax&&full>0?clamp(full/tableMax,0,1):1;
   // u is the delivered HQ snapshot, not a live unit. Unknown snapshots retain previous.n.
   const lastReported=!!u&&Number.isFinite(u.n),lastKnownBar=!!tableMax&&full>0&&lastReported;
-  const fraction=lastKnownBar?clamp(u.n/full,0,1):known?markerInfo(u,false).frac:0;
+  const fuzzy=fuzzyStrength()&&!isScout&&full>0,step=fuzzy&&lastReported?conditionStep(u.n,full):0;
+  const fraction=fuzzy?(lastKnownBar||known?step/5:0):lastKnownBar?clamp(u.n/full,0,1):known?markerInfo(u,false).frac:0;
+  b.toggleAttribute('data-fuzzy-strength',fuzzy);
+  let muster=b.querySelector('.compact-muster');
+  if(fuzzy&&!muster){muster=document.createElement('span');muster.className='compact-muster';b.append(muster);}
+  else if(!fuzzy&&muster)muster.remove();
   meter.hidden=isScout;meter.toggleAttribute('data-unknown',!known);meter.toggleAttribute('data-last-known',!known&&lastKnownBar);value.hidden=!themed||isScout;
   if(themed&&!isScout){setTxt(value,strengthLabel(u,known,full));value.title=known?_t('battle-ui.renderCompactRoster.1'):_t('battle-ui.renderCompactRoster.2');}
   if(!isScout){
     setTxt(meter,'');meter.style.setProperty('--compact-progress',(100*fraction)+'%');
     meter.style.setProperty('--compact-capacity',(100*capacity)+'%');
     meter.title=known?(tableMax?_t('battle-ui.table.rosterKnown',{n:compactReportNumber(u.n),full,max:tableMax}):_t('battle-ui.renderCompactRoster.3',{compactReportNumber:compactReportNumber(u.n),n:Math.round(fraction*100)})):lastKnownBar?_t('battle-ui.table.rosterUnknown',{n:compactReportNumber(u.n)}):_t('battle-ui.renderCompactRoster.4');
+    if(fuzzy){
+      const size=amountWord(full,false),condition=known?conditionWord(step):_t('battle-ui.fuzzy.unknown');
+      meter.title=known?_t('battle-ui.fuzzy.meterKnown',{size,condition}):lastReported?_t('battle-ui.fuzzy.meterStale',{size,condition:conditionWord(step)}):_t('battle-ui.fuzzy.meterNone',{size});
+      setTxt(muster,size);muster.title=_t('battle-ui.fuzzy.musterTip',{size});
+      setTxt(value,condition);value.title=_t('battle-ui.fuzzy.valueTip');
+      if(!themed)value.hidden=false;
+    }
     meter.setAttribute('aria-label',meter.title);
   }
 }
@@ -4541,15 +4653,15 @@ function refresh() {
     b.disabled=!hasReportedStrength(u);b.classList.toggle('active',active&&!b.disabled);b.setAttribute('aria-pressed',String(active&&!b.disabled));b.dataset.state=st.state;
     const label=isScout?_t(infoBoard()?'battle-ui.scoutName.long':'battle-ui.scoutName.short',{n:Number(id.slice(2))+1}):_t('battle-ui.refresh.4',{slice:id.slice(1)});
     const commander=activeScenario&&!isScout?activeScenario.scenario.units.find(unit=>unit.id===id)?.name:null;
-    setTxt(b.children[0].children[0],label);
-    setTxt(b.children[0].children[1],commander?' '+commander:'');
+    setTxt(b.children[0].children[0],commander?'':label);
+    setTxt(b.children[0].children[1],commander||'');
     if(infoBoard()){renderCompactRoster(b,u,st,id,isScout);}
     else{b.children[3].hidden=true;b.children[4].hidden=true;b.children[2].hidden=false;delete b.children[1].dataset.iconKey;
     const ic=theme().icon(st),bg=ic.img?'url('+ic.img+')':'';setTxt(b.children[1],ic.text||'');if(b.children[1].dataset.bg!==bg){b.children[1].dataset.bg=bg;b.children[1].style.backgroundImage=bg;}b.children[1].classList.toggle('px',!!ic.img);
     setTxt(b.children[2],isScout?(st.marker||_t('battle-ui.refresh.2')):u&&u.n>0?(theme().strengthText?theme().strengthText(u,strengthKnown(u)):(strengthKnown(u)?_t('battle-ui.refresh.5',{n:Math.ceil(u.n)}):'？')):'—');
     }
     if(responsiveTable())b.hidden=units.length>6&&((trayGroup==='scouts')!==isScout);else b.hidden=false;
-    b.title=st.label+(infoBoard()&&!isScout?'；'+b.children[2].title+(themedControls()?'；'+b.children[4].textContent:''):'');b.setAttribute('aria-label',name(id)+'，'+b.title);
+    b.title=st.label+(infoBoard()&&!isScout?'；'+b.children[2].title+(themedControls()&&!b.hasAttribute('data-fuzzy-strength')?'；'+b.children[4].textContent:''):'');b.setAttribute('aria-label',name(id)+'，'+b.title);
   }
   if(responsiveTable()&&trayReveal){const item=[...rail.children].find(b=>b.dataset.unit===trayReveal&&!b.hidden);if(item){const a=item.getBoundingClientRect(),r=rail.getBoundingClientRect();if(a.top<r.top)rail.scrollTop+=a.top-r.top;else if(a.bottom>r.bottom)rail.scrollTop+=a.bottom-r.bottom;}trayReveal=null;}
   if(infoBoard()){const art=campaignFieldOptions.mapArt,texture=art?'url('+JSON.stringify(art)+')':'none';if(document.body.style.getPropertyValue('--compact-texture')!==texture)document.body.style.setProperty('--compact-texture',texture);}
@@ -4657,7 +4769,7 @@ function renderCmdbar() {
     else{add(_t('battle-ui.renderCmdbar.task.1'),()=>sendDraft('move'),'primary').dataset.task='move';const hold=add(_t('battle-ui.renderCmdbar.hold.1'),()=>sendDraft('hold'));hold.dataset.task='hold';hold.title=_t('battle-ui.renderCmdbar.1');const retreat=add(_t('battle-ui.renderCmdbar.retreat.1'),()=>sendDraft('disengage'));retreat.dataset.task='disengage';retreat.disabled=!withdraw;retreat.title=withdraw?_t('battle-ui.renderCmdbar.2'):_t('battle-ui.renderCmdbar.3');}
     add(_t('battle-ui.renderCmdbar.id.1'),startPrecise).id='precise';add('✕',()=>setDraft(null),'x');
   }else{
-    cap.textContent=plan?_t('battle-ui.renderCmdbar.textContent.4',{short:short(selected),label:plan.label,taskName:taskName(plan.task),extra:(plan.routeMode==='direct'?_t('battle-ui.renderCmdbar.textContent.3'):'')}):_t('battle-ui.renderCmdbar.textContent.5',{short:short(selected)});
+    cap.textContent=plan?_t('battle-ui.renderCmdbar.textContent.4',{short:short(selected),label:plan.label,taskName:orderName(plan.task),extra:(plan.routeMode==='direct'?_t('battle-ui.renderCmdbar.textContent.3'):'')}):_t('battle-ui.renderCmdbar.textContent.5',{short:short(selected)});
     if(plan)add(_t('battle-ui.renderCmdbar.4'),()=>{delete plans[selected];refresh();draw();});
     if(scout&&scoutLoop(selected))add(_t('battle-ui.renderCmdbar.5'),()=>stopScoutLoop(selected));
     if(scout&&!plan)add(_t('battle-ui.renderCmdbar.id.2'),suggestScout).id='suggest-scout';
@@ -4958,8 +5070,9 @@ const TABLE_PUSH_PROFILES={
   'manzikert-1071':{tipX:248/512,tipY:751/768,wrist:410/768,split:200/768}
 };
 let tablePushHand=null,tablePushProfile=null;
-function topPushActive(a=tableOperator.active){return polishedTable()&&(eventFocus.phase!=='idle'||mapCamera.zoom<=1.001)&&(a?.from||a?.to)&&tablePushProfile&&tablePushHand?.complete&&tablePushHand.naturalWidth>0;}
+function topPushActive(a=tableOperator.active){return polishedTable()&&(a?.from||a?.to)&&tablePushProfile&&tablePushHand?.complete&&tablePushHand.naturalWidth>0;}
 function drawTopPushHand(project=toScreen,zoomScale=1,focused=false){
+  tableHandLayer.hidden=true;
   const a=tableOperator.active;if(game.reveal||!topPushActive(a)||!tableMotion)return;
   const t=clamp(a.frameT??(performance.now()-a.start)/TABLE_MOVE_MS,0,1),start=a.from||{x:a.to.x,y:-48},end=a.to||a.from;
   const ease=p=>p*p*(3-2*p);let x,y,anchor;
@@ -4967,18 +5080,25 @@ function drawTopPushHand(project=toScreen,zoomScale=1,focused=false){
   else if(t<.72){const p=ease((t-.28)/.44);anchor=project({x:start.x+(end.x-start.x)*p,y:start.y+(end.y-start.y)*p});if(!anchor)return;x=anchor.x;y=anchor.y;}
   else{anchor=project(end);if(!anchor)return;const p=ease((t-.72)/.28);x=anchor.x;y=anchor.y+(-16-anchor.y)*p;}
   if(focused&&(anchor.x<view.clip.x||anchor.x>view.clip.x+view.clip.w||anchor.y>view.clip.y+view.clip.h))return;
+  // In a manually zoomed/panned view, an off-screen counter must not bring the arm onto the surrounding UI.
+  if(!focused&&mapCamera.zoom>1.001&&(anchor.x<view.clip.x||anchor.x>view.clip.x+view.clip.w||anchor.y<view.clip.y||anchor.y>view.clip.y+view.clip.h))return;
   const img=tablePushHand,W=img.naturalWidth,H=img.naturalHeight,g=tablePushProfile;
   // A 155mm wrist-to-index length on the 594mm-wide map, independent of the animation's reach.
   const tipX=W*g.tipX,tipY=H*g.tipY,wrist=H*g.wrist,split=H*g.split;
   const s=(view.clip.w/594*155*zoomScale)/(tipY-wrist),left=x-tipX*s,top=y-tipY*s;
-  ctx.save();ctx.setTransform(view.dpr,0,0,view.dpr,0,0);ctx.globalAlpha=1;
-  if(top<=0){ctx.drawImage(img,left,top,W*s,H*s);}
+  // A separate transparent foreground keeps the hand above the DOM map weights without covering the controls.
+  if(tableHandLayer.width!==canvas.width)tableHandLayer.width=canvas.width;
+  if(tableHandLayer.height!==canvas.height)tableHandLayer.height=canvas.height;
+  const handCtx=tableHandLayer.getContext('2d');
+  handCtx.setTransform(1,0,0,1,0,0);handCtx.clearRect(0,0,tableHandLayer.width,tableHandLayer.height);
+  handCtx.save();handCtx.setTransform(view.dpr,0,0,view.dpr,0,0);handCtx.globalAlpha=1;
+  if(top<=0){handCtx.drawImage(img,left,top,W*s,H*s);}
   else{ // Only the cloth above the wrist can extend; never stretch the hand or change the finger anchor.
     const mid=top+split*s;
-    ctx.drawImage(img,0,0,W,split,left,-2,W*s,mid+2);
-    ctx.drawImage(img,0,split,W,H-split,left,mid,W*s,(H-split)*s);
+    handCtx.drawImage(img,0,0,W,split,left,-2,W*s,mid+2);
+    handCtx.drawImage(img,0,split,W,H-split,left,mid,W*s,(H-split)*s);
   }
-  ctx.restore();
+  handCtx.restore();tableHandLayer.hidden=false;
 }
 function drawTableOperator(env){
   const o=tableOperator;if(game.reveal){o.replay=true;return;}
@@ -5486,7 +5606,7 @@ function featherFocusEdges(c,clip,dpr,width){
   c.restore();
 }
 function draw() {
-  if(!game||!view.w)return;
+  if(!game||!view.w){tableHandLayer.hidden=true;return;}
   const f=eventFocus;
   if(bohemianDepth&&!bohemianDepth.warm&&depthReady()){   // build the stitch/shadow canvases ahead of time, not on the first zoom frame
     const art=bohemianDepth;art.warm=true;setTimeout(()=>{if(bohemianDepth!==art)return;const p=artProfile();if(p.thread)threadGround(art.ground,p);art.layers.forEach(layerShadow);},200);}
@@ -5968,14 +6088,14 @@ $('#mission-status').onkeydown=e=>{if(tableBoard()&&(e.key==='Enter'||e.key===' 
 
 function updateInfoReport(){
   const button=$('#info-report');if(!infoBoard())return;
-  const entries=game?.briefings.filter(e=>e.report)||[];
+  const entries=reportEntries().filter(e=>e.report);
   if(infoReportOpen)infoReportSeen=Math.max(infoReportSeen,...entries.map(e=>e.id));
   const unread=entries.filter(e=>e.id>infoReportSeen).length;
   const urgent=!!(game.paused&&feed.pauseId&&entries.some(e=>e.id===feed.pauseId&&e.important));
   document.body.dataset.infoOpen=infoReportOpen?'1':'0';
   const label=_t('battle-ui.updateInfoReport.1',{extra:(urgent?'！':''),extra2:(!infoReportOpen&&unread?' '+Math.min(99,unread):''),extra3:(polishedTable()?'':infoReportOpen?' ▴':' ▾')});setThemedButton(button,'report',label);
   button.dataset.urgent=urgent?'1':'0';button.setAttribute('aria-expanded',String(infoReportOpen));
-  if(tableBoard()){const newest=[...entries].sort((a,b)=>b.time-a.time||b.id-a.id)[0];button.dataset.tableSummary=newest?_t('battle-ui.table.reportSummary',{age:compactReportAge(game.time,newest.time),report:compactReportText(newest.report).replace(/\s*\n\s*/g,' ')}):_t('battle-ui.table.noReport');button.setAttribute('aria-label',infoReportOpen?label:_t('battle-ui.table.reportAria',{label,summary:button.dataset.tableSummary}));}else{delete button.dataset.tableSummary;button.removeAttribute('aria-label');}
+  if(tableBoard()){const newest=[...entries].sort((a,b)=>b.time-a.time||b.id-a.id)[0];button.dataset.tableSummary=newest?_t('battle-ui.table.reportSummary',{age:noticeAge(newest),report:compactReportText(newest.report).replace(/\s*\n\s*/g,' ')}):_t('battle-ui.table.noReport');button.setAttribute('aria-label',infoReportOpen?label:_t('battle-ui.table.reportAria',{label,summary:button.dataset.tableSummary}));}else{delete button.dataset.tableSummary;button.removeAttribute('aria-label');}
 }
 $('#info-report').onclick=()=>{infoReportOpen=!infoReportOpen;updateInfoReport();if(tableBoard())layout();};
 function arrangeInfoBoard(active){
@@ -6199,11 +6319,13 @@ renderBubble=function(){
     bubble.dataset.desktopKey=key;bubble.dataset.kind='desktop';bubble.replaceChildren();
     const cap=document.createElement('div'),row=document.createElement('div');cap.className='cap';row.className='row';
     renderRouteCaption(cap,draft?short(selected)+' → '+draft.label:_t('battle-ui.main.13',{short:short(selected),label:pending.label,extra:(pending.routeMode==='direct'?_t('battle-ui.main.12'):'')}),!!draft&&!scout);
-    const add=(label,fn,primary,task)=>{const b=document.createElement('button');b.type='button';actionIcon(b,label);if(primary)b.className='primary';if(task)b.dataset.task=task;if(task==='hold')b.title=_t('battle-ui.add.1');if(task==='disengage'){b.disabled=!withdraw;b.title=withdraw?_t('battle-ui.add.2'):_t('battle-ui.add.3');}b.onclick=e=>{e.stopPropagation();fn();};row.append(b);};
+    const add=(label,fn,primary,task)=>{const b=document.createElement('button');b.type='button';actionIcon(b,label);if(primary)b.className='primary';if(task)b.dataset.task=task;if(task==='hold')b.title=_t('battle-ui.add.1');if(task==='disengage'){b.disabled=!withdraw;b.title=withdraw?_t('battle-ui.add.2'):_t('battle-ui.add.3');}b.onclick=e=>{e.stopPropagation();fn();};row.append(b);return b;};
     if(draft){
       for(const [label,task] of scout?SCOUT_ORDERS:[[_t('battle-ui.main.14'),'move'],[_t('battle-ui.main.15'),'hold'],[_t('battle-ui.main.16'),'disengage']])add(label,()=>sendDraft(task),task===(scout?DEFAULT_SCOUT_ORDER:'move'),task);
       if(scout&&scoutLoop(selected))add(_t('battle-ui.main.17'),()=>{stopScoutLoop(selected);setDraft(null);});
-      add(_t('battle-ui.main.18'),()=>setDraft(null));
+      const cancel=add(_t('battle-ui.main.18'),()=>setDraft(null));
+      if(polishedTable()){cancel.classList.add('table-order-cancel');cancel.setAttribute('aria-label',_t('battle-ui.renderBubble.4'));}
+
     }else{
       add(_t('battle-ui.main.19'),togglePlay,true);
       add(_t('battle-ui.main.20'),()=>{bubble.hidden=true;desktopDismissed=key;});
@@ -6213,6 +6335,7 @@ renderBubble=function(){
   }
   if(desktopDismissed===key){bubble.hidden=true;return;}
   bubble.hidden=false;
+  bubble.classList.toggle('table-order-draft',polishedTable()&&!!draft);
   bubble.style.maxWidth=Math.max(1,Math.floor(view.clip.w-8))+'px';
   const point=toScreen(target),bw=bubble.offsetWidth||340,bh=bubble.offsetHeight||86;
   const right=view.clip.x+view.clip.w,bottom=view.clip.y+view.clip.h;
@@ -6694,7 +6817,12 @@ function missionText(m,r){
   if(r.type==='capture')return own?_t('field.missionText.1',{name,span}):_t('field.missionText.2',{name});
   if(r.type==='protect')return _t(own?'field.mission.protectOwn':'field.mission.protectEnemy',{name,span});
   if(r.type==='delay')return _t(own?'field.mission.delayOwn':'field.mission.delayEnemy',{span});
-  if(r.type==='strength_at_most')return _t(own?'field.mission.ownStrength':'field.mission.enemyStrength',{value:_t('field.mission.tenths')[Math.round((1-r.ratio)*10)]});
+  if(r.type==='strength_at_most'){
+    const tenths=Math.round((1-r.ratio)*10);
+    if(campaignFieldOptions.fuzzyStrength===false)return _t(own?'field.mission.ownStrength':'field.mission.enemyStrength',{value:_t('field.mission.tenths')[tenths]});
+    const loss=_t('field.mission.lossWords')[tenths];
+    return _t(own?'field.mission.ownLoss':'field.mission.enemyLoss',{loss});
+  }
   if(r.type==='eliminate_all')return own?_t('field.missionText.11'):_t('field.missionText.12');
   if(r.type==='eliminate_unit')return _t(own?'field.mission.loseUnit':'field.mission.defeatUnit',{name});
   return SCENARIO.describe(m,r);
@@ -6719,7 +6847,7 @@ const m=activeScenario,mission=m.scenario.victory.find(r=>['capture','protect','
 return {advice:_t('field.advice.1',{missionText:missionText(m,mission)})};
 };
 const originalRefresh=refresh;refresh=function(){originalRefresh();if(activeScenario){$('#split').disabled=true;$('#split-note').textContent=_t('field.textContent.1');}};
-function scenarioBriefing(){const own=game.units.filter(u=>u.side===0&&!u.scout),enemy=game.units.filter(u=>u.side===1&&!u.scout);const total=list=>list.reduce((t,u)=>t+u.n,0);const report=_t('field.scenarioBriefing.report.1',{name:activeScenario.name,length:own.length,total:total(own),length2:enemy.length,total2:total(enemy)});return makeEntry({kind:_t('field.scenarioBriefing.kind.1'),title:_t('field.scenarioBriefing.1'),important:true,observedAt:0,report,lines:campaignFieldOptions.adjutant==='nagakute'?[_t('field.scenarioBriefing.lines.1')]:[report,_t('field.scenarioBriefing.lines.4',{extra:(activeScenario.scenario.victoryMode==='all'?_t('field.scenarioBriefing.lines.2'):_t('field.scenarioBriefing.lines.3')),join:activeScenario.scenario.victory.map(r=>missionText(activeScenario,r)).join('；')}),_t('field.scenarioBriefing.lines.5',{extra:(activeScenario.scenario.defeatMode==='all'?_t('field.scenarioBriefing.lines.2'):_t('field.scenarioBriefing.lines.3')),join:activeScenario.scenario.defeat.map(r=>missionText(activeScenario,r)).join('；')})],meta:_t('field.scenarioBriefing.meta.1')});}
+function scenarioBriefing(){const own=game.units.filter(u=>u.side===0&&!u.scout),enemy=game.units.filter(u=>u.side===1&&!u.scout);const total=list=>list.reduce((t,u)=>t+u.n,0);const report=_t('field.scenarioBriefing.report.1',{name:activeScenario.name,length:own.length,total:total(own),length2:enemy.length,total2:total(enemy)});return makeEntry({kind:_t('field.scenarioBriefing.kind.1'),title:_t('field.scenarioBriefing.1'),important:true,observedAt:0,report,lines:campaignFieldOptions.adjutant==='nagakute'?[_t('field.scenarioBriefing.lines.1')]:[vagueFigures(report),_t('field.scenarioBriefing.lines.4',{extra:(activeScenario.scenario.victoryMode==='all'?_t('field.scenarioBriefing.lines.2'):_t('field.scenarioBriefing.lines.3')),join:activeScenario.scenario.victory.map(r=>missionText(activeScenario,r)).join('；')}),_t('field.scenarioBriefing.lines.5',{extra:(activeScenario.scenario.defeatMode==='all'?_t('field.scenarioBriefing.lines.2'):_t('field.scenarioBriefing.lines.3')),join:activeScenario.scenario.defeat.map(r=>missionText(activeScenario,r)).join('；')})],meta:_t('field.scenarioBriefing.meta.1')});}
 function applyScenario(data){const m=MAP.fromJSON(data);m.scenario??=SCENARIO.defaults(m);const errors=MAP.validate(m).filter(p=>p.level==='error');if(errors.length)throw new Error(errors[0].msg);
 $('#scenario-error').textContent='';$('#start-scenario-error').textContent='';activeScenario=m;
 const uiStyle=campaignFieldOptions.uiStyle??(['ukiyo-e','bohemian'].includes(m.style)?m.style:null);
@@ -6813,4 +6941,4 @@ layout();init();setAdjutant(adjutantId,false);layout();showStart();requestAnimat
 <script src="knight-duel/run.js?v=i18n2"></script>
 <script src="golden-road/run.js?v=i18n2"></script>
 <script src="herb-encounter/run.js?v=i18n2"></script>
-<script src="../shared/portrait-facing.js?v=collar51"></script><script src="interlude.js?v=collar51"></script><script src="review-recorder.js?v=hold2"></script><link rel="stylesheet" href="tutorial.css?v=41"><script src="tutorial.js?v=41"></script></html>
+<script src="../shared/portrait-facing.js?v=demo2"></script><script src="interlude.js?v=collar51"></script><script src="review-recorder.js?v=hold2"></script><link rel="stylesheet" href="tutorial.css?v=41"><script src="tutorial.js?v=41"></script><script src="scenario-difficulty.js?v=43-merged1"></script></html>

@@ -25,6 +25,7 @@ function validate(c){
       (field.speed!==undefined&&![1,3,6,12,24].includes(field.speed))||
       (field.initialEnemyIntel!==undefined&&typeof field.initialEnemyIntel!=='boolean')||
       (field.showObjective!==undefined&&typeof field.showObjective!=='boolean')||
+      (field.fuzzyStrength!==undefined&&typeof field.fuzzyStrength!=='boolean')||
       (field.talk!==undefined&&(!plain(field.talk)||!lines(field.talk.briefing)||(field.talk.asides!==undefined&&!lines(field.talk.asides))||
         (field.talk.knowledge!==undefined&&!lines(field.talk.knowledge))||
         (field.talk.personality!==undefined&&(typeof field.talk.personality!=='string'||!field.talk.personality.trim()))))||

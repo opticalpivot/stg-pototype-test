@@ -423,7 +423,12 @@ function missionText(m,r){
   if(r.type==='capture')return own?_t('field.missionText.1',{name,span}):_t('field.missionText.2',{name});
   if(r.type==='protect')return _t(own?'field.mission.protectOwn':'field.mission.protectEnemy',{name,span});
   if(r.type==='delay')return _t(own?'field.mission.delayOwn':'field.mission.delayEnemy',{span});
-  if(r.type==='strength_at_most')return _t(own?'field.mission.ownStrength':'field.mission.enemyStrength',{value:_t('field.mission.tenths')[Math.round((1-r.ratio)*10)]});
+  if(r.type==='strength_at_most'){
+    const tenths=Math.round((1-r.ratio)*10);
+    if(campaignFieldOptions.fuzzyStrength===false)return _t(own?'field.mission.ownStrength':'field.mission.enemyStrength',{value:_t('field.mission.tenths')[tenths]});
+    const loss=_t('field.mission.lossWords')[tenths];
+    return _t(own?'field.mission.ownLoss':'field.mission.enemyLoss',{loss});
+  }
   if(r.type==='eliminate_all')return own?_t('field.missionText.11'):_t('field.missionText.12');
   if(r.type==='eliminate_unit')return _t(own?'field.mission.loseUnit':'field.mission.defeatUnit',{name});
   return SCENARIO.describe(m,r);
@@ -448,7 +453,7 @@ const m=activeScenario,mission=m.scenario.victory.find(r=>['capture','protect','
 return {advice:_t('field.advice.1',{missionText:missionText(m,mission)})};
 };
 const originalRefresh=refresh;refresh=function(){originalRefresh();if(activeScenario){$('#split').disabled=true;$('#split-note').textContent=_t('field.textContent.1');}};
-function scenarioBriefing(){const own=game.units.filter(u=>u.side===0&&!u.scout),enemy=game.units.filter(u=>u.side===1&&!u.scout);const total=list=>list.reduce((t,u)=>t+u.n,0);const report=_t('field.scenarioBriefing.report.1',{name:activeScenario.name,length:own.length,total:total(own),length2:enemy.length,total2:total(enemy)});return makeEntry({kind:_t('field.scenarioBriefing.kind.1'),title:_t('field.scenarioBriefing.1'),important:true,observedAt:0,report,lines:campaignFieldOptions.adjutant==='nagakute'?[_t('field.scenarioBriefing.lines.1')]:[report,_t('field.scenarioBriefing.lines.4',{extra:(activeScenario.scenario.victoryMode==='all'?_t('field.scenarioBriefing.lines.2'):_t('field.scenarioBriefing.lines.3')),join:activeScenario.scenario.victory.map(r=>missionText(activeScenario,r)).join('；')}),_t('field.scenarioBriefing.lines.5',{extra:(activeScenario.scenario.defeatMode==='all'?_t('field.scenarioBriefing.lines.2'):_t('field.scenarioBriefing.lines.3')),join:activeScenario.scenario.defeat.map(r=>missionText(activeScenario,r)).join('；')})],meta:_t('field.scenarioBriefing.meta.1')});}
+function scenarioBriefing(){const own=game.units.filter(u=>u.side===0&&!u.scout),enemy=game.units.filter(u=>u.side===1&&!u.scout);const total=list=>list.reduce((t,u)=>t+u.n,0);const report=_t('field.scenarioBriefing.report.1',{name:activeScenario.name,length:own.length,total:total(own),length2:enemy.length,total2:total(enemy)});return makeEntry({kind:_t('field.scenarioBriefing.kind.1'),title:_t('field.scenarioBriefing.1'),important:true,observedAt:0,report,lines:campaignFieldOptions.adjutant==='nagakute'?[_t('field.scenarioBriefing.lines.1')]:[vagueFigures(report),_t('field.scenarioBriefing.lines.4',{extra:(activeScenario.scenario.victoryMode==='all'?_t('field.scenarioBriefing.lines.2'):_t('field.scenarioBriefing.lines.3')),join:activeScenario.scenario.victory.map(r=>missionText(activeScenario,r)).join('；')}),_t('field.scenarioBriefing.lines.5',{extra:(activeScenario.scenario.defeatMode==='all'?_t('field.scenarioBriefing.lines.2'):_t('field.scenarioBriefing.lines.3')),join:activeScenario.scenario.defeat.map(r=>missionText(activeScenario,r)).join('；')})],meta:_t('field.scenarioBriefing.meta.1')});}
 function applyScenario(data){const m=MAP.fromJSON(data);m.scenario??=SCENARIO.defaults(m);const errors=MAP.validate(m).filter(p=>p.level==='error');if(errors.length)throw new Error(errors[0].msg);
 $('#scenario-error').textContent='';$('#start-scenario-error').textContent='';activeScenario=m;
 const uiStyle=campaignFieldOptions.uiStyle??(['ukiyo-e','bohemian'].includes(m.style)?m.style:null);

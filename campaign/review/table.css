@@ -95,3 +95,9 @@ body[data-table-slat="1"] button{background-color:transparent}
 
 /* Bonampak fringe is hollow in the centre; preserve the entire canvas while using its irregular exterior. */
 body[data-review-scenario="bonampak"][data-table-edge="1"] .map-wrap canvas{mask-image:var(--map-edge),linear-gradient(#000,#000);mask-size:100% 100%,84% 84%;mask-position:center;mask-repeat:no-repeat;mask-composite:add}
+
+/* #54: the new saihai reaches slightly farther left than the retired fan. Keep the
+   parchment off the physical object; compact/portrait layouts retain their own width. */
+@media (min-width:660px) and (orientation:landscape), (min-width:951px){
+ body[data-review-scenario="nagakute"] .dialogue{width:56.9%}
+}

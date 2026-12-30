@@ -35,10 +35,21 @@ function mainMenu(){
  StoryAudio.scene(menuTheme.id==='neutral'?'night':menuTheme.id.replace('-first',''));
  const s=saved(),title=WarTableTitle.create(t('titleName'),t('prototype'),titleMotion(),menuTheme);
  const a=title.controls;screen.append(title.page);
- a.append(button(t('new'),()=>{if(s&&!confirm(t('overwrite')))return;askName()},true));
+ a.append(button(t('new'),()=>{if(s)confirmOverwrite(title.stage);else askName()},true));
  const load=button(t('load'),async()=>{state=saved();if(state)try{await enterGame()}catch(e){fail(e)}});load.disabled=!s;
  a.append(load,button(t('settings'),settings),button(t('other'),other));
  if(s)title.footer.prepend(el('small',t('checkpoint',{title:FlowModel.node(flow,s.nodeId)?.title||s.nodeId})));
+}
+// Use a styled game confirmation; do not change the current save until askName commits a new game.
+function confirmOverwrite(stage){
+ const dialog=el('dialog',undefined,'title-overwrite');dialog.setAttribute('aria-labelledby','title-overwrite-heading');
+ const heading=el('h2',t('overwriteTitle'));heading.id='title-overwrite-heading';
+ const body=el('p',t('overwrite')),hint=el('p',t('overwriteHint'),'overwrite-hint');
+ const row=el('div',undefined,'overwrite-actions');
+ const keep=button(t('overwriteKeep'),()=>dialog.close());keep.autofocus=true;
+ row.append(keep,button(t('overwriteStart'),()=>{dialog.close();askName()},true));
+ dialog.append(heading,body,hint,row);stage.append(dialog);
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();keep.focus();
 }
 // Nothing is overwritten until the name is confirmed, so going back keeps the old save.
 function askName(){
@@ -67,6 +78,8 @@ function settings(){
  field(t('sfx'),'stg-sfx','on',true,'checkbox');field(t('sfxVolume'),'stg-sfx','volume',70,'range');
  field(t('titleMotion'),'stg-title-prefs','motion',titleMotionDefault(),'checkbox');
  field(t('textSpeed'),'dispatch-avg-prefs','speed',1,'select',[[0,t('slow')],[1,t('normal')],[2,t('fast')],[3,t('instant')]]);
+ const battleRow=el('label',I18N.t('field.difficulty.label'));const battleSel=el('select');for(const v of ['easy','normal','hard'])battleSel.append(new Option(I18N.t('field.difficulty.'+v),v));
+ battleSel.value=['easy','normal','hard'].includes(localStorage.getItem('stg-battle-difficulty'))?localStorage.getItem('stg-battle-difficulty'):'normal';battleSel.onchange=()=>localStorage.setItem('stg-battle-difficulty',battleSel.value);battleRow.append(battleSel);form.append(battleRow);
  const row=el('label',t('difficulty'));const sel=el('select');for(const [v,name] of [['easy',t('easy')],['normal',t('normal')],['hard',t('hard')]])sel.append(new Option(name,v));
  sel.value=localStorage.getItem('stg-minigame-difficulty')||'normal';sel.onchange=()=>localStorage.setItem('stg-minigame-difficulty',sel.value);row.append(sel);form.append(row);
  const a=actions(box);a.classList.add('title-settings-actions');a.append(button(t('menu'),mainMenu,true),button(t('reset'),reset));
@@ -110,7 +123,7 @@ async function render(){
     if(e.data.type==='dispatch-story-flow-complete')finish(n.id,e.data.result,currentEpoch);
     else if(e.data.type==='dispatch-story-flow-error')fail(Error(e.data.message||t('error')));
    };window.addEventListener('message',receiver);
-   frame.src='../play.html?storyFlow=1&campaign='+encodeURIComponent(n.campaignId)+'&token='+encodeURIComponent(token)+'&lang='+encodeURIComponent(I18N.lang)+(draft?'&text=local':'')+'&v=demo-release1';screen.replaceChildren(frame);
+   frame.src='../play.html?storyFlow=1&campaign='+encodeURIComponent(n.campaignId)+'&token='+encodeURIComponent(token)+'&lang='+encodeURIComponent(I18N.lang)+(draft?'&text=local':'')+'&v=demo-release2';screen.replaceChildren(frame);
   }
  }catch(e){if(currentEpoch===epoch)fail(e)}
 }

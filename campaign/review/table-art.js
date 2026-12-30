@@ -2,6 +2,7 @@
 // Physical review art is independent of the AVG theme and never inferred from translated labels.
 (function(g){
  const THEMES=Object.freeze({'nagakute':'nagakute-survey','kawanakajima':'ukiyo-e','sudomer-1420':'bohemian','bonampak':'bonampak','hastings':'hastings','manzikert-1071':'manzikert-1071','diaoyucheng-1259':'diaoyucheng-1259'});
+ const ALIGNED=new Set(['nagakute','diaoyucheng-1259']); // field props changed after the original replay artwork
  const EDGES=Object.freeze({'bonampak':'mural-fragment-v11.webp','manzikert-1071':'map-mosaic-edge.webp'});
  const known=id=>typeof id==='string'&&Object.hasOwn(THEMES,id);
  function scenarioId(f){
@@ -16,7 +17,7 @@
  function assets(f){
   const id=scenarioId(f);if(!id)return null;
   const dir='../scenarios/'+id+'/art/table/';
-  return {id,theme:THEMES[id],board:dir+'replay-board.webp',fallback:dir+'field-platform-baked.webp',paper:dir+'note-a.webp',slat:dir+'field-slat.webp',edge:dir+(EDGES[id]||'map-paper-edge.webp')};
+  return {id,theme:THEMES[id],board:dir+'replay-board.webp'+(ALIGNED.has(id)?'?v=54':''),fallback:dir+(ALIGNED.has(id)?'field-platform-responsive-wide.webp':'field-platform-baked.webp'),paper:dir+'note-a.webp',slat:dir+'field-slat.webp',edge:dir+(EDGES[id]||'map-paper-edge.webp')};
  }
  // A missing texture must never erase the map (in particular, never set a missing CSS mask).
  async function apply(doc,f,image){

@@ -13,6 +13,7 @@ const FACING={
  'sudomer-1420/art/figure-0.webp':'right','sudomer-1420/art/figure-1.webp':'right','sudomer-1420/art/figure-2.webp':'right','sudomer-1420/art/figure-adjutant.webp':'right',
  'art/portraits/karin-nagakute.webp':'right','art/portraits/player-bonampak.webp':'right','art/portraits/player-nagakute.webp':'right',
  'art/portraits/player.webp':'right','art/portraits/player-puzzled.webp':'right',
+ 'art/portraits/player-home.webp':'right','art/portraits/player-home-puzzled.webp':'right',
  'shared/assets/sengoku-adjutant.webp':'right','shared/assets/sengoku-adjutant.png':'right',
 };
 const ALTERNATES={

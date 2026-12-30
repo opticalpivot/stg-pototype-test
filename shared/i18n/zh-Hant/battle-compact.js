@@ -10,8 +10,10 @@ I18N.add('zh-Hant',{
     ['正在行軍','行軍'],['正在固守','固守'],['原地待命','待命'],
     ['約\\s*(\\d+)\\s*人','約{num:1}人'],
   ],
+  // A head count inside any sentence, replaced by words where a scenario uses vague strength. [] keeps digits.
+  'battle-compact.figure':['(?:大約|約莫|約)?\\s*(\\d+)\\s*人'],
   // Words coloured inside a spoken report (alternatives of one pattern).
-  'battle-compact.keywords':['敵軍第\\d+隊','敵斥候\\d*','第\\d+隊','約?\\d+人','全滅','潰逃','交上手','接戰','交戰','佔領','抵達','固守','返營'],
+  'battle-compact.keywords':['敵軍第\\d+隊','敵斥候\\d*','第\\d+隊','約?\\d+人','(?:近)?[一二兩三四五六七八九十百千萬零]+(?:多人|人上下)','近[一二兩三四五六七八九十百千萬零]+人','全滅','潰逃','交上手','接戰','交戰','佔領','抵達','固守','返營'],
   // Unit names are shortened on map name plates.
   'battle-compact.plateName':[['(?:預備隊|前衛|隊)$','']],
   // Unit names are shortened on the replay board.

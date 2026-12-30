@@ -22,7 +22,7 @@ var _t=(key,params)=>globalThis.I18N.t(key,params);
  const lines=(key,params)=>[].concat(_t('review.'+key,params));
  const say=(f,key,i=0,params={})=>{const pool=lines(key,params);return pool[(hash(seedOf(f)+'|'+key)+i)%pool.length];};
  const shuffled=(f,list,key)=>list.map((v,i)=>[hash(seedOf(f)+'|'+key+'|'+i),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
- const foe=id=>_t('review.foe',{n:id.slice(1)});
+ const foe=(f,id)=>f.units.find(u=>u.id===id)?.name||_t('review.foe',{n:id.slice(1)});
  const troopsOf=(f,side)=>f.units.filter(u=>u.side===side&&!u.scout);
  const orders=f=>(f.decisions||[]).filter(d=>troopsOf(f,0).some(u=>u.id===d.id));
  // When did the headquarters table first show this unit fighting or breaking? null: it never arrived.
@@ -63,7 +63,7 @@ var _t=(key,params)=>globalThis.I18N.t(key,params);
     }
    }
    for(const u of rows.filter(u=>u.side===1&&u.n>0&&(u.flags&2))){
-    if(prev&&!(prev.find(v=>v.id===u.id)?.flags&2))add('foeRoute:'+u.id,{time,type:'foeRoute',focus:[u.id]},{name:foe(u.id)});
+    if(prev&&!(prev.find(v=>v.id===u.id)?.flags&2))add('foeRoute:'+u.id,{time,type:'foeRoute',focus:[u.id]},{name:foe(f,u.id)});
    }
    prev=rows;
   }
@@ -90,7 +90,7 @@ var _t=(key,params)=>globalThis.I18N.t(key,params);
    if(!c){replies=['order.blind.guess','order.blind.wait'];}
    else{
     const real=frame(f,order.time).find(u=>u.id===c.id),moved=real&&Math.hypot(real.x-c.x,real.y-c.y)>50;
-    Object.assign(params,{foe:foe(c.id),delta:delta(Math.max(0,order.time-c.at))});
+    Object.assign(params,{foe:foe(f,c.id),delta:delta(Math.max(0,order.time-c.at))});
     replies=moved?['order.moved.trust','order.moved.doubt']:['order.same.trust','order.same.doubt'];
    }
    ask('order',order.time,order.time>=30?10:c?7:5,[say(f,'order.ask',0,params),say(f,c?'order.table':'order.empty',0,params)],pair(c?'order':'order.blind',params,replies),{focus:[order.id],view:'known'});

@@ -76,3 +76,22 @@
 /* Back and initialise share one row so the settings page keeps its height. */
 .title-subpanel .actions.title-settings-actions{display:flex;justify-content:center;width:100%;gap:8px}
 .title-subpanel input.title-name{width:min(14em,100%);box-sizing:border-box;margin:.6em auto;padding:.45em .6em;text-align:center;font:inherit;color:var(--title-ink,#f5e4bf);background:color-mix(in srgb,var(--title-surface,#201c16) 88%,transparent);border:1px solid var(--title-accent,#c18b43);border-radius:4px}
+
+/* Save overwrite confirmation: paper and action plaques follow the active title scene. */
+.title-overwrite{position:fixed;inset:0;margin:auto;width:min(90vw,34rem);max-height:calc(100dvh - 24px);overflow:auto;padding:2rem clamp(1rem,3.5vw,2.6rem) 1.8rem;border:1px solid #aa9270;border-radius:5px;background:#ecdbb9;color:#392a20;box-shadow:0 14px 30px #160e09a8;text-align:center}
+.title-overwrite::backdrop{background:#110d09a0}
+.title-overwrite h2{margin:0 0 1.35rem;font-size:clamp(23px,3vw,32px);font-weight:700}
+.title-overwrite p{color:inherit;font-size:clamp(14px,1.7vw,20px);line-height:1.5;margin:.25rem 0}
+.title-overwrite .overwrite-hint{font-size:clamp(13px,1.4vw,17px);color:#654e3d}
+.title-overwrite .overwrite-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.5rem,1.2vw,1rem);margin-top:1.6rem}
+.title-overwrite button{min-height:48px;padding:.7em .3em;color:#392a20;border:1px solid #a18758;background:#c8af86;font-size:clamp(14px,1.45vw,18px);line-height:1.25;white-space:normal}
+.title-overwrite button.primary{color:#7b3024;font-weight:700}
+.title-stage[data-theme="kawanakajima"]{--overwrite-paper:url("art/title/kawanakajima/note-a.webp");--overwrite-plaque:url("art/title/kawanakajima/advance.webp");--overwrite-paper-base:#ecdbb9;--overwrite-plaque-base:#d7bc90;--overwrite-ink:#392a20;--overwrite-primary:#491c15}
+.title-stage[data-theme="manzikert-1071"]{--overwrite-paper:url("art/title/manzikert-1071/note-a.webp");--overwrite-plaque:url("art/title/manzikert-1071/advance.webp");--overwrite-paper-base:#dfc99e;--overwrite-plaque-base:#c1a986;--overwrite-ink:#392a20;--overwrite-primary:#491c15}
+.title-stage[data-theme="diaoyucheng-1259"]{--overwrite-paper:url("art/title/diaoyucheng-1259/note-a.webp");--overwrite-plaque:url("art/title/diaoyucheng-1259/advance.webp");--overwrite-paper-base:#f1e7cf;--overwrite-plaque-base:#a8b7a1;--overwrite-ink:#263528;--overwrite-primary:#491c15}
+.title-stage[data-theme="nagakute-first"]{--overwrite-paper:url("../scenarios/nagakute/art/table/note-a.webp");--overwrite-plaque:url("../scenarios/nagakute/art/table/advance.webp");--overwrite-paper-base:#ecdbb9;--overwrite-plaque-base:#d7bc90;--overwrite-ink:#392a20;--overwrite-primary:#491c15}
+.title-stage:is([data-theme="kawanakajima"],[data-theme="manzikert-1071"],[data-theme="diaoyucheng-1259"],[data-theme="nagakute-first"]) .title-overwrite{border:0;border-radius:0;background:var(--overwrite-paper) center/100% 100% no-repeat,linear-gradient(var(--overwrite-paper-base),var(--overwrite-paper-base)) center/93% 88% no-repeat;color:var(--overwrite-ink);box-shadow:none;filter:drop-shadow(2px 5px 7px #160e0980)}
+.title-stage:is([data-theme="kawanakajima"],[data-theme="manzikert-1071"],[data-theme="diaoyucheng-1259"],[data-theme="nagakute-first"]) .title-overwrite button{border:0;border-radius:0;background:var(--overwrite-plaque) center/100% 100% no-repeat,linear-gradient(var(--overwrite-plaque-base),var(--overwrite-plaque-base)) center/88% 76% no-repeat;color:var(--overwrite-ink);box-shadow:none;filter:drop-shadow(0 2px 2px #3b281a69)}
+.title-stage:is([data-theme="kawanakajima"],[data-theme="manzikert-1071"],[data-theme="diaoyucheng-1259"],[data-theme="nagakute-first"]) .title-overwrite button.primary{color:var(--overwrite-primary)}
+.title-overwrite button:focus-visible{outline:2px solid #6c442c;outline-offset:3px}
+@media(max-height:400px){.title-overwrite{padding:.8rem 1.2rem}.title-overwrite h2{margin-bottom:.5rem}.title-overwrite .overwrite-actions{margin-top:.7rem}.title-overwrite button{min-height:40px}}

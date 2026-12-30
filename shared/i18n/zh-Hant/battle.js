@@ -1,5 +1,7 @@
 // Battle state labels. Code uses the ids after "battle.task." / "battle.status."; only these lines are shown.
 I18N.add('zh-Hant',{
+  'battle.order.move':'前往',
+  'battle.order.disengage':'脫戰',
   'battle.task.move':'移動',
   'battle.task.hold':'固守',
   'battle.task.disengage':'脫離戰鬥',

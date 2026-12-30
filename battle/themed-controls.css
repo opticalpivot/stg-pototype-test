@@ -107,3 +107,7 @@ body[data-themed-controls][data-info-small="1"] #auto-scout .themed-icon{width:1
 body[data-themed-controls][data-info-small="1"] #auto-scout::after{flex-basis:22px;height:12px;background-position:left center}
 body[data-themed-controls][data-info-small="1"] #auto-scout[aria-pressed="true"]::after{background:radial-gradient(circle at 15px 50%,var(--control-knob) 0 4px,transparent 4.5px),var(--control-switch)}
 body[data-themed-controls][data-info-small="1"] #map-zoom-tools button{width:28px;height:28px}
+
+/* #59: reserve the muster column rather than laying the troop name across it. */
+body[data-themed-controls][data-info-board][data-campaign][data-desktop="1"]:not([data-info-small="1"]) #rail .chip[data-fuzzy-strength]>.cn{grid-column:2!important}
+body[data-themed-controls][data-info-board][data-campaign][data-desktop="1"]:not([data-info-small="1"]) #rail .chip[data-fuzzy-strength]>.compact-muster{grid-column:3;grid-row:1;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;line-height:13px;align-self:center}

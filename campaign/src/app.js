@@ -23,11 +23,12 @@ function validateBundle(config){
 }
 function showError(message){$('#error').textContent=message;$('#error').hidden=false;$('#dismiss-error').hidden=false;}
 function cleanup(){if(reviewCleanup){reviewCleanup();reviewCleanup=null;}clearTimeout(readyTimer);if(avgPlayer){avgPlayer.destroy();avgPlayer=null;}if(gameFrame){gameFrame.remove();gameFrame=null;}$('#content').replaceChildren();$('#skip').hidden=true;$('#replay-dialog').close();}
-// The protagonist in scenario prologues carries the name chosen in the main story.
+// The protagonist in scenario prologues and in-battle chats carries the name chosen in the main story.
 function nameHero(config){
  let name='';try{name=JSON.parse(localStorage.getItem('stg-player-name-v1'))||''}catch{}
  if(typeof name!=='string'||!name.trim())return;
  for(const story of Object.values(config.stories||{}))if(story.characters?.lecturePlayer)story.characters.lecturePlayer.name=name.trim().slice(0,16);
+ for(const scene of Object.values(config.interludes?.scenes||{}))if(scene.characters?.hero)scene.characters.hero.name=name.trim().slice(0,16);
 }
 function openCampaign(config,strings={}){const errors=validateBundle(config);if(errors.length){showError(errors.join('\n'));sendFlow('dispatch-story-flow-error',{message:errors.join('\n')});return false;}cleanup();epoch++;campaign=new CampaignModel.Campaign(config);config=campaign.config=I18N.translate(campaign.config,strings);nameHero(config);if(config.theme)document.body.dataset.campaignTheme=config.theme;else delete document.body.dataset.campaignTheme;$('#error').hidden=true;$('#dismiss-error').hidden=true;$('#title').textContent=campaign.config.title;document.title=campaign.config.title;lastResult=null;renderStage();return true;}
 function renderStage(){
@@ -47,7 +48,7 @@ function renderStage(){
   frame.id='battle-frame';
   frame.title=_t('campaign.renderStage.1',{name:map.name});
   frame.style.visibility='hidden';
-  frame.src='../battle/index.html?v=responsive-table4';
+  frame.src='../battle/index.html?v=fuzzyall-order-notes7-difficulty43-rosterreport2';
   const loading=document.createElement('div');
   loading.className='finish';
   loading.setAttribute('role','status');
@@ -77,6 +78,9 @@ function renderStage(){
      lastResult=detail;
      $('#phase').textContent=_t('campaign.renderStage.textContent.4');
      document.body.dataset.phase='battle-ended';
+     const showOutcome=Object.values(CAMPAIGN_TABLE_ART).includes(document.body.dataset.scenarioCursor)&&['win','lose','draw'].includes(detail.outcome);
+     $('#replay-outcome').hidden=!showOutcome;
+     if(showOutcome)$('#replay-outcome').textContent=_t({win:'field.textContent.win.1',lose:'field.textContent.lose.1',draw:'field.textContent.draw.1'}[detail.outcome]);
      $('#replay-result').textContent=detail.message;
      $('#start-review').hidden=false;$('#start-replay').hidden=true;
      $('#replay-dialog').showModal();
@@ -134,7 +138,7 @@ $('#start-review').onclick=()=>{
  try{fixture=gameFrame.contentWindow.DispatchReview?.exportFixture();}catch(error){console.warn(_t('campaign.onclick.1'),error);}
  if(!fixture){$('#start-replay').click();return;}
  fixture.reviewPack=campaign.config.reviewPack||null;
- const currentEpoch=epoch,frame=document.createElement('iframe');frame.id='review-frame';frame.title=_t('campaign.onclick.2');frame.src='review/index.html?live=1&v=table37';
+ const currentEpoch=epoch,frame=document.createElement('iframe');frame.id='review-frame';frame.title=_t('campaign.onclick.2');frame.src='review/index.html?live=1&v=demo2';
  const origin=location.origin;
  let timeout;
  const fallback=()=>{if(currentEpoch!==epoch)return;if(reviewCleanup){reviewCleanup();reviewCleanup=null;}frame.remove();gameFrame.hidden=false;$('#start-replay').click();};
@@ -163,7 +167,7 @@ $('#skip').onclick=continueStory;
 $('#dismiss-error').onclick=()=>{$('#error').hidden=true;$('#dismiss-error').hidden=true;};
 window.CampaignApp={openCampaign,validateBundle,get state(){return campaign;},get player(){return avgPlayer;}};
 async function readJSON(url) {
- const response=await fetch(url);
+ const response=await fetch(url,{cache:'no-cache'});
  if(!response.ok)throw Error(url+'：HTTP '+response.status);
  return response.json();
 }
@@ -193,18 +197,6 @@ async function loadScenario(item,list,menuEpoch,selected) {
    item.review ? readJSON(item.review).catch(error=>{console.warn(_t('campaign.loadScenario.configmapsinterludesreviewPack.1'),error);return null;}) : null
   ]);
   if(menuEpoch!==epoch)return;
-  if(new URLSearchParams(location.search).get('text')==='local'){   // 文本編輯器的本機草稿（editors/text）
-   try{
-    const draft=JSON.parse(localStorage.getItem('stg-text-draft:'+item.id)||'null');
-    if(draft?.config){
-     config=draft.config;if(draft.interludes)interludes=draft.interludes;
-     for(const stage of config.stages||[]){const talk=stage.fieldOptions?.talk;if(talk)for(const k of Object.keys(talk))if(Array.isArray(talk[k]))talk[k]=talk[k].filter(l=>typeof l==='string'&&l.trim());}   // 舊草稿可能含空句
-     const badge=document.createElement('div');badge.textContent=_t('campaign.loadScenario.textContent.2',{value:(draft.savedAt||'')});
-     badge.style.cssText='position:fixed;right:8px;bottom:8px;z-index:50;background:#8b352c;color:#fff;padding:4px 10px;border-radius:6px;font-size:12px';
-     badge.id='text-draft-badge';document.getElementById('text-draft-badge')?.remove();document.body.append(badge);
-    }
-   }catch(error){console.warn(_t('campaign.loadScenario.1'),error);}
-  }
   config.battlefields={...config.battlefields,...Object.fromEntries(maps)};
   if(interludes!==undefined)config.interludes=interludes;
   config.reviewPack=reviewPack;
@@ -225,7 +217,7 @@ async function loadScenario(item,list,menuEpoch,selected) {
 async function startFlowCampaign(){
  const menuEpoch=++epoch;
  try{
-  catalog=await readJSON('scenarios/catalog.json?v=names1');
+  catalog=await readJSON('scenarios/catalog.json?v=demo2');
   const item=catalog.find(x=>x.id===flowId);
   if(!item)throw Error(_t('story-flow.invalidCampaign',{id:flowId}));
   if(menuEpoch!==epoch)return;

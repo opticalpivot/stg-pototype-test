@@ -28,7 +28,7 @@ var _t=(key,params)=>globalThis.I18N.t(key,params);
   return f;
  }
  async function loadFixture(){
-  if(!live){location.replace("../story-flow/");return new Promise(()=>{});}
+  if(!live)return loadDemo();
   if(parent===window)throw Error(_t('review-ui.loadFixture.2'));
   return new Promise((resolve,reject)=>{
    const timer=setTimeout(()=>{window.removeEventListener('message',receive);reject(Error(_t('review-ui.loadFixture.timer.1')));},15000);
@@ -126,7 +126,7 @@ var _t=(key,params)=>globalThis.I18N.t(key,params);
    if(u.scout){piece(u.side?7:6,u.x,u.y,25,ang);if(selected)label(u.name,u.x,u.y-20,'center',10);return;}
    piece(u.side?1:0,u.x,u.y,46,ang);const unitIndex=Number(u.id.slice(1))-1;if(Number.isInteger(unitIndex)&&unitIndex>=0&&unitIndex<3)piece((u.side?12:8)+unitIndex,u.x-Math.sin(ang)*2.1,u.y+Math.cos(ang)*2.1,46,ang);if(u.flags&16)ring(u.x,u.y,30,'#4a6a56',[3,3]);if(u.flags&1)ring(u.x,u.y,25,'#a53227');if(u.flags&2)ring(u.x,u.y,25,'#ad793e',[5,3]);
    const id=_t(u.side?'review-ui.drawBoard.enemyId':'review-ui.drawBoard.id.2',{value:u.id.slice(1)}),displayName=I18N.raw('battle-compact.unitName').reduce((name,[rx,to])=>name.replace(new RegExp(rx),to),u.name);
-   label(selected?displayName:id,u.x,u.y-29,'center',11);
+   label(u.name&&u.name!==u.id?displayName:id,u.x,u.y-29,'center',11);
    ctx.save();ctx.fillStyle='#d8cda7';ctx.fillRect(u.x-20,u.y+26,40,4);ctx.fillStyle=u.side?'#9d543f':'#3b6358';ctx.fillRect(u.x-20,u.y+26,40*Math.min(1,u.n/u.initial),4);ctx.restore();
   });
   flushLabels();
