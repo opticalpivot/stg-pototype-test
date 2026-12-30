@@ -50,10 +50,131 @@ body[data-campaign-theme="bohemian"] .finish{background:var(--boh-paper) var(--b
 body[data-phase="story"]{grid-template-rows:minmax(0,1fr)}
 body[data-phase="story"]>header{display:none}
 @media(min-width:600px){body[data-phase="battle"]{grid-template-rows:minmax(0,1fr)}body[data-phase="battle"]>header{display:none}}
+
+/* Physical battlefield reports: each scenario reuses its own approved tabletop art.
+   Japanese scrolls retain the accepted portrait layout; the remaining sheets are horizontal. */
+body[data-scenario-cursor] #replay-dialog{
+  width:min(var(--result-max-width,540px),calc(100vw - 32px));
+  max-height:calc(100dvh - 24px);
+  min-height:min(var(--result-min-height,480px),calc(100dvh - 24px));
+  padding:var(--result-padding-y,clamp(36px,8vh,64px)) clamp(38px,7vw,70px);
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  color:#36291c!important;
+  font-family:"Noto Serif TC","Noto Serif CJK TC",Georgia,serif;
+  background:var(--result-sheet,none) center/100% 100% no-repeat,
+    var(--result-sheet-fallback,linear-gradient(transparent 12%,var(--result-paper,#ebd7b0) 12% 88%,transparent 88%)) center/84% 100% no-repeat!important;
+  filter:drop-shadow(3px 8px 10px #20160b88);
+  overflow:auto;
+}
+body[data-scenario-cursor="kawanakajima"] #replay-dialog{
+  --result-sheet:url("scenarios/kawanakajima/art/table/order.webp");
+  --result-plaque:url("scenarios/kawanakajima/art/table/advance.webp");
+  --result-accent:#88432f;--result-button-ink:#491c15;
+  --result-paper:#ebd7b0;--result-plaque-paper:#e2c69a;
+
+}
+body[data-scenario-cursor="nagakute"] #replay-dialog{
+  --result-sheet:url("scenarios/nagakute/art/table/order.webp");
+  --result-plaque:url("scenarios/nagakute/art/table/advance.webp");
+  --result-accent:#88432f;--result-button-ink:#491c15;
+  --result-paper:#ebd7b0;--result-plaque-paper:#e2c69a;
+
+}
+body[data-scenario-cursor="sudomer-1420"] #replay-dialog{
+  --result-sheet:url("scenarios/sudomer-1420/art/table/order.webp");
+  --result-plaque:url("scenarios/sudomer-1420/art/table/advance.webp");
+  --result-accent:#743c30;--result-button-ink:#46251a;
+  --result-paper:#efdfb7;--result-plaque-paper:#e1bd83;
+  --result-max-width:620px;--result-min-height:392px;--result-padding-y:clamp(28px,5vh,42px);
+  --result-plaque-width:248px;--result-plaque-ratio:486 / 120;--result-gap:8px;
+  --result-outcome-size:clamp(32px,6.2vh,50px);--result-outcome-pad:12px;--result-outcome-gap:14px;
+  --result-sheet-fallback:linear-gradient(transparent 4%,var(--result-paper) 4% 96%,transparent 96%);
+}
+body[data-scenario-cursor="bonampak"] #replay-dialog{
+  --result-sheet:url("scenarios/bonampak/art/table/order.webp");
+  --result-plaque:url("scenarios/bonampak/art/table/advance.webp");
+  --result-accent:#853e29;--result-button-ink:#633325;
+  --result-paper:#e7c99e;--result-plaque-paper:#e2d2b1;
+  --result-max-width:620px;--result-min-height:392px;--result-padding-y:clamp(28px,5vh,42px);
+  --result-plaque-width:248px;--result-plaque-ratio:476 / 143;--result-gap:8px;
+  --result-outcome-size:clamp(32px,6.2vh,50px);--result-outcome-pad:12px;--result-outcome-gap:14px;
+  --result-sheet-fallback:linear-gradient(transparent 4%,var(--result-paper) 4% 96%,transparent 96%);
+}
+body[data-scenario-cursor="hastings"] #replay-dialog{
+  --result-sheet:url("scenarios/hastings/art/table/order.webp");
+  --result-plaque:url("scenarios/hastings/art/table/advance.webp");
+  --result-accent:#813d2c;--result-button-ink:#4a271e;
+  --result-paper:#e9dcc4;--result-plaque-paper:#e8c79c;
+  --result-max-width:620px;--result-min-height:392px;--result-padding-y:clamp(28px,5vh,42px);
+  --result-plaque-width:248px;--result-plaque-ratio:478 / 126;--result-gap:8px;
+  --result-outcome-size:clamp(32px,6.2vh,50px);--result-outcome-pad:12px;--result-outcome-gap:14px;
+  --result-sheet-fallback:linear-gradient(transparent 4%,var(--result-paper) 4% 96%,transparent 96%);
+}
+body[data-scenario-cursor="manzikert-1071"] #replay-dialog{
+  --result-sheet:url("scenarios/manzikert-1071/art/table/order.webp");
+  --result-plaque:url("scenarios/manzikert-1071/art/table/advance.webp");
+  --result-accent:#7d422c;--result-button-ink:#45301d;
+  --result-paper:#e4caa0;--result-plaque-paper:#d8c1a0;
+  --result-max-width:620px;--result-min-height:392px;--result-padding-y:clamp(28px,5vh,42px);
+  --result-plaque-width:248px;--result-plaque-ratio:488 / 170;--result-gap:8px;
+  --result-outcome-size:clamp(32px,6.2vh,50px);--result-outcome-pad:12px;--result-outcome-gap:14px;
+  --result-sheet-fallback:linear-gradient(transparent 4%,var(--result-paper) 4% 96%,transparent 96%);
+}
+body[data-scenario-cursor="diaoyucheng-1259"] #replay-dialog{
+  --result-sheet:url("scenarios/diaoyucheng-1259/art/table/order.webp");
+  --result-plaque:url("scenarios/diaoyucheng-1259/art/table/advance.webp");
+  --result-accent:#6e4833;--result-button-ink:#24322a;
+  --result-paper:#ead8b9;--result-plaque-paper:#acb8a0;
+  --result-max-width:620px;--result-min-height:392px;--result-padding-y:clamp(28px,5vh,42px);
+  --result-plaque-width:248px;--result-plaque-ratio:488 / 140;--result-gap:8px;
+  --result-outcome-size:clamp(32px,6.2vh,50px);--result-outcome-pad:12px;--result-outcome-gap:14px;
+  --result-sheet-fallback:linear-gradient(transparent 4%,var(--result-paper) 4% 96%,transparent 96%);
+}
+body[data-scenario-cursor] #replay-dialog::backdrop{background:#241b1266}
+body[data-scenario-cursor] #replay-heading{
+  margin:0 0 12px;color:var(--result-accent,#88432f);font-size:clamp(19px,3vh,24px);line-height:1.4;
+}
+#replay-outcome{font-weight:700}
+body[data-scenario-cursor] #replay-outcome{
+  margin:0 0 var(--result-outcome-gap,22px);padding:0 0 var(--result-outcome-pad,20px);line-height:1.25;
+  font-size:var(--result-outcome-size,clamp(32px,7vh,56px));border-bottom:1px solid #ad8d6088;
+}
+body[data-scenario-cursor] #replay-dialog p:not(#replay-outcome){
+  margin:var(--result-gap,14px) 0;font-size:clamp(15px,2.5vh,20px);line-height:1.65;
+}
+body[data-scenario-cursor] #replay-dialog #start-review,
+body[data-scenario-cursor] #replay-dialog #start-replay{
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  width:min(var(--result-plaque-width,320px),100%);min-width:0;min-height:54px!important;
+  aspect-ratio:var(--result-plaque-ratio,auto);
+  padding:12px 22px;color:var(--result-button-ink,#8e3d2e)!important;
+  font:700 clamp(18px,2.7vh,22px)/1.25 "Noto Serif TC","Noto Serif CJK TC",Georgia,serif;
+  background:var(--result-plaque,none) center/100% 100% no-repeat,
+    linear-gradient(var(--result-plaque-paper,#e2c69a),var(--result-plaque-paper,#e2c69a)) center/88% 76% no-repeat!important;
+  filter:drop-shadow(1px 4px 4px #4b34264d);
+}
+body[data-scenario-cursor] #replay-dialog #start-review:hover,
+body[data-scenario-cursor] #replay-dialog #start-replay:hover{
+  filter:brightness(1.08) drop-shadow(1px 3px 4px #4b34264d);
+}
+@media(max-height:500px){
+  body[data-scenario-cursor] #replay-dialog{min-height:0;padding:26px 46px 28px}
+  body[data-scenario-cursor] #replay-heading{margin-bottom:6px;font-size:18px}
+  body[data-scenario-cursor] #replay-outcome{margin-bottom:8px;padding-bottom:8px;font-size:32px}
+  body[data-scenario-cursor] #replay-dialog p:not(#replay-outcome){font-size:15px;margin:8px 0}
+  body[data-scenario-cursor] #replay-dialog #start-review,
+  body[data-scenario-cursor] #replay-dialog #start-replay{
+    min-height:40px!important;padding:7px 16px;font-size:17px;
+    width:min(var(--result-plaque-width,320px),220px,100%);
+  }
+}
+@media(max-width:420px){
+  body[data-scenario-cursor] #replay-dialog{padding-inline:30px}
+}
 </style>
 <link rel="stylesheet" href="../shared/assets/ui.css?v=i18n2">
 <link rel="stylesheet" href="cursors.css?v=selected1">
-<body class="game-ui"><header><strong id="title">戰役試玩</strong><span id="phase"></span><small id="stage-name"></small><nav><button id="skip" hidden>進入後續劇情</button></nav></header><main id="content"></main><dialog id="replay-dialog" aria-labelledby="replay-heading"><h2 id="replay-heading">會戰結束</h2><p id="replay-result"></p><p>和夏凜一起回顧這場會戰。</p><button id="start-review" style="margin:10px 8px 0;min-height:48px;background:#8e703b;color:#fff1d2">戰場重現</button><button id="start-replay" hidden>戰場重現（舊）</button></dialog><div id="error-box"><div id="error" role="alert" hidden></div></div><button id="dismiss-error" hidden>關閉錯誤</button>
+<body class="game-ui"><header><strong id="title">戰役試玩</strong><span id="phase"></span><small id="stage-name"></small><nav><button id="skip" hidden>進入後續劇情</button></nav></header><main id="content"></main><dialog id="replay-dialog" aria-labelledby="replay-heading"><h2 id="replay-heading">會戰結束</h2><p id="replay-outcome" hidden></p><p id="replay-result"></p><p>和夏凜一起回顧這場會戰。</p><button id="start-review" style="margin:10px 8px 0;min-height:48px;background:#8e703b;color:#fff1d2">戰場重現</button><button id="start-replay" hidden>戰場重現（舊）</button></dialog><div id="error-box"><div id="error" role="alert" hidden></div></div><button id="dismiss-error" hidden>關閉錯誤</button>
 <script src="../shared/i18n/load.js?v=demo2"></script>
 <script src="../shared/i18n/zh-Hant/story-flow.js?v=demo2"></script>
 <script src="../shared/i18n/dom.js"></script>
