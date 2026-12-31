@@ -102,18 +102,18 @@
             {
               "t": "say",
               "who": "lecturePlayer",
-              "text": "來了。",
+              "text": "……那片葉子怎麼停在半空中？",
               "pos": "right"
             },
             {
               "t": "say",
               "who": "karinSelf",
-              "text": "來了喔！這次的畫，不講我會睡不著。",
+              "text": "你也看到了？趁現在，借我看一下你手上的圖。",
               "pos": "left"
             },
             {
               "t": "narr",
-              "text": "他很熟練地找了塊平平的石頭坐下。"
+              "text": "他把圖攤在一塊平坦的石頭上，往她那邊挪了挪。"
             },
             {
               "t": "say",
@@ -129,37 +129,43 @@
             {
               "t": "say",
               "who": "karinSelf",
-              "text": "再看頭上！大人物的頭飾畫得比臉還大。在這裡認人，先認頭上那一叢羽毛。",
+              "keepMap": true,
+              "text": "還有這個人的頭飾，比臉還大。光看羽毛就認得出來了。",
               "pos": "left"
             },
             {
               "t": "say",
               "who": "lecturePlayer",
-              "text": "嗯。",
+              "keepMap": true,
+              "text": "這麼多顏色，都直接畫在牆上？",
               "pos": "right"
             },
             {
               "t": "say",
               "who": "karinSelf",
-              "text": "畫牆的順序也很講究。先抹一層灰泥，拿紅線打稿，再上色，最後用黑線收邊。",
+              "keepMap": true,
+              "text": "得先抹一層灰泥。畫師說要用紅線打稿，上完色再用黑線收邊。",
               "pos": "left"
             },
             {
               "t": "say",
               "who": "karinSelf",
+              "keepMap": true,
               "text": "那個藍更厲害。聽畫師說，是拿靛藍跟一種白泥巴，用火慢慢烘出來的。",
               "pos": "left"
             },
             {
               "t": "say",
               "who": "karinSelf",
-              "text": "顏料裝在海螺殼裡。海螺殼耶！",
+              "keepMap": true,
+              "text": "你猜他們拿什麼裝顏料？海螺殼耶。",
               "pos": "left"
             },
             {
               "t": "say",
               "who": "lecturePlayer",
-              "text": "嗯嗯。",
+              "keepMap": true,
+              "text": "連畫這些樹的顏料也是？",
               "pos": "right"
             },
             {
@@ -170,19 +176,21 @@
             {
               "t": "say",
               "who": "karinSelf",
-              "text": "樹也是平平地塗，不打陰影。一叢壓一叢，顏色反而更亮。",
+              "keepMap": true,
+              "text": "嗯。你看這些葉子，一叢壓著一叢。明明沒畫影子，還是看得出前後。",
               "pos": "left"
             },
             {
               "t": "say",
               "who": "karinSelf",
-              "text": "故事時間！這裡的可可豆可以當錢用。",
+              "keepMap": true,
+              "text": "說到顏色，你看這塊褐色，像不像可可？",
               "pos": "left"
             },
             {
               "t": "say",
               "who": "karinSelf",
-              "text": "有人拿它買東西，也有人嘴饞，把錢煮成熱飲喝掉。",
+              "text": "這裡的可可豆可以當錢用，也可以煮來喝。",
               "pos": "left"
             },
             {
@@ -194,40 +202,40 @@
             {
               "t": "say",
               "who": "karinSelf",
-              "text": "對吧！……你剛剛是不是有回我話？",
+              "text": "你買咖啡也會這樣想嗎？",
               "pos": "left"
             },
             {
               "t": "say",
               "who": "lecturePlayer",
-              "text": "偶爾有在聽。",
+              "text": "每次看到帳單的時候。對了，妳剛才說的畫在哪裡？",
               "pos": "right"
             },
             {
               "t": "say",
               "who": "karinSelf",
-              "text": "那我還要講新蓋的那三間屋子！牆上全要畫，畫師說要一間接一間看。",
+              "text": "就在新蓋的那三間屋子裡。畫師讓我看了一眼。",
               "pos": "left"
             },
             {
               "t": "say",
               "who": "karinSelf",
-              "text": "第一間是大人們的聚會，穿白披風的站了一整排，下面樂師跟舞者熱鬧得很。",
+              "text": "第一間有一整排穿白披風的人。下面還有樂師跟舞者，我差點沒看到。",
               "pos": "left"
             },
             {
               "t": "narr",
-              "text": "他沒有打斷，順手把腳邊的水壺往她那邊推了推。"
+              "text": "她在石頭上比出上下兩排。他也跟著往下看。"
             },
             {
               "t": "say",
               "who": "karinSelf",
-              "text": "超漂亮的搭啦！",
+              "text": "下次有機會，我想再去看看那排樂師。",
               "pos": "left"
             },
             {
               "t": "narr",
-              "text": "她講完最後一句，自己喘了好一會兒。葉子落地，鳥又叫了起來。"
+              "text": "他點了點頭。那片葉子落了地，鳥又叫了起來。"
             },
             {
               "t": "hide",

@@ -177,7 +177,9 @@ class Core {
   // Run until something needs the player; returns that event.
   advance() {
     if (this.pending) return this.pending;
-    if (this.last && this.last.type === 'map') this.view.map = null;
+    // Only explicitly marked consecutive dialogue can retain a display-only picture.
+    const next = this.story.scenes[this.sceneId]?.steps[this.i];
+    if (!(next?.keepMap === true && (next.t === 'say' || next.t === 'narr'))) this.view.map = null;
     for (let guard = 0; guard < 2000; guard++) {
       const scene = this.story.scenes[this.sceneId];
       const st = scene && scene.steps[this.i++];
@@ -726,7 +728,10 @@ function mount(container, story, opts = {}) {
     stopTyping();
     current = ev;
     setBg(ev.view.bg); renderChars(ev.view); opts.onView?.(ev.view);
-    if (ev.type !== 'choice' && ev.type !== 'map' && ev.type !== 'battle' && ev.type !== 'end') clearOverlay();
+    if (ev.type === 'say') {
+      if (!ev.view.map) clearOverlay();
+      else if (!overlay) showMap(ev.view.map); // restore a save made during the explanation
+    }
     box.hidden = ev.type === 'end' || ev.type === 'battle';
     switch (ev.type) {
       case 'say': say(ev); break;

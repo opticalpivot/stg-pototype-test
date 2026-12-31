@@ -108,19 +108,19 @@
             {
               "t": "say",
               "who": "lecturePlayer",
-              "text": "……又停了？",
+              "text": "……怎麼都不動了？",
               "pos": "right"
             },
             {
               "t": "say",
               "who": "karinSelf",
-              "text": "等一下等一下，開打之前，有件事一定要先講！",
+              "text": "沒事，等一下就好了。",
               "pos": "left"
             },
             {
               "t": "say",
               "who": "karinSelf",
-              "text": "你有沒有好好看過剛剛那幾張臉？",
+              "text": "你剛才是不是一直在看家康大人的臉？",
               "pos": "left"
             },
             {
@@ -132,7 +132,7 @@
             {
               "t": "say",
               "who": "karinSelf",
-              "text": "我是說畫法！來，看這個。",
+              "text": "也是。……我倒是先注意到他眼睛那一筆。",
               "pos": "left"
             },
             {
@@ -143,25 +143,29 @@
             {
               "t": "say",
               "who": "karinSelf",
-              "text": "線很細，一筆就是一隻眼睛。可是家紋一個一個描，布的花色也一塊一塊填。",
+              "keepMap": true,
+              "text": "眼睛只畫一筆，衣服上的家紋卻一個都沒漏。",
               "pos": "left"
             },
             {
               "t": "say",
               "who": "karinSelf",
-              "text": "還有顏色剝掉的地方！這裡缺一點，那裡露出底下的紙。我超喜歡這種痕跡。",
+              "keepMap": true,
+              "text": "連這裡掉了一點顏色，都看得出來。",
               "pos": "left"
             },
             {
               "t": "say",
               "who": "lecturePlayer",
-              "text": "那個，敵人——",
+              "keepMap": true,
+              "text": "妳很喜歡看畫？",
               "pos": "right"
             },
             {
               "t": "say",
               "who": "karinSelf",
-              "text": "再來是地圖！你看樹林。",
+              "keepMap": true,
+              "text": "嗯，滿喜歡的。……我們先看地圖吧。",
               "pos": "left"
             },
             {
@@ -172,35 +176,39 @@
             {
               "t": "say",
               "who": "karinSelf",
-              "text": "先刷一片淡綠，再點上小小的樹。遠看是一片林子，湊近看，每一棵都有樣子。",
+              "keepMap": true,
+              "text": "北邊這片淡綠色就是樹林。靠近一點，才看得出一棵棵的樹。",
               "pos": "left"
             },
             {
               "t": "say",
               "who": "karinSelf",
-              "text": "山也是，用淡青色一層一層染上去。真的山哪有這麼乖，畫的人是怕你分不出高低。",
+              "keepMap": true,
+              "text": "路旁這幾棵，連枝幹都看得見。",
               "pos": "left"
             },
             {
               "t": "narr",
-              "text": "她完全沒在聽人說話。眼睛亮得嚇人，兩隻手在半空中比來比去。"
+              "keepMap": true,
+              "text": "她指著圖上的路，說著說著，眼睛亮了起來。他看著她，眼神像是第一次見到什麼珍奇異獸。"
             },
             {
               "t": "say",
               "who": "lecturePlayer",
-              "text": "……這是什麼珍奇異獸。",
+              "keepMap": true,
+              "text": "……那些樹，還真的每棵都長得不一樣。",
               "pos": "right"
             },
             {
               "t": "say",
               "who": "karinSelf",
-              "text": "故事也要講一個！你知道御旗山為什麼叫御旗山嗎？",
+              "text": "對吧？……啊，你剛才聽到的御旗山，就在這裡。",
               "pos": "left"
             },
             {
               "t": "say",
               "who": "lecturePlayer",
-              "text": "我不知——",
+              "text": "御旗山？跟外面那面旗有關嗎？",
               "pos": "right"
             },
             {
@@ -218,46 +226,46 @@
             {
               "t": "say",
               "who": "karinSelf",
-              "text": "還有色金山上那塊大石頭！聽說家康大人今早就坐在上面跟大家商量。坐在石頭上開會耶。",
+              "text": "旁邊是色金山。聽說家康大人早上就坐在那塊大石頭上，跟大家商量今天的事。",
               "pos": "left"
             },
             {
               "t": "say",
               "who": "lecturePlayer",
-              "text": "妳講完了嗎？",
+              "text": "坐在石頭上開會啊。",
               "pos": "right"
             },
             {
               "t": "say",
               "who": "karinSelf",
-              "text": "還有直政大人那一身紅甲！手下很多人原本是武田家的，那個紅色——",
+              "text": "嗯。我聽到的時候也在想，坐久了應該很不舒服。",
               "pos": "left"
             },
             {
               "t": "narr",
-              "text": "她講到一半，才發現他早就在亭子的地板上坐下了。"
+              "text": "兩人看了一眼亭子裡的木板地。"
             },
             {
               "t": "say",
               "who": "karinSelf",
-              "text": "……我是不是講太久了？",
+              "text": "要不要坐一下？",
               "pos": "left"
             },
             {
               "t": "say",
               "who": "lecturePlayer",
-              "text": "從石頭開會那裡我就放棄了。",
+              "text": "我看這裡也沒軟到哪裡去。",
               "pos": "right"
             },
             {
               "t": "say",
               "who": "karinSelf",
-              "text": "反正時間又沒在走。超值得看的搭啦！",
+              "text": "……也是。",
               "pos": "left"
             },
             {
               "t": "narr",
-              "text": "她滿足地拍拍手。下一瞬間，聲音全部回來，大家像什麼事都沒發生一樣。"
+              "text": "她忍著笑，把地圖攤平。下一瞬間，聲音全回來了。"
             },
             {
               "t": "hide",
