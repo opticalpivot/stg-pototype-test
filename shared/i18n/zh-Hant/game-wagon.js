@@ -16,7 +16,7 @@ I18N.add('zh-Hant',{
   'game-wagon.curves.name.5':'林堤大左彎',
   'game-wagon.curves.name.6':'接應點大右彎',
   'game-wagon.closing.1':'先把馬安撫好吧。這趟沒送到也別自責，下一次看清路面再衝刺。',
-  'game-wagon.closing.2':'太好了，貨物幾乎都送到了！你剛剛甩開追車的時機也抓得很好。',
+  'game-wagon.closing.2':'太好了，貨物幾乎都送到了！',
   'game-wagon.closing.3':'總算到了，辛苦啦！大家還等著這批糧食，剩下的我們一起搬下來。',
   'game-wagon.closing.4':'到接應點了，還好有些貨物保住了。下一次碰到泥地或狹窄路段，不妨先慢一點。',
   'game-wagon.reward.line.1':'車上的事傳開了，大家曉得後頭還有人接應，心定多了。',

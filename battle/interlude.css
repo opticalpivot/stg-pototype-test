@@ -214,3 +214,20 @@ body[data-interlude-affection] #karin-launch img{height:63%;inset-block-start:0}
 /* Hold-to-fast-forward, top right of the dialogue box. */
 #karin-avg .karin-script [data-skip]{float:right;margin:-2px -4px 4px 10px;min-height:28px;padding:2px 12px;color:#f2cb93;background:#00000033;border:1px solid #aa8e5b;border-radius:4px;font:inherit;font-size:clamp(11px,1.3vw,13px);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #karin-avg .karin-script [data-skip][hidden]{display:none}
+
+#karin-avg .karin-heart{
+  position:absolute;left:62%;top:32%;width:clamp(46px,9vh,64px);--travel:clamp(22px,3.5vh,26px);aspect-ratio:1;
+  pointer-events:none;background-position:center;background-size:contain;background-repeat:no-repeat;
+  filter:drop-shadow(0 0 2px #fff1c6);
+}
+/* The battle's UI motion switch controls this cue even under the global animation reset. */
+body:not([data-table-ui-motion="0"]) #karin-avg .karin-heart{
+  animation:karin-heart-fade 1s ease-out both!important;
+}
+.karin-heart.up{--drift:calc(-1 * var(--travel));background-image:url(../campaign/scenarios/nagakute/art/affection-up.webp)}
+.karin-heart.down{--drift:var(--travel);background-image:url(../campaign/scenarios/nagakute/art/affection-down.webp)}
+@keyframes karin-heart-fade{
+  from{opacity:0;transform:translateY(0)}
+  12%,55%{opacity:1}
+  to{opacity:0;transform:translateY(var(--drift))}
+}

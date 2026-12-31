@@ -48,7 +48,7 @@ function renderStage(){
   frame.id='battle-frame';
   frame.title=_t('campaign.renderStage.1',{name:map.name});
   frame.style.visibility='hidden';
-  frame.src='../battle/index.html?v=fuzzyall-order-notes7-difficulty43-rosterreport2';
+  frame.src='../battle/index.html?v=fuzzyall-order-notes7-difficulty43-rosterreport2-heart57d';
   const loading=document.createElement('div');
   loading.className='finish';
   loading.setAttribute('role','status');
@@ -138,7 +138,7 @@ $('#start-review').onclick=()=>{
  try{fixture=gameFrame.contentWindow.DispatchReview?.exportFixture();}catch(error){console.warn(_t('campaign.onclick.1'),error);}
  if(!fixture){$('#start-replay').click();return;}
  fixture.reviewPack=campaign.config.reviewPack||null;
- const currentEpoch=epoch,frame=document.createElement('iframe');frame.id='review-frame';frame.title=_t('campaign.onclick.2');frame.src='review/index.html?live=1&v=demo2';
+ const currentEpoch=epoch,frame=document.createElement('iframe');frame.id='review-frame';frame.title=_t('campaign.onclick.2');frame.src='review/index.html?live=1&v=demo4';
  const origin=location.origin;
  let timeout;
  const fallback=()=>{if(currentEpoch!==epoch)return;if(reviewCleanup){reviewCleanup();reviewCleanup=null;}frame.remove();gameFrame.hidden=false;$('#start-replay').click();};

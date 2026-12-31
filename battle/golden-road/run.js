@@ -26,9 +26,10 @@ function createGame(difficulty='normal',seed=Date.now(),emit=()=>{}){
  let rng=seed>>>0;const random=()=>((rng=Math.imul(rng,1664525)+1013904223>>>0)/4294967296);
  const s={player:{x:78,y:218,hp:100,stamina:100,face:1,walk:0,attack:0,attackAge:0,attackHit:false,combo:0,chain:.0,guard:false,hurt:0,invuln:0,damageInvuln:false},foes:[],wave:-1,locked:false,camera:0,score:0,kills:0,blocks:0,enemyBlocks:0,counters:0,time:0,end:null,endAge:0,banner:_t('game-gold.createGame.banner.1'),bannerAge:2,fx:[],comboCount:0,boss:null,jumps:0};
  s.difficulty=DIFFICULTIES[difficulty]?difficulty:'normal';const p=s.player;
+ let followUp=null;
  function addWave(i){
   emit(i===WAVES.length-1?'boss':'wave');let w=WAVES[i];s.wave=i;s.locked=true;s.banner=i===WAVES.length-1?_t('game-gold.addWave.banner.1'):w.name;s.bannerAge=2.1;
-  s.foes=w.foes.map(([kind,x,y],j)=>{const type=kind==='boss'?'boss':['rush','shield','flank'][(i+j)%3],hp=kind==='boss'?180:INFANTRY[type].hp;return {kind,type,x,y,hp,max:hp,face:-1,walk:0,hurt:0,stun:0,wind:0,attack:0,cool:.6+j*.35,mode:'walk',swing:0,dead:0,special:'',jumpAge:0,jumpFrom:null,jumpTo:null,z:0,jumpCount:0,guard:0,guardHits:0,guardLimit:Math.max(2,rules.guardHits+(kind==='boss'?0:INFANTRY[type].guardOffset)+(random()<.35?1:0)),counter:false,braced:false,sidestep:0,pendingDefense:false,comboGrace:0,flankSide:j%2?1:-1};});
+  s.foes=w.foes.map(([kind,x,y],j)=>{const type=kind==='boss'?'boss':['rush','shield','flank'][(i+j)%3],hp=kind==='boss'?180:INFANTRY[type].hp;return {kind,type,x,y,hp,max:hp,face:-1,walk:0,hurt:0,stun:0,wind:0,attack:0,cool:.6+j*.35,mode:'walk',swing:0,dead:0,special:'',jumpAge:0,jumpFrom:null,jumpTo:null,z:0,jumpCount:0,guard:0,guardHits:0,guardLimit:Math.max(2,rules.guardHits+(kind==='boss'?0:INFANTRY[type].guardOffset)+(random()<.35?1:0)),counter:false,lane:[-12,12,0,6][j],braced:false,sidestep:0,pendingDefense:false,comboGrace:0,flankSide:j%2?1:-1};});
   s.boss=s.foes.find(x=>x.kind==='boss')||null;
  }
  function pop(x,y,text,color='#f8d699',type='text'){
@@ -52,6 +53,7 @@ function createGame(difficulty='normal',seed=Date.now(),emit=()=>{}){
    e.x=clamp(e.x+p.face*(p.combo===3?11:3),s.camera+12,WAVES[s.wave].gate-9);
    // Keep a landed opening slash's follow-up window open; already raised shields still block.
    e.comboGrace=p.combo===3?0:.56;
+   followUp=p.combo===3?null:e;
    if(e.hp>0&&++e.guardHits>=e.guardLimit){e.guardHits=0;e.pendingDefense=true;}
   }else if(!e.special&&!e.counter&&!e.sidestep){e.stun=e.kind==='boss'?.20:.38;e.wind=0;e.attack=0;e.mode='hurt';e.x=clamp(e.x+p.face*(e.kind==='boss'?5:11),s.camera+12,WAVES[s.wave].gate-9);}
   if(e.kind==='boss'&&e.hp>0&&!e.special&&!e.counter&&!e.sidestep&&++e.guardHits>=e.guardLimit){
@@ -92,9 +94,14 @@ function createGame(difficulty='normal',seed=Date.now(),emit=()=>{}){
   p.x=clamp(p.x+dx*vx*dt,s.locked?Math.max(12,WAVES[s.wave].trigger-110):12,s.locked?WAVES[s.wave].gate-10:LENGTH-20);
   p.y=clamp(p.y+dy*vy*dt,MINY,MAXY);
   p.moving=Math.hypot(dx,dy)>.1;if(p.moving)p.walk+=dt*10;
+  // Only a live chain keeps its original victim open through the next impact.
+  if(!p.chain||p.hurt||!followUp?.hp)followUp=null;
   if(p.attack>0){
    p.attackAge+=dt;p.attack=Math.max(0,p.attack-dt);
-   const a=ATTACKS[p.combo];if(!p.attackHit&&p.attackAge>=a.hit){p.attackHit=true;const targets=s.foes.filter(e=>e.hp>0&&Math.abs(e.y-p.y)<a.lane&&Math.abs(e.x-p.x)<a.range&&(p.combo===3||(e.x-p.x)*p.face>=-5)).sort((e,f)=>dist(p,e)-dist(p,f));for(const e of targets.slice(0,a.maxTargets))hitEnemy(e,a.damage);}
+   const a=ATTACKS[p.combo];if(!p.attackHit&&p.attackAge>=a.hit){p.attackHit=true;const targets=s.foes.filter(e=>e.hp>0&&Math.abs(e.y-p.y)<a.lane&&Math.abs(e.x-p.x)<a.range&&(p.combo===3||(e.x-p.x)*p.face>=-5)).sort((e,f)=>Number(f===followUp)-Number(e===followUp)||dist(p,e)-dist(p,f));
+    followUp=null;
+    for(const e of targets.slice(0,a.maxTargets))hitEnemy(e,a.damage);
+   }
   }
   if(!s.locked&&s.wave+1<WAVES.length&&p.x>=WAVES[s.wave+1].trigger)addWave(s.wave+1);
   for(const e of s.foes){
@@ -117,7 +124,7 @@ function createGame(difficulty='normal',seed=Date.now(),emit=()=>{}){
     continue;
    }
    if(e.kind!=='boss'&&e.stun){e.mode='hurt';continue;}
-   if(e.kind!=='boss'&&e.pendingDefense&&!e.comboGrace){
+   if(e.kind!=='boss'&&e.pendingDefense&&!e.comboGrace&&e!==followUp){
     e.pendingDefense=false;e.face=ex<0?-1:1;
     if(e.type==='flank'){e.sidestep=.34;e.flankSide=e.y<=(MINY+MAXY)/2?1:-1;e.mode='walk';}
     else{e.guard=rules.guardTime;e.mode='guard';}
@@ -143,19 +150,43 @@ function createGame(difficulty='normal',seed=Date.now(),emit=()=>{}){
    }continue;}
    if(e.attack){e.attack=Math.max(0,e.attack-dt);e.mode='attack';continue;}
    e.face=ex<0?-1:1;
-   if(e.type==='shield'&&!e.braced&&!e.comboGrace&&d<reach+19&&Math.abs(ey)<24&&!e.cool){
+   // Only fresh shield bearers in alternating waves open with a block.
+   if(e.type==='shield'&&!e.braced&&e.hp===e.max&&s.wave%2===0&&d<reach+9&&Math.abs(ey)<18&&!e.cool){
     e.braced=true;e.guard=rules.guardTime;e.mode='guard';continue;
    }
-   if(d<reach+9&&Math.abs(ey)<20&&!e.cool){e.swing++;e.wind=e.kind==='boss'?(e.swing%2===0?.60:.39):style.wind;if(e.type==='rush')e.counter=true;e.mode='wind';continue;}
-   if(d>reach-3||Math.abs(ey)>15){
-    const speed=e.kind==='boss'?61:style.speed;
-    // Flankers approach on an offset lane, then close from the side.
-    const approachY=e.type==='flank'&&Math.abs(ex)>58?clamp(p.y+e.flankSide*31,MINY,MAXY)-e.y:ey;
-    const mag=Math.max(1,Math.hypot(ex,approachY*2));
-    e.x+=ex/mag*speed*dt;e.y+=approachY/mag*speed*1.35*dt;e.walk+=dt*7;e.mode='walk';
-   }else e.mode='idle';
-   // Arcade spacing: enemies do not stack into one unreadable sprite.
-   for(const other of s.foes)if(other!==e&&other.hp>0&&Math.abs(e.x-other.x)<20&&Math.abs(e.y-other.y)<13)e.y+=(e.y<=other.y?-1:1)*18*dt;
+   const boss=e.kind==='boss';
+   const tracking=e===followUp;
+   const wrap=!tracking&&e.type==='flank'&&p.x>s.camera+52&&e.x>p.x-24;
+   // Give an ally on this side a head start, but allow simultaneous pincers.
+   const waiting=!boss&&s.foes.some(o=>o!==e&&o.hp&&o.wind>0&&o.face===e.face&&Math.abs(o.y-e.y)<24);
+   if(!wrap&&d<reach+9&&Math.abs(ey)<20&&!e.cool&&!waiting){e.swing++;e.wind=boss?(e.swing%2===0?.60:.39):style.wind;if(e.type==='rush')e.counter=true;e.mode='wind';continue;}
+   if(boss){
+    if(d>reach-3||Math.abs(ey)>15){
+     const mag=Math.max(1,Math.hypot(ex,ey*2));
+     e.x+=ex/mag*61*dt;e.y+=ey/mag*61*1.35*dt;e.walk+=dt*7;e.mode='walk';
+    }else e.mode='idle';
+    for(const other of s.foes)if(other!==e&&other.hp>0&&Math.abs(e.x-other.x)<20&&Math.abs(e.y-other.y)<13)e.y+=(e.y<=other.y?-1:1)*18*dt;
+   }else{
+    // Take a wide lane to the rear when there is room beyond the player.
+    const lane=tracking?0:wrap?(p.y>MAXY-33?-32:p.y<MINY+33?32:e.flankSide*32):e.lane;
+    const tx=tracking?e.x:p.x+(wrap?-34:-e.face*(reach-(e.type==='rush'?9:13)));
+    const ty=clamp(p.y+lane,MINY,MAXY);
+    let vx=tx-e.x,vy=(ty-e.y)*1.5;
+    // Steer only mobile fighters. Never push a stunned target out of a combo.
+    for(const o of s.foes){
+     if(tracking||o===e||!o.hp||o.z>0)continue;
+     const x=e.x-o.x,y=e.y-o.y;
+     if(Math.abs(x)>=31||Math.abs(y)>=19)continue;
+     const side=x?Math.sign(x):e.lane<o.lane?-1:1;
+     vx+=side*(31-Math.abs(x))*(1-Math.abs(y)/19)*2;
+     vy+=(Math.sign(y)||side)*(19-Math.abs(y))*(1-Math.abs(x)/31)*2;
+    }
+    const length=Math.hypot(vx,vy);
+    if(length>1){
+     const step=Math.min(1,style.speed*dt/length);
+     e.x+=vx*step;e.y+=vy*step;e.walk+=dt*7;e.mode='walk';
+    }else e.mode='idle';
+   }
    e.x=clamp(e.x,Math.max(8,s.camera+5),WAVES[s.wave].gate-8);e.y=clamp(e.y,MINY,MAXY);
   }
   if(s.locked&&s.foes.every(e=>!e.hp)&&!s.end){

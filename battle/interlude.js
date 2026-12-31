@@ -6,9 +6,19 @@ var _t=(key,params)=>globalThis.I18N.t(key,params);
    surface.innerHTML=`<div class="karin-cast"></div><div class="karin-choices" role="group" aria-label="${_t('avg-battle.mountAvg.innerHTML.3')}" hidden></div><div class="karin-script"><button type="button" data-skip title="${_t('avg-battle.skip.hint')}" aria-label="${_t('avg-battle.skip.hint')}">${_t('avg-battle.skip.label')}</button><strong class="karin-name"></strong><p aria-hidden="true"></p><span class="karin-reader" role="status"></span><span class="karin-cue" aria-hidden="true"></span><button type="button" data-reread hidden>${_t('avg-battle.mountAvg.innerHTML.1')}</button><button id="karin-handoff" type="button" hidden>${_t('avg-battle.mountAvg.innerHTML.2')}</button></div>`;
    const q=s=>surface.querySelector(s), cast=q('.karin-cast'),choices=q('.karin-choices'),name=q('.karin-name'),msg=q('p'),reader=q('.karin-reader'),cue=q('.karin-cue'),reread=q('[data-reread]'),handoff=q('#karin-handoff');
    let node=chapter.start,typing=null,finishLine=null,interruptTimer=null,dismiss=null;
-   let skipWait=0,skipRun=0;
+   // Both campaign and lab resolve the scene's original art directory before mounting.
+   const hearts={};
+   if(scene.affection&&scene.background){
+     for(const direction of ['up','down']){
+       const image=new Image();
+       image.src=new URL('affection-'+direction+'.webp',new URL(scene.background,document.baseURI)).href;
+       hearts[direction]=image;
+     }
+   }
+   let skipWait=0,skipRun=0,heartTimer=null;
    const stopSkip=()=>{clearTimeout(skipWait);clearInterval(skipRun);skipWait=skipRun=0;};
    function suspend(){
+     clearTimeout(heartTimer);cast.querySelector('.karin-heart')?.remove();
      stopSkip();clearTimeout(typing);clearTimeout(interruptTimer);finishLine=null;dismiss=null;
      delete api.panel.dataset.handoff;handoff.hidden=true;
    }
@@ -46,10 +56,25 @@ var _t=(key,params)=>globalThis.I18N.t(key,params);
        const b=document.createElement('button');b.type='button';b.textContent=c.label;
        b.onclick=e=>{
          e.stopPropagation();
+         const before=shared.affinity;
          if(scene.affection&&c.affectionDelta!==undefined&&!shared.applied.has(node)){
            shared.applied.add(node);shared.affinity=Math.max(0,Math.min(100,shared.affinity+10*c.affectionDelta));shared.update();
          }
          go(c.to);
+         // Attach only to the response portrait. A new line or interruption replaces the cast.
+         const delta=shared.affinity-before;
+         if(delta && !api.panel.hidden){
+           const heart=document.createElement('span');
+           const direction=delta>0?'up':'down',image=hearts[direction];
+           heart.className='karin-heart '+direction;
+           // Keep the original Nagakute CSS image if a theme asset failed to load.
+           if(image?.naturalWidth)heart.style.backgroundImage='url("'+image.src+'")';
+           heart.setAttribute('aria-hidden','true');
+           // Reduced-motion themes may disable animation events entirely.
+           clearTimeout(heartTimer);
+           heartTimer=setTimeout(()=>heart.remove(),1000);
+           cast.append(heart);
+         }
        };
        choices.append(b);
      }
