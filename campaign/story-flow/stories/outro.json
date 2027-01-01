@@ -100,42 +100,110 @@
     {
      "t": "say",
      "who": "karin",
-     "text": "喔，習慣就好習慣就好",
+     "text": "喔，習慣就好、習慣就好。",
      "pos": "right"
     },
     {
      "t": "say",
      "who": "playerMaya",
-     "text": "那你覺得如何，這次有進步嗎?",
+     "text": "那你覺得如何，這次有進步嗎？",
      "pos": "left"
     },
     {
      "t": "say",
      "who": "karin",
-     "text": "居然只是第二次就進入自我檢討模式了嗎?",
+     "text": "居然只是第二次就進入自我檢討模式了嗎？",
      "pos": "right"
     },
     {
      "t": "say",
      "who": "playerMaya",
-     "text": "開會開習慣了...",
-     "pos": "left"
-    },
-    {
-     "t": "say",
-     "who": "karin",
-     "text": "你上班很辛苦喔。",
-     "pos": "right"
-    },
-    {
-     "t": "say",
-     "who": "playerMaya",
-     "text": "一般啦。",
+     "text": "開會開習慣了…",
      "pos": "left"
     },
     {
      "t": "narr",
-     "text": "夏凜笑了一下，從石階旁邊撿起一塊東西。"
+     "text": "夏凜把地圖捲起一半，在石階上坐好，好像對他開的會很有興趣。"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "欸，你白天都在做什麼？",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "上班。開會、回信、等別人回信。",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "常常在等喔？",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "對啊，有時候等到我連自己問過什麼都忘了。",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "喔—那怎麼辦？",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "先翻我自己的訊息，從頭看一遍。偶爾還會發現原來是忘了送出。",
+     "pos": "left"
+    },
+    {
+     "t": "narr",
+     "text": "夏凜看了他好一會兒，低頭在紙角寫了幾個字。"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "妳寫什麼？",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "工作紀錄。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "寫我？",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "寫你很會等。連沒寄出去的信，你也肯等。",
+     "pos": "right"
+    },
+    {
+     "t": "say",
+     "who": "playerMaya",
+     "text": "這算稱讚嗎？",
+     "pos": "left"
+    },
+    {
+     "t": "say",
+     "who": "karin",
+     "text": "算一半吧。",
+     "pos": "right"
+    },
+    {
+     "t": "narr",
+     "text": "夏凜收起筆，正要起身，腳邊踢到了一塊東西。她彎腰撿起來。"
     },
     {
      "t": "narr",
@@ -255,83 +323,11 @@
    "steps": [
     {
      "t": "narr",
-     "text": "他又看了一眼那片葉子。還懸在原來的地方。"
-    },
-    {
-     "t": "say",
-     "who": "karin",
-     "text": "欸，你白天都在做什麼？",
-     "pos": "right"
-    },
-    {
-     "t": "say",
-     "who": "playerMaya",
-     "text": "上班。開會、回信、等別人回信。",
-     "pos": "left"
-    },
-    {
-     "t": "say",
-     "who": "karin",
-     "text": "常常在等喔？",
-     "pos": "right"
-    },
-    {
-     "t": "say",
-     "who": "playerMaya",
-     "text": "對阿有時候等到我連自己問過什麼都忘了。",
-     "pos": "left"
-    },
-    {
-     "t": "say",
-     "who": "karin",
-     "text": "喔—那怎麼辦？",
-     "pos": "right"
-    },
-    {
-     "t": "say",
-     "who": "playerMaya",
-     "text": "先翻我自己的訊息，從頭看一遍。偶爾還會發現原來是忘了送出。",
-     "pos": "left"
+     "text": "他抬頭看了一眼。那片葉子還懸在原來的地方。"
     },
     {
      "t": "narr",
-     "text": "夏凜看了他好一會兒，低頭在紙角寫了幾個字。"
-    },
-    {
-     "t": "say",
-     "who": "playerMaya",
-     "text": "妳寫什麼？",
-     "pos": "left"
-    },
-    {
-     "t": "say",
-     "who": "karin",
-     "text": "工作紀錄。",
-     "pos": "right"
-    },
-    {
-     "t": "say",
-     "who": "playerMaya",
-     "text": "寫我？",
-     "pos": "left"
-    },
-    {
-     "t": "say",
-     "who": "karin",
-     "text": "寫你很會等。連沒寄出去的信，你也肯等。",
-     "pos": "right"
-    },
-    {
-     "t": "say",
-     "who": "playerMaya",
-     "text": "這算稱讚嗎？",
-     "pos": "left"
-    },
-    {
-     "t": "say",
-     "who": "karin",
-     "text": "算一半吧。",
-     "pos": "right"
+     "text": "夏凜也跟著抬頭看了一眼。"
     },
     {
      "t": "say",
