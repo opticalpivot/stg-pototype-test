@@ -48,7 +48,7 @@ function renderStage(){
   frame.id='battle-frame';
   frame.title=_t('campaign.renderStage.1',{name:map.name});
   frame.style.visibility='hidden';
-  frame.src='../battle/index.html?v=db0d7ecd8fd7';
+  frame.src='../battle/index.html?v=1d392f1a3491';
   const loading=document.createElement('div');
   loading.className='finish';
   loading.setAttribute('role','status');
