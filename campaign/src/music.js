@@ -7,8 +7,9 @@ let dir='music/';   // pages in a subfolder point this elsewhere
 const BASE={sfc:id=>dir+id+'-sfc/',soft:id=>dir+id+'/'};
 let prefs={on:true,style:'sfc',volume:70};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch{}
-if(!BASE[prefs.style])prefs.style='sfc';
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch{}};
+const demoBattle=location.pathname.endsWith('/campaign/play.html');
+if(demoBattle||!BASE[prefs.style])prefs.style='sfc';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(demoBattle?{...prefs,style:JSON.parse(localStorage.getItem(KEY)||'{}')?.style||'sfc'}:prefs));}catch{}};
 
 let id=null,set=null,loadingKey='',context=null,master=null,nodes=null,playing=null,combat=false,panel=null,failed='';
 

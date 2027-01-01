@@ -48,7 +48,7 @@ function renderStage(){
   frame.id='battle-frame';
   frame.title=_t('campaign.renderStage.1',{name:map.name});
   frame.style.visibility='hidden';
-  frame.src='../battle/index.html?v=noyan-fuzzyall-order-notes7-difficulty43-rosterreport2-heart57d-scout3';
+  frame.src='../battle/index.html?v=d8ee478f1273';
   const loading=document.createElement('div');
   loading.className='finish';
   loading.setAttribute('role','status');

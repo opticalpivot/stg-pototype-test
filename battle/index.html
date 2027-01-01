@@ -592,7 +592,7 @@ body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
   <h2>設定 <button id="sheet-close" type="button" aria-label="關閉設定" style="width:44px;padding:0">✕</button></h2>
   <p style="margin:-6px 0 0">開啟設定時，時間會自動暫停；關閉後恢復。</p>
   <div id="table-display-settings" hidden><h3 data-table-text="page-battle.table.title"></h3><select id="table-display-choice"><option value="full" data-table-text="page-battle.table.full"></option><option value="simple" data-table-text="page-battle.table.simple"></option></select><small data-table-text="page-battle.table.help"></small><label id="table-smoke-setting" hidden style="display:flex;gap:6px;align-items:center"><input id="table-smoke-on" type="checkbox" checked> <span data-table-text="page-battle.table.smoke"></span></label><label id="table-motion-setting" hidden style="display:flex;gap:6px;align-items:center"><input id="table-motion-on" type="checkbox" checked> <span data-table-text="page-battle.table.motion"></span></label></div>
-  <div><h3>時間倍率</h3><div class="seg" id="speeds"><button data-speed="1">×1</button><button data-speed="3">×3</button><button data-speed="6">×6</button><button data-speed="12">×12</button><button data-speed="24">×24</button></div><small>時間自己流動；重大事件（新敵情、開始接戰、潰逃、潰兵返營、抵達）會自動暫停。</small></div>
+  <div id="demo-time"><h3></h3><div class="seg" id="speeds"><button data-speed="1"></button><button data-speed="3"></button><button data-speed="6"></button></div></div>
 
   <div id="sheet-music" hidden><h3>配樂</h3>
     <label style="display:flex;gap:6px;align-items:center"><input id="music-on" type="checkbox"> 播放配樂</label>
@@ -2556,7 +2556,7 @@ function init() {
   resetMapCamera(false);cancelCameraGesture();
   BattleSideFlow.reset();infoReportOpen=!tableEligible();infoReportSeen=0;infoHistory=null;tableMissionFolded=false;
   game=fresh();
-  if(campaignFieldOptions.speed)game.speed=campaignFieldOptions.speed;
+  game.speed=3;
   setEnemyReaction(pendingEnemyReaction,false);selected=activeScenario?game.units.find(u=>u.side===0&&!u.scout).id:'p1';entrySeq=0;speechReset();endMin=false;plans={};
   Object.assign(feed,{focus:0,seenId:0,pauseId:0});mapMode='mini';preciseFlow=false;
   $('#sheet').hidden=true;$('#sheet-back').hidden=true;sheetResume=false;
@@ -4679,13 +4679,13 @@ const ART_PROFILES={
 // Tester-adjustable (Settings → 事件鏡頭), kept in localStorage. relief = how much the ground undulates, motion = tilt / drift /
 // zoom amount, time = how long it plays (percent of the default).
 const FOCUS_PREF_KEY='dispatch-event-focus-prefs',focusPrefs={on:true,relief:100,motion:100,time:100,spec:0,pom:200};
-try{Object.assign(focusPrefs,JSON.parse(localStorage.getItem(FOCUS_PREF_KEY)||'{}'));}catch(e){}
-try{let q=new URLSearchParams(location.search).get('spec');if(q===null)try{q=new URLSearchParams(parent.location.search).get('spec');}catch(e){}if(q!==null&&isFinite(Number(q)))focusPrefs.spec=clamp(Number(q)*100,0,300);}catch(e){}   // ?spec=1 → 100%
-try{let q=new URLSearchParams(location.search).get('pom');if(q===null)try{q=new URLSearchParams(parent.location.search).get('pom');}catch(e){}if(q!==null&&isFinite(Number(q)))focusPrefs.pom=clamp(Number(q)*100,0,300);}catch(e){}   // ?pom=1 → 100%
+
+
+
 const saveFocusPrefs=()=>{try{localStorage.setItem(FOCUS_PREF_KEY,JSON.stringify(focusPrefs));}catch(e){}};
 const FOCUS_MS={get in(){return 1900*focusPrefs.time/100;},get hold(){return 7500*focusPrefs.time/100;},get out(){return 1500*focusPrefs.time/100;}};   // slow enough to read; any resume/click ends it early
 const eventFocus={phase:'idle',since:0,t0:0,e:0,where:null,zoom:1,seed:0,pending:null,pendingAt:0,preview:false};
-const focusEnabled=()=>{try{return focusPrefs.on&&new URLSearchParams(location.search).get('focus')!=='off'&&localStorage.getItem('dispatch-event-focus')!=='off';}catch(e){return focusPrefs.on;}};
+const focusEnabled=()=>true;
 function artProfile(){
   const gk=bohemianDepth?.gloss,key=gk==='kawanakajima'?'kawanakajima':gk==='mural'?'mural':gk==='embroidery'?'embroidery':gk==='mosaic'?'mosaic':gk==='song-ink'?'song-ink':gk==='bohemian'?'bohemianGold':activeScenario?.style==='bohemian'?'bohemian':styleId;
   const b=ART_PROFILES[key]||ART_PROFILES.default,m=focusPrefs.motion/100,r=focusPrefs.relief/100;
@@ -5300,14 +5300,14 @@ $('#table-display-choice').setAttribute('aria-label',_t('page-battle.table.title
 for(const id of [9,10,11])document.documentElement?.style?.setProperty('--l10n-'+id,JSON.stringify(_t('page-css.'+id)));
 const TABLE_DISPLAY_KEY='dispatch-table-display-v1';
 let tableDisplay='full';
-try{if((localStorage.getItem(TABLE_DISPLAY_KEY)||localStorage.getItem('dispatch-nagakute-table-display-v1'))==='simple')tableDisplay='simple';}catch(e){}
+
 const TABLE_SMOKE_KEY='dispatch-table-smoke-v1';
 let tableSmoke=true;
-try{tableSmoke=localStorage.getItem(TABLE_SMOKE_KEY)!=='0';}catch(e){}
+
 $('#table-smoke-on').checked=tableSmoke;
 const TABLE_MOTION_KEY='dispatch-table-ui-motion-v1';
 let tableMotion=true;
-try{tableMotion=localStorage.getItem(TABLE_MOTION_KEY)!=='0';}catch(e){}
+
 $('#table-motion-on').checked=tableMotion;
 $('#table-motion-on').onchange=e=>{
   tableMotion=e.target.checked;document.body.dataset.tableUiMotion=tableMotion?'1':'0';
@@ -5792,7 +5792,7 @@ if(typeof addEventListener==='function')addEventListener('keydown',e=>{
   else if(e.key==='Enter'&&game.draft){e.preventDefault();if(sendDraft(selected.startsWith('ps')?DEFAULT_SCOUT_ORDER:'move')&&e.shiftKey&&game.paused)togglePlay();}
 });
 
-try{const reaction=localStorage.getItem('dispatch-i6-reaction');if(reaction!==null&&Number.isInteger(Number(reaction))&&Number(reaction)>=0&&Number(reaction)<=10)pendingEnemyReaction=Number(reaction);}catch(e){}
+
 document.body.dataset.style=styleId=initialStyle();
 for(const b of document.querySelectorAll('[data-style-id]'))b.classList.toggle('active',b.dataset.styleId===styleId);
 try{const n=Number(localStorage.getItem('dispatch-i6-units'));if([2,3,4].includes(n))pendingUnitCount=n;}catch(e){}
@@ -6344,4 +6344,102 @@ layout();init();setAdjutant(adjutantId,false);layout();showStart();requestAnimat
 <script src="knight-duel/run.js?v=i18n2"></script>
 <script src="golden-road/run.js?v=polish30"></script>
 <script src="herb-encounter/run.js?v=i18n2"></script>
-<script src="../shared/portrait-facing.js?v=collar51"></script><script src="interlude.js?v=heart57d"></script><script src="review-recorder.js?v=hold2"></script><link rel="stylesheet" href="tutorial.css?v=41"><script src="tutorial.js?v=41"></script><script src="scenario-difficulty.js?v=43-merged1"></script></html>
+<script src="../shared/portrait-facing.js?v=collar51"></script><script src="interlude.js?v=heart57d"></script><script src="review-recorder.js?v=hold2"></script><link rel="stylesheet" href="tutorial.css?v=41"><script src="tutorial.js?v=41"></script><script src="scenario-difficulty.js?v=43-merged1"></script><style>
+#sheet > :not(h2,#sheet-tutorial,#demo-time,#sheet-music,#sheet-sfx,#demo-mini,#scenario-difficulty-row),
+#sheet #sheet-music label:has(#music-style),#demo-mini small {display:none!important}
+</style>
+<script>
+(()=>{
+ const q=s=>document.querySelector('#sheet '+s);
+ const mini=q('#mini-difficulty');
+ mini.parentElement.id='demo-mini';
+ q('#music-style').parentElement.style.display='none';
+ I18N.add('zh-Hant',{
+  'demo-settings.settings':"設定",
+  'demo-settings.close':"關閉設定",
+  'demo-settings.guide':"再看一次操作指引",
+  'demo-settings.time':"時間流速",
+  'demo-settings.slow':"慢",
+  'demo-settings.medium':"中",
+  'demo-settings.fast':"快",
+  'demo-settings.music':"音樂",
+  'demo-settings.musicOn':"播放音樂",
+  'demo-settings.sound':"音效",
+  'demo-settings.soundOn':"播放音效",
+  'demo-settings.volume':"音量",
+  'demo-settings.mini':"小遊戲難度",
+  'demo-settings.battle':"戰役難度",
+  'demo-settings.easy':"簡單",
+  'demo-settings.normal':"普通",
+  'demo-settings.hard':"困難",
+  'demo-settings.hint':"尚未下令且時間未推進時可立即調整，否則下場戰役生效。",
+  'demo-settings.next':"已設定，下場戰役生效。",
+ });
+I18N.add('en',{
+  'demo-settings.settings':"Settings",
+  'demo-settings.close':"Close settings",
+  'demo-settings.guide':"View controls again",
+  'demo-settings.time':"Game speed",
+  'demo-settings.slow':"Slow",
+  'demo-settings.medium':"Medium",
+  'demo-settings.fast':"Fast",
+  'demo-settings.music':"Music",
+  'demo-settings.musicOn':"Play music",
+  'demo-settings.sound':"Sound effects",
+  'demo-settings.soundOn':"Play sound effects",
+  'demo-settings.volume':"Volume",
+  'demo-settings.mini':"Mini-game difficulty",
+  'demo-settings.battle':"Battle difficulty",
+  'demo-settings.easy':"Easy",
+  'demo-settings.normal':"Normal",
+  'demo-settings.hard':"Hard",
+  'demo-settings.hint':"Changes apply before time advances or orders are issued. Otherwise they apply next battle.",
+  'demo-settings.next':"Applies next battle.",
+ });
+I18N.add('ja',{
+  'demo-settings.settings':"設定",
+  'demo-settings.close':"設定を閉じる",
+  'demo-settings.guide':"操作ガイドをもう一度見る",
+  'demo-settings.time':"時間の流れ",
+  'demo-settings.slow':"遅い",
+  'demo-settings.medium':"普通",
+  'demo-settings.fast':"速い",
+  'demo-settings.music':"音楽",
+  'demo-settings.musicOn':"音楽を再生",
+  'demo-settings.sound':"効果音",
+  'demo-settings.soundOn':"効果音を再生",
+  'demo-settings.volume':"音量",
+  'demo-settings.mini':"ミニゲームの難易度",
+  'demo-settings.battle':"戦闘の難易度",
+  'demo-settings.easy':"簡単",
+  'demo-settings.normal':"普通",
+  'demo-settings.hard':"難しい",
+  'demo-settings.hint':"時間を進める前で命令を出していなければ、すぐに反映されます。それ以外は次の戦闘から反映されます。",
+  'demo-settings.next':"次の戦闘から反映されます。",
+ });
+ const t=k=>I18N.t('demo-settings.'+k);
+ for(const lang of ['zh-Hant','en','ja']){
+   const table=I18N.tables[lang];
+   for(const k of ['hint','next'])table['field.difficulty.'+k]=table['demo-settings.'+k];
+ }
+ q('h2').firstChild.data=t('settings')+' ';
+ q('#sheet-close').setAttribute('aria-label',t('close'));
+ document.getElementById('sheet').setAttribute('aria-label',t('settings'));
+ q('#sheet-tutorial button').textContent=t('guide');
+ q('#demo-time h3').textContent=t('time');
+ [...q('#speeds').children].forEach((b,i)=>b.textContent=t(['slow','medium','fast'][i]));
+ for(const [id,key] of [['music','music'],['sfx','sound']]){
+   q('#sheet-'+id+' h3').textContent=t(key);
+   q('#'+id+'-on').parentElement.lastChild.data=' '+t(key+'On');
+   const vol=q('#'+id+'-volume');
+   vol.parentElement.firstChild.data=t('volume');
+   vol.setAttribute('aria-label',t(key)+' '+t('volume'));
+ }
+ for(const [sel,key] of [[mini,'mini'],[q('#scenario-difficulty'),'battle']]){
+   sel.parentElement.querySelector('h3').textContent=t(key);
+   sel.setAttribute('aria-label',t(key));
+   for(const opt of sel.options)opt.textContent=t(opt.value);
+ }
+ q('#scenario-difficulty-row small').textContent=I18N.t('field.difficulty.hint');
+})();
+</script></html>
