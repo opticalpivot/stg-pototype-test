@@ -217,7 +217,7 @@ async function loadScenario(item,list,menuEpoch,selected) {
 async function startFlowCampaign(){
  const menuEpoch=++epoch;
  try{
-  catalog=await readJSON('scenarios/catalog.json?v=turn1');
+  catalog=await readJSON('scenarios/catalog.json?v=flow1');
   const item=catalog.find(x=>x.id===flowId);
   if(!item)throw Error(_t('story-flow.invalidCampaign',{id:flowId}));
   if(menuEpoch!==epoch)return;
