@@ -585,7 +585,6 @@ body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
 <section id="start-card" hidden aria-label="出擊編成">
   <h2>出擊編成</h2>
   <div><h3>部隊數（1000 人平均分配）</h3><div class="row" id="start-units"><button class="pick" data-units="2" type="button">2 隊<span class="sub">每隊 500 人</span></button><button class="pick" data-units="3" type="button">3 隊<span class="sub">每隊約 333 人</span></button><button class="pick" data-units="4" type="button">4 隊<span class="sub">每隊 250 人</span></button></div></div>
-  <div><h3>副官</h3><div class="row" id="start-adj"><button class="pick" data-adj-id="female" type="button">夏凜<span class="sub">女・務實</span></button><button class="pick" data-adj-id="male" type="button">嚴崢<span class="sub">男・嚴肅</span></button></div></div>
   <p id="start-scenario-error" role="alert"></p><button id="start-load-scenario" type="button">匯入地圖編輯器戰場 JSON</button><button id="go" class="primary" type="button">出擊</button>
 </section>
 <div id="sheet-back" hidden></div>
@@ -620,8 +619,8 @@ body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
   <details hidden><summary>軍令簿 · 尚未確認的事</summary><div id="order-ledger"></div></details>
   <details hidden><summary>完整收發紀錄</summary><div id="log" role="log"></div></details>
   <details hidden><summary>操作與圖例</summary>
-    <p><b>畫面：</b>左邊是電報簿（最新在下），右上是小地圖，右下是部隊名冊。點一封電報，小地圖上會圈出它的地點。時鐘因重大事件停下時，造成停下的那封電報會標 ⏸ 並圈出地點。</p>
-    <p><b>下令：</b>①選部隊（名冊，或點小圖上的棋子）→ ②點小地圖：目的地會自動貼近最近的地標並加上方位（例如「村莊南方」「南側道路西交界點東方」）→ ③在電報簿下方選「前往／固守／脫戰」。要精確位置時按「🎯 精確位置」，會放大地圖，點準確的點後按泡泡，完成就自動縮回。</p>
+    <p><b>畫面：</b>左邊是軍報簿（最新在下），右上是小地圖，右下是部隊名冊。點一封軍報，小地圖上會圈出它的地點。時鐘因重大事件停下時，造成停下的那封軍報會標 ⏸ 並圈出地點。</p>
+    <p><b>下令：</b>①選部隊（名冊，或點小圖上的棋子）→ ②點小地圖：目的地會自動貼近最近的地標並加上方位（例如「村莊南方」「南側道路西交界點東方」）→ ③在軍報簿下方選「前往／固守／脫戰」。要精確位置時按「🎯 精確位置」，會放大地圖，點準確的點後按泡泡，完成就自動縮回。</p>
     <p><b>時間：</b>按「▶ 繼續」後時間自己走；新敵情、開始接戰、潰逃、潰兵返營、抵達會自動暫停。暫停時下的命令先排成計畫，按「▶ 繼續」時一起封發；時間在走時立刻封發。</p>
     <p><b>棋子：</b>藍色方塊＝我軍，紅色菱形＝敵軍（最後收到的情報）；X＝步兵，II＝營級；紅色折線＝接戰，斜線＝潰逃。<b>變淡並帶「？」</b>＝資訊已舊或兵力不明。⏭ 等報：最多等候三分鐘，收到下一封軍報就停下。</p>
   </details>
@@ -629,7 +628,7 @@ body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
 </div>
 <div id="rotate"><span class="ph">📱</span><strong>請將手機橫放</strong><span style="font-size:14px;color:#b9b8a8">本畫面為橫向操作設計。轉為橫放後遊戲會繼續。</span></div>
 
-<script src="../shared/i18n/load.js?v=demo4"></script>
+<script src="../shared/i18n/load.js?v=demo6"></script>
 <script src="../shared/i18n/dom.js"></script>
 <script>
 // BEGIN I18N
@@ -795,11 +794,8 @@ I18N.add('zh-Hant',{
   'battle-ui.sendDraft.2':'只有最後回報為交戰中的部隊才能下達脫戰命令',
   'battle-ui.sendDraft.3':'直線路徑受阻，請改用最佳路徑或另選目的地',
   'battle-ui.sendDraft.4':'已排入計畫：{short} → {label}（繼續進軍時封發）',
-  'battle-ui.commitPlans.1':'{name}：了解',
-  'battle-ui.commitPlans.entry.1':'了解',
   'battle-ui.entry.kind.1':'閒談',
   'battle-ui.makeEntry.kind.1':'前線軍報',
-  'battle-ui.nextCampTalk.1':'順帶一提，{summary}',
   'battle-ui.compactReportAge.1':'{minutes}分前',
   'battle-ui.compactReportAge.2':'剛剛',
   'battle-ui.renderMissionStatus.left.1':'剩餘時間 {clock}',
@@ -831,8 +827,8 @@ I18N.add('zh-Hant',{
   'battle-ui.speechFor.12':'軍令無法執行',
   'battle-ui.speechFor.13':'去不了',
   'battle-ui.speechFor.14':'辦不到',
-  'battle-ui.speechFor.17':'大人，那個地點我去不了：{reason}。',
-  'battle-ui.speechFor.18':'斥候帶報返營',
+  'battle-ui.speechFor.17':'{s}無法抵達：{reason}。',
+  'battle-ui.speechFor.18':'斥候回營回報',
   'battle-ui.speechFor.19':'{whereIs}：沒有看到敵軍。',
   'battle-ui.speechFor.20':'{s} 返營：{whereIs}未見敵軍',
   'battle-ui.speechFor.21':'已返營。看見敵情，與上次回報相同。',
@@ -874,11 +870,6 @@ I18N.add('zh-Hant',{
   'battle-ui.speechFor.53':'在{whereIs}看到{short}，約{r50}人（{taskName}）。',
   'battle-ui.speechFor.meta.1':' · 觀測 {replayClock}',
   'battle-ui.speechFor.meta.2':'送達 {replayClock}{extra}',
-  'battle-ui.nextScenarioComment.1':'任務據點',
-  'battle-ui.nextScenarioComment.2':'時限已過大半。看一下{label}和本陣的最後回報，再決定要不要留兵接應。',
-  'battle-ui.nextScenarioComment.3':'上一次有人在{whereIs}望見{name}。那是回報當時的位置，先想想他們有沒有時間走到別處。',
-  'battle-ui.maybeChat.1':'{name}（閒談）：{text}',
-  'battle-ui.maybeChat.entry.1':'閒談',
   'battle-ui.troopStatus.1':'尚無回報',
   'battle-ui.troopStatus.2':'最後回報：已無兵力',
   'battle-ui.troopStatus.3':'已返營，等待整隊',
@@ -947,7 +938,7 @@ I18N.add('zh-Hant',{
   'battle-ui.init.entry.1':'今晨探報',
   'battle-ui.entry.report.1':'編成：我軍{count}隊，每隊約{n}人\n敵情：兩隊各約500人，駐東側本陣',
   'battle-ui.entry.meta.1':'開局探報 · 觀測 {replayClock}',
-  'battle-ui.init.1':'今晨探報：我軍{count}隊，敵方兩隊各約五百人，位於東側本陣。此後須等待新報。',
+  'battle-ui.init.1':'今晨探報：我軍{count}隊，敵方兩隊各約五百人，位於東側本陣。之後要等新的回報。',
   'battle-ui.updateReplayUI.textContent.1':'⏸ 暫停',
   'battle-ui.updateReplayUI.textContent.2':'↺ 重播',
   'battle-ui.updateReplayUI.textContent.3':'▶ 播放',
@@ -977,282 +968,20 @@ I18N.add('zh-Hant',{
   'battle-ui.name.5':'副官 夏凜',
   'battle-ui.glyph.1':'凜',
   'battle-ui.trait.1':'務實',
-  'battle-ui.say.regroup.1':'{s}的人撤回本陣了，還有大約{n}人。能走回來就好。',
-  'battle-ui.say.regroup.2':'要整隊的話現在下令，手上的人大約能收回八成。',
-  'battle-ui.say.reformed.1':'{s}整隊完畢，約{n}人。看起來站得穩了。',
-  'battle-ui.say.failed.1':'{s}回話說照辦不了：{reason}。我們再想個他們做得到的。',
-  'battle-ui.say.arrival.1':'{s}已抵達{place}。',
-  'battle-ui.say.arrival.2':'（{time}到達，現有約{n}人）這是他們回報的數字，我照抄了。',
-  'battle-ui.say.receipt.1':'{s}收到命令了，{verb}。',
-  'battle-ui.say.routing.1':'{s}被打散了。剩下約{n}人，正往本陣退。',
-  'battle-ui.say.routing.2':'先別急著怪自己。我盯著他們回來的路。',
-  'battle-ui.say.engaged.1':'{s}在{place}和敵軍交上手了，現有約{n}人。',
-  'battle-ui.say.engaged.2':'我先把這一刻記下來。後面的消息一到就告訴你。',
-  'battle-ui.say.ongoing.1':'{s}還在{place}打著。傷亡多少，信上沒寫，我不亂猜。',
-  'battle-ui.say.routine.1':'{s}在{place}{doing}，約{n}人。沒出事。',
-  'battle-ui.say.contact.1':'前方{place}看到{e}，約{n}人（{task}）。要怎麼應對？',
-  'battle-ui.say.historical.1':'還有幾封舊一點的回報：{list}。看的時候記得它們舊了。',
-  'battle-ui.say.intro.1':'{count}支部隊編成完畢，每隊約{per}人，在本陣待命。',
-  'battle-ui.say.intro.2':'敵軍有兩隊，各約五百人，駐紮在東邊本陣。',
-  'battle-ui.say.intro.3':'先派斥候出去看看吧。空著猜，不如看一眼。',
-  'battle-ui.say.win.1':'拿下了。先讓我把名冊對一遍，看誰還沒回來。',
-  'battle-ui.say.lose.1':'沒守住。先把能集合的人帶回來，怎麼輸的晚點再算。',
-  'battle-ui.say.draw.1':'時限到了，誰也沒拿下誰。至少人還能走回家。',
-  'battle-ui.say.replayPrompt.1':'要不要回頭對一次？我想知道哪一封軍報到得最晚。',
-  'battle-ui.chat.pool.1':'要喝茶嗎？剛好多泡了一碗。',
-  'battle-ui.chat.pool.2':'今天風向還不錯，寫字時紙不會亂飛。',
-  'battle-ui.chat.pool.3':'我問過糧秣官了，補給暫時夠用。',
-  'battle-ui.chat.pool.4':'沒有消息，不一定就是沒事。我先留一欄空著。',
-  'battle-ui.chat.pool.5':'你看起來有點累。喝口水再看地圖，不差這一下。',
-  'battle-ui.chat.pool.6':'哨兵說昨晚東邊一直有炊煙。是他親眼看的，幾個人就不知道了。',
-  'battle-ui.chat.pool.7':'樹林那一帶連鳥都不叫。我只聽說是這樣，還沒有人去看過。',
-  'battle-ui.chat.pool.8':'傳令兵腳程不錯，不過路上耽擱多久，我也說不準。',
-  'battle-ui.chat.pool.9':'地圖上看起來很近的路，走起來可不一定。',
-  'battle-ui.chat.pool.10':'電報我都照時間排好了，想回頭看就往上捲。',
-  'battle-ui.chat.pool.11':'安靜的時候最容易急著做決定。先停一口氣也不虧。',
-  'battle-ui.chat.pool.12':'斥候要是再多兩個就好了。想歸想，名冊上就這幾個。',
-  'battle-ui.chat.pool.13':'大家的士氣還行。至少最後一份回報是這樣寫的。',
-  'battle-ui.chat.pool.14':'第一份情報先別全信。我的意思是，也不要丟掉。',
-  'battle-ui.chat.pool.15':'要是能在午飯前結束就好了。我的飯糰快硬了。',
-  'battle-ui.chat.pool.16':'士兵在傳，說對面的指揮官很沉得住氣。傳話的人沒見過他。',
-  'battle-ui.chat.pool.17':'今天還沒有人問過現在幾點。九點多了喔。',
-  'battle-ui.chat.pool.18':'等消息比趕路還累人。我的腳沒動，肩膀倒是很痠。',
-  'battle-ui.chat.pool.19':'這批乾糧比上一批好一點。只好一點。',
-  'battle-ui.chat.pool.20':'地圖上的線是直的，路可不是。',
-  'battle-ui.chat.pool.21':'要是斥候帶回壞消息，我會照實念。可以嗎？',
-  'battle-ui.chat.pool.22':'希望今天的傳令兵都平安回來。',
-  'battle-ui.chat.pool.23':'聽說北邊樹林裡有間沒人住的獵屋。沒確認過，先別當真。',
-  'battle-ui.chat.pool.24':'我們的人，大概也在猜我們此刻在想什麼吧。',
-  'battle-ui.chat.stale.1':'{s}已經{mins}分多鐘沒消息了。要不要派斥候過去看看？',
-  'battle-ui.chat.scoutsWaiting.1':'斥候還在路上。催也催不到他耳朵裡。',
-  'battle-ui.chat.noOrders.1':'各隊還在原地等命令。想先看哪一邊？',
-  'battle-ui.main.9':'男副官・嚴崢（嚴肅）',
-  'battle-ui.name.6':'副官 嚴崢',
-  'battle-ui.glyph.2':'崢',
-  'battle-ui.trait.2':'嚴肅',
-  'battle-ui.say.regroup.3':'報告，{s}殘部已返營，餘約{n}人。',
-  'battle-ui.say.regroup.4':'可整隊，保留現有兵力八成。請指示。',
-  'battle-ui.say.reformed.2':'{s}整隊完畢，約{n}人，可再次出發。',
-  'battle-ui.say.failed.2':'{s}回報：軍令無法執行，原因：{reason}。',
-  'battle-ui.say.arrival.3':'（{time}到達，現有約{n}人）',
-  'battle-ui.say.receipt.2':'{s}已收到命令，{verb}。',
-  'battle-ui.say.routing.3':'{s}潰逃，餘約{n}人，正向本陣後撤。',
-  'battle-ui.say.engaged.3':'{s}於{place}與敵接戰，現有約{n}人。',
-  'battle-ui.say.ongoing.2':'{s}仍在{place}交戰，戰損未明。',
-  'battle-ui.say.routine.2':'{s}於{place}{doing}，約{n}人。',
-  'battle-ui.say.contact.2':'前方{place}發現{e}，約{n}人（{task}）。請指示。',
-  'battle-ui.say.historical.2':'另有較早情報：{list}。',
-  'battle-ui.say.intro.4':'全軍編成{count}隊，每隊約{per}人，已於本陣待命。',
-  'battle-ui.say.intro.5':'敵軍兩隊，各約五百人，駐於東側本陣。',
-  'battle-ui.say.intro.6':'建議先派出偵察。',
-  'battle-ui.say.win.2':'我軍奪取敵陣。戰事結束，我軍勝。',
-  'battle-ui.say.lose.2':'本陣失守。戰事結束，我軍敗。',
-  'battle-ui.say.draw.2':'時限已到，雙方未能決勝，判為和局。',
-  'battle-ui.say.replayPrompt.2':'可啟動戰場重現，進行檢討。',
-  'battle-ui.chat.pool.25':'長官，目前無新情報。建議保持警戒。',
-  'battle-ui.chat.pool.26':'補給官回報：糧秣暫無問題。',
-  'battle-ui.chat.pool.27':'無消息，並不等於無事。',
-  'battle-ui.chat.pool.28':'長官，請注意休息。判斷力是最重要的資源。',
-  'battle-ui.chat.pool.29':'昨夜風大，帳外的燈差點被吹熄了。',
-  'battle-ui.chat.pool.30':'樹林地形不利視野與行軍，宜謹慎使用。',
-  'battle-ui.chat.pool.31':'傳令往返需要時間。下令後請預留延遲。',
-  'battle-ui.chat.pool.32':'地圖上的距離，與實際行軍時間並不成正比。',
-  'battle-ui.chat.pool.33':'電報簿已整理，可隨時回溯查閱。',
-  'battle-ui.chat.pool.34':'平靜時最容易鬆懈。請保持紀律。',
-  'battle-ui.chat.pool.35':'偵察兵數量有限，請審慎運用。',
-  'battle-ui.chat.pool.36':'各隊士氣以最近一次回報為準，現況可能不同。',
-  'battle-ui.chat.pool.37':'首份情報僅代表當時狀況，請勿過度依賴。',
-  'battle-ui.chat.pool.38':'戰鬥結束前，不宜放鬆戒備。',
-  'battle-ui.chat.pool.39':'敵方指揮官行事沉穩，不宜輕敵。',
-  'battle-ui.chat.pool.40':'長官，現為九點過後。作戰時限尚充裕。',
-  'battle-ui.chat.pool.41':'等待亦是作戰的一部分。',
-  'battle-ui.chat.pool.42':'後方乾糧已更換批次，品質尚可。',
-  'battle-ui.chat.pool.43':'紙上的路線是直線，地面上不是。',
-  'battle-ui.chat.pool.44':'若偵察帶回不利消息，請照常下達決定。',
-  'battle-ui.chat.pool.45':'願各傳令兵平安往返。',
-  'battle-ui.chat.pool.46':'北側林中有一處廢棄獵屋，可能作為觀察點，但無法確認。',
-  'battle-ui.chat.stale.2':'{s}已{mins}分鐘以上無回報。建議派出偵察確認。',
-  'battle-ui.chat.scoutsWaiting.2':'偵察兵仍在途中，請稍候。',
-  'battle-ui.chat.noOrders.2':'各隊仍於原地待命。建議先派出偵察。',
+  'battle-ui.say.regroup':'{s}返營，約{n}人。可整隊。',
+  'battle-ui.say.reformed':'{s}整隊完畢，約{n}人。',
+  'battle-ui.say.failed':'{s}無法執行軍令：{reason}。',
+  'battle-ui.say.routing':'{s}潰逃，約{n}人。',
+  'battle-ui.say.engaged':'{s}在{place}交戰，約{n}人。',
+  'battle-ui.say.contact':'{place}發現{e}，約{n}人（{task}）。',
+  'battle-ui.say.intro':'{count}隊編成完畢，每隊約{per}人。',
+  'battle-ui.say.introEnemy':'敵軍兩隊，各約五百人，位於東側本陣。',
+  'battle-ui.say.win':'我軍勝利。',
+  'battle-ui.say.lose':'我軍戰敗。',
+  'battle-ui.say.draw':'時限已到，未分勝負。',
   'battle-ui.main.10':'軍議書記・夏凜',
   'battle-ui.name.7':'軍議書記 夏凜',
   'battle-ui.trait.3':'沉著',
-  'battle-ui.ack.1':'{n}道軍令已封，待傳令兵回報。',
-  'battle-ui.ack.2':'我記下目的地了。下一步，等他們回報。',
-  'battle-ui.ack.3':'軍令已經交出去。先把有待查證的地方圈起來。',
-  'battle-ui.say.regroup.5':'{s}退回本陣，剩約{n}人。讓他們先整隊。',
-  'battle-ui.say.reformed.3':'{s}已經整好隊了，約{n}人。',
-  'battle-ui.say.failed.3':'{s}沒辦法照命令做：{reason}。',
-  'battle-ui.say.arrival.4':'{s}已抵達{place}，約{n}人。',
-  'battle-ui.say.receipt.3':'{s}收到命令了，{verb}。',
-  'battle-ui.say.routing.4':'{s}被打退了，還有大約{n}人正往本陣撤。',
-  'battle-ui.say.engaged.4':'{s}在{place}和敵人交上手了，最後回報還有大約{n}人。',
-  'battle-ui.say.ongoing.3':'{s}仍在{place}交戰，還不知道傷亡多少人。',
-  'battle-ui.say.routine.3':'{s}在{place}{doing}，約{n}人。',
-  'battle-ui.say.contact.3':'斥候在{place}看到{e}，約{n}人（{task}）。',
-  'battle-ui.say.historical.3':'較早的回報也留在這裡：{list}。',
-  'battle-ui.say.intro.7':'先弄清楚前面的狀況，再決定怎麼走。',
-  'battle-ui.say.win.3':'目標完成了。先確認一下，哪些隊伍還沒回來？',
-  'battle-ui.say.lose.3':'前面已經收不到我們的命令了。先把還能集合的人帶回來。',
-  'battle-ui.say.draw.3':'時間到了。我把最後一份能確定的回報留下來。',
-  'battle-ui.say.replayPrompt.3':'一起回看吧。我想找出我們最早漏聽了哪一封軍報。',
-  'battle-ui.chat.pool.47':'我記得每個斥候拿茶的手勢。回來時若連茶碗也拿不穩，就讓他先坐下。',
-  'battle-ui.chat.pool.48':'我第一次站在軍帳裡，也把沒有回報當作一路平安。那次之後，我留了一欄寫「未知」。',
-  'battle-ui.chat.pool.49':'我原想把地圖的折角壓平。現在倒覺得，那一角正好可以壓住傳令的紙。',
-  'battle-ui.chat.pool.50':'我讓伙房留了些鹽飯給斥候。人在濕林裡等了半日，回來總得有口熱的。',
-  'battle-ui.chat.pool.51':'你若猶豫，可以先告訴我你怕漏掉什麼。我以前帶人練……咳，以前也在陣前犯過急。',
-  'battle-ui.chat.pool.52':'我有時會數傳令兵走出帳外的腳步。數完就回頭磨墨。',
-  'battle-ui.chat.pool.53':'我把空白處留給下一封軍報。等人回來，比把空白都填滿難得多。',
-  'battle-ui.chat.pool.54':'戰後若還有熱水，我想把手上的墨洗乾淨。早上急著磨墨，沾了整隻手。',
-  'battle-ui.chat.welcome.1':'第二杯茶還熱，放你左手邊了。我替你聽著帳外。',
-  'battle-ui.chat.slip.1':'這封軍報還沒同步到地圖上……我是說，墨還沒乾。給我一口茶的工夫。',
-  'battle-ui.chat.stale.3':'{s}的消息已有{mins}分鐘沒有新消息了。你想先去哪裡看看？',
-  'battle-ui.chat.scoutsWaiting.3':'斥候還在路上。我已叫人把炭火撥旺一些。',
-  'battle-ui.chat.noOrders.3':'先看一眼地圖，再想想哪一件事最值得確認。',
-  'battle-ui.react.lowOwn.1':'{s}只剩約{n}人了。再硬撐會很吃力。',
-  'battle-ui.react.lowOwn.2':'人少得很快。要不要先把他們拉回來？',
-  'battle-ui.react.lowOwn.3':'照這樣下去{s}會撐不住，趁還叫得動的時候想一下。',
-  'battle-ui.react.strongEnemy.1':'對面看起來比我們多很多。別硬碰。',
-  'battle-ui.react.strongEnemy.2':'這個人數正面撞上去會吃虧，繞一下比較好。',
-  'battle-ui.react.strongEnemy.3':'敵人比較多。這是回報上的數字，實際可能還有。',
-  'battle-ui.react.weakEnemy.1':'看起來人不多。可能是機會，也可能只看到一部分。',
-  'battle-ui.react.weakEnemy.2':'這裡我們人多，可以好好利用。',
-  'battle-ui.react.weakEnemy.3':'這個規模應該應付得來。',
-  'battle-ui.react.orderDone.1':'到了，走了{mins}分鐘。辛苦他們了。',
-  'battle-ui.react.orderDone.2':'照命令抵達了。這次算得很準。',
-  'battle-ui.react.orderDone.3':'走了{mins}分鐘才到，先讓他們喘一下。',
-  'battle-ui.react.fightStart.1':'打起來了。你先穩住，外面的人看著本陣。',
-  'battle-ui.react.fightStart.2':'開始了。下一封軍報我一到就念。',
-  'battle-ui.react.fightStart.3':'交戰了。現在能做的是看清楚哪裡要人。',
-  'battle-ui.react.routed.1':'他們退了。戰場上會有這種時候，先看怎麼接。',
-  'battle-ui.react.routed.2':'這種時候不用一個人扛，我在這裡。',
-  'battle-ui.react.routed.3':'散掉的人多半會往回走。先想下一步。',
-  'battle-ui.react.regrouped.1':'能活著回來就好。',
-  'battle-ui.react.regrouped.2':'回來了。我把他們的名字勾上。',
-  'battle-ui.react.regrouped.3':'先讓他們喘口氣吧，別立刻又推出去。',
-  'battle-ui.react.reformed.1':'整隊完畢。再派出去之前，想清楚要他們做什麼。',
-  'battle-ui.react.reformed.2':'看起來又像一支隊伍了。',
-  'battle-ui.react.scoutNothing.1':'什麼都沒看到。這也是消息，記下來。',
-  'battle-ui.react.scoutNothing.2':'空手回來了。至少他走過的那段，當時沒人。',
-  'battle-ui.react.scoutNothing.3':'沒看到敵人。沒看到和沒有，還差一點。',
-  'battle-ui.react.scoutFound.1':'斥候看到了。這趟沒白跑。',
-  'battle-ui.react.scoutFound.2':'有發現就好。我先標在圖上。',
-  'battle-ui.react.scoutFound.3':'這份消息很要緊，趁還新的時候用。',
-  'battle-ui.react.enemyFled.1':'敵人退了。先別放鬆，他們可能再回來。',
-  'battle-ui.react.enemyFled.2':'對面跑了。要追還是要守，你決定。',
-  'battle-ui.react.late.1':'時間不多了。',
-  'battle-ui.react.late.2':'時限快到了，要做決定就趁現在。',
-  'battle-ui.react.late.3':'沙漏快漏完了。最想拿下的是哪一處？',
-  'battle-ui.react.steady.1':'嗯，目前沒什麼異狀。',
-  'battle-ui.react.steady.2':'就這樣繼續吧。',
-  'battle-ui.react.steady.3':'目前照計畫走。目前。',
-  'battle-ui.propose.attack.1':'我覺得可以直接壓上去。決定權在你。',
-  'battle-ui.propose.attack.2':'要不要突擊敵陣？我只是提一個做法。',
-  'battle-ui.propose.attack.3':'現在攻過去如何？拖久了消息會變。',
-  'battle-ui.propose.hold.1':'先守住這裡比較穩，你看呢？',
-  'battle-ui.propose.hold.2':'要不要先固守{place}？站穩腳跟再說。',
-  'battle-ui.propose.scout.1':'先派斥候往前看看如何？知己知彼嘛。',
-  'battle-ui.propose.scout.2':'前面還不清楚，要不要探一下路？',
-  'battle-ui.propose.concentrate.1':'把其他隊也叫過來吧，人多比較站得住。',
-  'battle-ui.propose.concentrate.2':'分得太開有點危險，要不要集合？',
-  'battle-ui.propose.retreat.1':'要不要先退？人保住，還有下一步。',
-  'battle-ui.propose.retreat.2':'撤一下比較好。硬撐不划算。',
-  'battle-ui.propose.reinforce.1':'派別隊去接應吧，別讓他們單獨撐著。',
-  'battle-ui.propose.reinforce.2':'{s}快撐不住了，要不要派人接應？',
-  'battle-ui.propose.regroup.1':'先整隊吧，散著打不起來。',
-  'battle-ui.propose.regroup.2':'我建議先整隊，其他的晚一步沒關係。',
-  'battle-ui.propose.reformGo.1':'整隊完直接再上，怎麼樣？',
-  'battle-ui.propose.reformGo.2':'整好就出發，趁對面還沒站穩。',
-  'battle-ui.openers.urgent.1':'快看！',
-  'battle-ui.openers.urgent.2':'先聽這個——',
-  'battle-ui.openers.urgent.3':'等一下，',
-  'battle-ui.openers.urgent.4':'抱歉打斷，',
-  'battle-ui.openers.calm.1':'對了，',
-  'battle-ui.openers.calm.2':'嗯，',
-  'battle-ui.ack.4':'收到！傳令兵這就出發。',
-  'battle-ui.ack.5':'好，命令送出去了。願他平安送到。',
-  'battle-ui.ack.6':'了解。{s}那邊我會盯著的。',
-  'battle-ui.ack.7':'命令發出去了，之後就看他們的了。',
-  'battle-ui.mood.ahead.1':'目前我們人比較多。不過是照已知的算。',
-  'battle-ui.mood.ahead.2':'照現在的情報，我們比較有利。',
-  'battle-ui.mood.ahead.3':'感覺還不錯？別大意就是了。',
-  'battle-ui.mood.even.1':'兩邊差不多。接下來看誰先看錯。',
-  'battle-ui.mood.even.2':'勢均力敵。緊張的話，先看最新那一封。',
-  'battle-ui.mood.even.3':'這種局面要有耐心，我陪你看。',
-  'battle-ui.mood.behind.1':'人數上我們比較吃虧……要想個辦法才行。',
-  'battle-ui.mood.behind.2':'情況不太好。還沒到沒辦法的地步。',
-  'battle-ui.mood.behind.3':'兵力不如人。別慌，用腦子贏回來。',
-  'battle-ui.react.lowOwn.4':'{s}兵力僅餘約{n}人，建議審慎。',
-  'battle-ui.react.lowOwn.5':'損耗已大，{s}恐難再支撐。',
-  'battle-ui.react.lowOwn.6':'{s}戰力下降明顯，請考慮調整。',
-  'battle-ui.react.strongEnemy.4':'敵眾我寡，不宜正面強攻。',
-  'battle-ui.react.strongEnemy.5':'對方兵力明顯占優，請謹慎。',
-  'battle-ui.react.strongEnemy.6':'數量不利於我，建議另謀對策。',
-  'battle-ui.react.weakEnemy.4':'敵軍兵力單薄，是可乘之機。',
-  'battle-ui.react.weakEnemy.5':'我方佔優，可考慮積極行動。',
-  'battle-ui.react.weakEnemy.6':'此規模之敵，我軍有把握應付。',
-  'battle-ui.react.orderDone.4':'依令抵達，歷時{mins}分鐘。',
-  'battle-ui.react.orderDone.5':'命令已順利執行，辛苦了。',
-  'battle-ui.react.orderDone.6':'行軍耗時{mins}分鐘，符合預期。',
-  'battle-ui.react.fightStart.4':'交戰開始。請保持鎮定。',
-  'battle-ui.react.fightStart.5':'戰鬥已起，我會持續回報。',
-  'battle-ui.react.fightStart.6':'已接戰。我相信官兵們。',
-  'battle-ui.react.routed.4':'潰逃已成事實。請勿苛責，先穩住局面。',
-  'battle-ui.react.routed.5':'此為戰場常態，請收攏殘部。',
-  'battle-ui.react.routed.6':'需盡快處置，防敵追擊。',
-  'battle-ui.react.regrouped.4':'殘部歸營，建議先整隊。',
-  'battle-ui.react.regrouped.5':'他們已盡力了。',
-  'battle-ui.react.regrouped.6':'能回來，就是下一場勝算的一部分。',
-  'battle-ui.react.reformed.3':'隊伍已重整，可再行動。',
-  'battle-ui.react.reformed.4':'重整完成，士氣尚可。',
-  'battle-ui.react.scoutNothing.4':'無敵情，亦是情報。',
-  'battle-ui.react.scoutNothing.5':'該處暫無敵蹤，可繼續推進。',
-  'battle-ui.react.scoutNothing.6':'此方向暫時安全，但請勿大意。',
-  'battle-ui.react.scoutFound.4':'此情報價值很高。',
-  'battle-ui.react.scoutFound.5':'偵察有所斬獲，請善用。',
-  'battle-ui.react.scoutFound.6':'敵情已明，請定奪。',
-  'battle-ui.react.enemyFled.3':'敵已潰退，須防其整隊再來。',
-  'battle-ui.react.enemyFled.4':'可考慮追擊，但請留意設伏。',
-  'battle-ui.react.late.4':'時限將近，請盡快決斷。',
-  'battle-ui.react.late.5':'剩餘時間不多。',
-  'battle-ui.react.late.6':'再遲恐成和局。',
-  'battle-ui.react.steady.4':'目前一切平穩。',
-  'battle-ui.react.steady.5':'我會持續留意。',
-  'battle-ui.react.steady.6':'暫無異常。',
-  'battle-ui.propose.attack.4':'我的建議：直取敵陣，速戰速決。',
-  'battle-ui.propose.attack.5':'建議突擊敵陣。時機不宜拖延。',
-  'battle-ui.propose.attack.6':'若要取勝，終究須攻入敵陣。',
-  'battle-ui.propose.hold.3':'建議先固守{place}，穩住陣腳。',
-  'battle-ui.propose.hold.4':'不妨先守住此地，觀察後再動。',
-  'battle-ui.propose.scout.3':'建議先派偵察前出，確認前方。',
-  'battle-ui.propose.scout.4':'前方未明，宜先探路。',
-  'battle-ui.propose.concentrate.3':'建議集中兵力，避免各自為戰。',
-  'battle-ui.propose.concentrate.4':'分兵不利，請考慮集結。',
-  'battle-ui.propose.retreat.3':'建議暫時後撤，保存實力。',
-  'battle-ui.propose.retreat.4':'不宜硬拼，建議脫離。',
-  'battle-ui.propose.reinforce.3':'建議立即派兵支援，勿使其孤立。',
-  'battle-ui.propose.reinforce.4':'{s}需要接應，請就近調兵。',
-  'battle-ui.propose.regroup.3':'建議先整隊，再作打算。',
-  'battle-ui.propose.regroup.4':'整隊為首要之務。',
-  'battle-ui.propose.reformGo.3':'建議整隊後立即再度出擊。',
-  'battle-ui.propose.reformGo.4':'重整完畢便可再戰，建議不要停留。',
-  'battle-ui.openers.urgent.5':'報告長官，',
-  'battle-ui.openers.urgent.6':'急報。',
-  'battle-ui.openers.urgent.7':'長官，',
-  'battle-ui.openers.calm.3':'長官，',
-  'battle-ui.ack.8':'命令已下達，傳令兵出發。',
-  'battle-ui.ack.9':'了解，已發出。',
-  'battle-ui.ack.10':'已傳達。{s}方面我會持續追蹤。',
-  'battle-ui.ack.11':'命令送出。靜候回報。',
-  'battle-ui.mood.ahead.4':'就目前掌握的情報，我軍兵力占優。',
-  'battle-ui.mood.ahead.5':'形勢對我方較有利，但請勿鬆懈。',
-  'battle-ui.mood.ahead.6':'兵力上我軍居上，請把握。',
-  'battle-ui.mood.even.4':'雙方兵力相當，勝負取決於指揮。',
-  'battle-ui.mood.even.5':'局勢均衡。',
-  'battle-ui.mood.even.6':'兵力相近，一步失誤便可能逆轉。',
-  'battle-ui.mood.behind.4':'兵力上我軍處於劣勢，須以謀略彌補。',
-  'battle-ui.mood.behind.5':'形勢不利，但並非無解。',
-  'battle-ui.mood.behind.6':'我軍兵力不足，請審慎運用。',
   'battle-ui.refreshPill.1':'剩 {clock}',
   'battle-ui.refreshPill.2':'剩餘時間 {clock}',
   'battle-ui.refreshPill.3':'↻ 回放 {replayClock}',
@@ -1411,7 +1140,7 @@ I18N.add('zh-Hant',{
   'field.ENEMY_PERSONALITIES.grab.1':'搶點',
   'field.checkScenario.1':'我軍完成戰場任務！',
   'field.checkScenario.2':'敵軍達成目標，我軍任務失敗。',
-  'field.checkScenario.3':'戰場時限或同時勝敗，和局。',
+  'field.checkScenario.3':'時間到了，或雙方同時達成目標，和局。',
   'field.receipt.reason.1':'直線移動受阻',
   'field.receipt.reason.2':'無法找到可通行路線',
   'field.main.1':'直線路徑受阻，請改用最佳路徑',
@@ -1424,12 +1153,11 @@ I18N.add('zh-Hant',{
   'field.missionText.2':'敵軍佔住{name}',
   'field.missionText.11':'我軍全軍覆沒',
   'field.missionText.12':'擊潰全部敵軍',
-  'field.advice.1':'目前任務：{missionText}。',
   'field.textContent.1':'自訂戰場使用設定檔部署；請在地圖編輯器調整部隊。',
   'field.scenarioBriefing.report.1':'戰場：{name}\n我軍 {length} 隊，共 {total} 人；敵軍 {length2} 隊，共 {total2} 人。',
   'field.scenarioBriefing.kind.1':'開局探報',
   'field.scenarioBriefing.1':'戰場任務',
-  'field.scenarioBriefing.lines.1':'先派斥候去看看前面。等他們回來，再決定怎麼走。',
+  'field.scenarioBriefing.lines.1':'派斥候偵查前方。',
   'field.scenarioBriefing.lines.2':'全部',
   'field.scenarioBriefing.lines.3':'任一',
   'field.scenarioBriefing.lines.4':'勝利（{extra}）：{join}',
@@ -1768,11 +1496,6 @@ function commitPlans() {
     const p=plans[id],u=game.units.find(u=>u.id===id);
     if(u&&issue(u,p.target,p.task,p.routeMode))sealed++;
   }
-  if(sealed&&!game.over&&campaignFieldOptions.adjutant!=='nagakute'){   // the adjutant answers the order out loud
-    const id=Object.keys(plans)[0],p=plans[id];
-    game.lastChatAt=game.time;
-    log(_t('battle-ui.commitPlans.1',{name:adj().name}),{entry:makeEntry({lines:[adjFill(adjPick(adj().ack,'ack'),{s:short(id),n:sealed,place:p.label||''})],title:_t('battle-ui.commitPlans.entry.1'),kind:_t('battle-ui.entry.kind.1'),chat:true})});
-  }
   if(sealed&&!game.over)sfx('order');
   plans={};return sealed;
 }
@@ -1815,24 +1538,23 @@ let adjShown = null, histOpen = false;   // the telegram the adjutant is speakin
 const SPEECH_CPS = 10;   // characters per second
 const SPEECH_GAP = 1.8;   // seconds of silence between two telegrams, so each can be taken in
 function speechReset() {speech.wait=0;adjShown=null;histOpen=false;speech.queue=[];speech.cur=null;speech.chars=0;speech.body=null;speech.routine.clear();speech.chatsSinceReport=0;}
-function scenarioTalkEnabled(){return activeScenario&&(campaignFieldOptions.adjutant==='nagakute'||!!campaignFieldOptions.talk?.knowledge?.length);}
+function scenarioTalkEnabled(){return activeScenario&&!!campaignFieldOptions.talk;}
 function campTalkAvailable() {
-  const historical=campaignFieldOptions.talk?.knowledge?.length;
-  return scenarioTalkEnabled()&&(!historical||(
-    game.time-(game.lastImportantAt??-1e9)>=18&&!Object.values(game.own[0]).some(u=>u.engaged)
-  ))&&!game.paused&&!game.over&&!game.reveal&&
+  return scenarioTalkEnabled()&&
+    game.time-(game.lastImportantAt??-1e9)>=18&&!Object.values(game.own[0]).some(u=>u.engaged)&&
+    !game.paused&&!game.over&&!game.reveal&&
     $('#start-card').hidden&&$('#sheet').hidden&&!$('#feed').hidden;
 }
 function nextCampTalk() {
   if(!campTalkAvailable())return null;
-  const lines=[campaignFieldOptions.talk?nextScenarioComment(campaignFieldOptions.talk):chatLine()];
+  const lines=[nextScenarioComment(campaignFieldOptions.talk)];
   let reportOffset;
   if(++speech.chatsSinceReport>=2&&speech.routine.size){
     const [key,report]=speech.routine.entries().next().value;
     speech.routine.delete(key);
     speech.chatsSinceReport=0;
     const summary=(report.report||report.text).split('\n').find(line=>line.trim());
-    if(summary){reportOffset=lines[0].length+1;lines.push(_t('battle-ui.nextCampTalk.1',{summary}));}
+    if(summary){reportOffset=lines[0].length+1;lines.push(summary);}
   }
   return {...makeEntry({lines,chat:true}),reportOffset};
 }
@@ -2038,7 +1760,7 @@ function speechFor(own,acceptedOwn,previous,arrival,accepted,contacts,urgent,rou
   const say=(kind,v)=>{
     const compact={arrival:()=>_t('battle-ui.compact.arrival.1',{s:v.s,place:v.place}),receipt:()=>_t('battle-ui.compact.receipt.1',{s:v.s,verb:v.verb}),ongoing:()=>_t('battle-ui.compact.ongoing.1',{s:v.s,place:v.place}),routine:()=>_t('battle-ui.compact.routine.1',{s:v.s,place:v.place,doing:v.doing})};
     const follow={arrival:_t('battle-ui.follow.arrival.1'),receipt:_t('battle-ui.follow.receipt.1'),ongoing:_t('battle-ui.follow.ongoing.1'),routine:_t('battle-ui.follow.routine.1')};
-    if(!compact[kind]){lines.push(...A.say[kind](v));return;}
+    if(!compact[kind]){lines.push(_t('battle-ui.say.'+kind,v));return;}
     const detail=kind==='receipt'?v.verb:kind==='routine'?v.place+'|'+v.doing:v.place;
     const memory=(game.briefingMemory??={}),last=memory[kind];
     if(last&&last.detail===detail&&last.unit!==v.s&&game.time-last.at<=240){lines.push(v.s+follow[kind]);compactFollowup=true;}
@@ -2053,7 +1775,7 @@ function speechFor(own,acceptedOwn,previous,arrival,accepted,contacts,urgent,rou
     else if(own.task==='regrouped'){title=_t('battle-ui.speechFor.9');kw=_t('battle-ui.speechFor.10');rep.push(_t('battle-ui.speechFor.11',{s,n}));say('reformed',{s,n});}
     else if(failed){
       title=_t('battle-ui.speechFor.12');kw=own.scout?_t('battle-ui.speechFor.13'):_t('battle-ui.speechFor.14');rep.push(_t(own.scout?'battle-ui.report.cannotGo':'battle-ui.report.cannotDo',{s,reason:own.receipt.reason}));
-      if(own.scout)lines.push(_t('battle-ui.speechFor.17',{reason:own.receipt.reason}));else say('failed',{s,reason:own.receipt.reason});
+      if(own.scout)lines.push(_t('battle-ui.speechFor.17',{s,reason:own.receipt.reason}));else say('failed',{s,reason:own.receipt.reason});
     }else if(own.scout){
       title=_t('battle-ui.speechFor.18');
       if(own.task==='returned'){
@@ -2084,32 +1806,6 @@ function speechFor(own,acceptedOwn,previous,arrival,accepted,contacts,urgent,rou
     else say('contact',{place:whereIs(c),e:short(c.id),n:r50(c.n),task:taskName(c.task)});
   }
   // Previously delivered sightings stay in the ledger; do not read them aloud again.
-  // Personality: a remark and an interjection chosen from what HQ knows (not for scouts: they speak for themselves).
-  if(!compactFollowup&&urgent&&!(own&&own.scout&&role==='scout')&&(acceptedOwn||accepted.length)){
-    const troop=own&&!own.scout?own:null,tops=Object.values(game.own[0]).filter(r=>!r.scout&&r.n>0&&!r.routing),maxN=Math.max(0,...tops.map(r=>r.n));
-    const frac=troop?troop.n/((game.startN&&game.startN[troop.id])||500):1,live=accepted.find(c=>!c.routing&&c.n>0);
-    let key='';
-    if(urgent&&game.time>BATTLE_LIMIT*.75&&adjRand()<.5)key='late';
-    else if(acceptedOwn&&own.task==='regroupWait')key='regrouped';
-    else if(acceptedOwn&&own.task==='regrouped')key='reformed';
-    else if(acceptedOwn&&own.routing&&!previous?.routing)key='routed';
-    else if(acceptedOwn&&own.engaged&&!previous?.engaged)key='fightStart';
-    else if(acceptedOwn&&arrival)key='orderDone';
-    else if(own&&own.scout&&nothingFound0)key='scoutNothing';
-    else if(own&&own.scout&&accepted.length)key='scoutFound';
-    else if(accepted.some(c=>c.routing))key='enemyFled';
-    else if(live&&maxN&&r50(live.n)>=maxN*1.3)key='strongEnemy';
-    else if(live&&maxN&&live.n<maxN*.6)key='weakEnemy';
-    else if(troop&&frac<.45&&acceptedOwn)key='lowOwn';
-    else if(acceptedOwn)key='steady';
-    const react=A.react;
-    if(react&&key&&adjRand()<(urgent?.85:key==='steady'?.12:.35)){
-      const d=arrival&&own?game.dispatches.find(d=>d.unitId===own.id&&d.seq===own.arrival.seq):null;
-      lines.push(adjFill(adjPick(react[key],'r'+key),{s:own?short(own.id):'',n:own?Math.ceil(own.n):'',mins:d?Math.max(1,Math.round((own.arrival.at-d.sentAt)/60)):'',e:live?short(live.id):''}));
-    }
-    if(urgent&&A.openers&&lines.length&&adjRand()<.5)lines[0]=adjPick(A.openers.urgent,'ou')+lines[0];
-    else if(!urgent&&A.openers&&lines.length&&adjRand()<.3)lines[0]=adjPick(A.openers.calm,'oc')+lines[0];
-  }
   const observedAt=own?.at??accepted[0]?.at;
   // Events that come from our own orders (received, carried out, impossible, regrouped) carry a keyword.
   const nothingFound=nothingFound0;
@@ -2129,44 +1825,9 @@ function nextScenarioComment(talk) {
   const turn=game.scenarioTalkCount=(game.scenarioTalkCount||0)+1;
   // Art-style talk in every scenario: the 2nd, 6th, 10th... comment, with or without an in-battle AVG.
   if(talk.asides?.length&&turn%4===2)return drawScenarioLine(talk,'asides');
-  if(!game.scenarioDeadlineMentioned&&game.time>=activeScenario.scenario.timeLimit*.75){
-    game.scenarioDeadlineMentioned=true;
-    const goal=activeScenario.scenario.victory[0]?.target;
-    const label=activeScenario.objects.find(object=>object.id===goal)?.name||_t('battle-ui.nextScenarioComment.1');
-    return _t('battle-ui.nextScenarioComment.2',{label});
-  }
-  const intel=Object.values(game.intel[0]).filter(unit=>unit.n>0&&!unit.escaped&&!unit.routing&&game.time-unit.at<=150);
-  const last=intel.sort((a,b)=>b.at-a.at)[0];
-  if(last&&!game.scenarioIntelMentioned&&turn>1){
-    game.scenarioIntelMentioned=true;
-    return _t('battle-ui.nextScenarioComment.3',{whereIs:whereIs(last),name:name(last.id)});
-  }
   if(talk.knowledge?.length&&turn%5!==1)return drawScenarioLine(talk,'knowledge');
   return drawScenarioLine(talk,'briefing');
 }
-function chatLine() {
-  const n=game.chatCount=(game.chatCount||0)+1,C=adj().chat;
-  if(n===4&&C.slip)return C.slip;
-  if(n%2===0){   // situational talk, built only from what HQ knows
-    const stale=Object.values(game.own[0]).find(u=>!u.scout&&u.n>0&&!u.routing&&!u.engaged&&game.time-u.at>=150);
-    if(stale)return C.stale({s:short(stale.id),mins:Math.floor((game.time-stale.at)/60)});
-    if(['ps0','ps1','ps2'].some(id=>scoutStatus(id).state==='pending'))return C.scoutsWaiting();
-    if(!game.dispatches.length)return C.noOrders();
-  }
-  const own=Object.values(game.own[0]).filter(r=>!r.scout&&r.n>0&&!r.routing).reduce((t,r)=>t+r.n,0);
-  const foes=Object.values(game.intel[0]).filter(r=>r.side!==0&&!r.routing&&!r.escaped&&r.n>0&&r.id.startsWith('e')&&!r.id.startsWith('es')).reduce((t,r)=>t+r50(r.n),0);
-  if(n%3===1&&foes>0&&C.mood)return adjPick(C.mood[own>foes*1.3?'ahead':own<foes*.75?'behind':'even'],'mood');
-  return C.pool[(n*5+3)%C.pool.length];
-}
-function maybeChat() {
-  if(!game||game.over||game.reveal||game.time<45||scenarioTalkEnabled()||campaignFieldOptions.interlude)return;
-  // Routine reports do not silence it; only recent important news or a recent chat does.
-  if(game.time-(game.lastImportantAt??-1e9)<20||game.time-(game.lastChatAt??-1e9)<35)return;
-  if(Object.values(game.own[0]).some(u=>u.engaged))return;
-  const text=chatLine();game.lastChatAt=game.time;
-  log(_t('battle-ui.maybeChat.1',{name:adj().name,text}),{entry:makeEntry({lines:[text],title:_t('battle-ui.maybeChat.entry.1'),kind:_t('battle-ui.entry.kind.1'),chat:true})});
-}
-
 function troopStatus(id){
   const known=game.own[0][id],latest=game.dispatches.filter(d=>d.unitId===id).at(-1);
   if(!known)return{icon:'?',label:_t('battle-ui.troopStatus.1'),state:'unknown'};
@@ -2392,6 +2053,10 @@ function scoutLoop(id){return game.units.find(u=>u.id===id)?.scoutRepeat;}
 function stopScoutLoop(id){
   const u=game.units.find(u=>u.id===id&&u.side===0&&u.scout);
   if(!u||!u.scoutRepeat||game.over||game.reveal)return;
+  if(scoutTable()){
+    const last=game.dispatches.filter(d=>d.unitId===id).pop();
+    if(last)stoppedCoins.add(last);
+  }
   u.scoutRepeat=null;
   game.orders=game.orders.filter(o=>o.id!==id||!o.autoScout);
   toast(_t('battle-ui.stopScoutLoop.1'));refresh();draw();
@@ -2751,7 +2416,6 @@ function step(dt) {
   if (game.time>=BATTLE_LIMIT) finish(_t('battle-ui.step.3'),'draw');
   }
   recordHistory();
-  if(typeof maybeChat==='function')maybeChat();
   dirty=true;   // the frame loop refreshes the DOM once per frame, not once per 0.1 s step
 }
 
@@ -2893,7 +2557,7 @@ function init() {
   BattleSideFlow.reset();infoReportOpen=!tableEligible();infoReportSeen=0;infoHistory=null;tableMissionFolded=false;
   game=fresh();
   if(campaignFieldOptions.speed)game.speed=campaignFieldOptions.speed;
-  setEnemyReaction(pendingEnemyReaction,false);game.adjR=(Date.now()&0xffff)+7;selected=activeScenario?game.units.find(u=>u.side===0&&!u.scout).id:'p1';entrySeq=0;speechReset();endMin=false;plans={};
+  setEnemyReaction(pendingEnemyReaction,false);selected=activeScenario?game.units.find(u=>u.side===0&&!u.scout).id:'p1';entrySeq=0;speechReset();endMin=false;plans={};
   Object.assign(feed,{focus:0,seenId:0,pauseId:0});mapMode='mini';preciseFlow=false;
   $('#sheet').hidden=true;$('#sheet-back').hidden=true;sheetResume=false;
   document.body.dataset.replay='';
@@ -2903,7 +2567,7 @@ function init() {
     if (!u.scout&&(u.side===0||campaignFieldOptions.initialEnemyIntel!==false)) game.intel[1-u.side][u.id] = snapshot(u);
   }
   const count=game.units.filter(u=>!u.scout&&u.side===0).length,entry=activeScenario?scenarioBriefing():makeEntry({kind:_t('battle-ui.entry.kind.2'),title:_t('battle-ui.init.entry.1'),important:true,observedAt:0,report:_t('battle-ui.entry.report.1',{count,n:Math.round(1000/count)}),
-    lines:adj().say.intro({count,per:Math.round(1000/count)}),meta:_t('battle-ui.entry.meta.1',{replayClock:replayClock(0)})});
+    lines:[_t('battle-ui.say.intro',{count,per:Math.round(1000/count)}),_t('battle-ui.say.introEnemy')],meta:_t('battle-ui.entry.meta.1',{replayClock:replayClock(0)})});
   log(activeScenario?entry.report:_t('battle-ui.init.1',{count}),{entry});
   simulationRemainder=0;
   renderLedger();recordHistory();layout();refresh();draw();
@@ -3017,59 +2681,8 @@ function deliver(side,own,contacts) {
   log(entry.speaker+'：'+entry.text.replace(/\n/g,' '),{entry});
   game.lastReportAt=game.time;game.reportVersion++;
   if(!BattleSideFlow.mini)sfx(entry.role==='scout'?'scout':'report');
-  if(shouldPause){entry.suggest=suggestionsFor(own,acceptedOwn,previous,arrival,accepted);
-    if(entry.suggest.advice&&!entry.compact&&entry.role!=='scout'){entry.lines.push(entry.suggest.advice);entry.text=entry.lines.join('\n');}pauseForReport(_t('battle-ui.deliver.1'));}
+  if(shouldPause)pauseForReport(_t('battle-ui.deliver.1'));
   refresh();
-}
-// What the adjutant says about an important stop: one idea, in words only (no order buttons). A pool of
-// fitting ideas is built from the situation and one is drawn at random; weights make sensible ones likelier.
-function suggestionsFor(own,acceptedOwn,previous,arrival,accepted) {
-  const troops=Object.values(game.own[0]).filter(r=>!r.scout&&!r.routing&&!r.escaped&&r.n>0&&r.task!=='regroupWait'&&r.task!=='routed');
-  const mine=acceptedOwn&&own&&!own.scout?own:null;
-  const others=mine?troops.filter(t=>t.id!==mine.id):troops;
-  const idle=others.filter(t=>!t.engaged);
-  const nearest=(p,list)=>list.slice().sort((a,b)=>dist(a,p)-dist(b,p))[0];
-  const sc=Object.values(game.own[0]).find(r=>r.scout&&scoutStatus(r.id).state==='ready');
-  const ahead=p=>{const b=bases[1],d=dist(p,b)||1,k=Math.min(150,d)/d;return{x:p.x+(b.x-p.x)*k,y:p.y+(b.y-p.y)*k};};
-  const pool=[];
-  const add=(kind,w,v={})=>{if(w>0)pool.push({kind,w,v});};
-  if(mine&&mine.task==='regroupWait'&&previous?.task!=='regroupWait'){
-    add('regroup',5,{s:short(mine.id)});
-    add('reformGo',3,{s:short(mine.id)});
-  }else if(mine&&arrival){
-    const here=whereIs(mine);
-    add('attack',3,{s:short(mine.id),place:here});
-    add('hold',2,{s:short(mine.id),place:here});
-    if(sc)add('scout',2,{place:here});
-    if(idle.length)add('concentrate',2,{place:here});
-  }else if(mine&&mine.routing){
-    const helper=nearest(mine,idle);
-    if(helper)add('reinforce',3,{s:short(mine.id)});
-    if(idle.length)add('retreat',1.5,{s:short(mine.id)});
-  }else if(mine&&mine.engaged){
-    const here=whereIs(mine),helper=nearest(mine,idle);
-    add('retreat',2,{s:short(mine.id)});
-    if(helper)add('reinforce',3,{s:short(mine.id)});
-    add('hold',2,{s:short(mine.id),place:here});
-  }else{
-    const c=accepted.find(c=>!c.routing&&c.n>0);
-    if(c){
-      const t=nearest(c,troops),maxN=Math.max(0,...troops.map(r=>r.n)),strong=r50(c.n)>=maxN*1.3,weak=c.n<maxN*.6,at=whereIs(c);
-      if(t){
-        add('attack',weak?4:strong?.7:2.5,{s:short(t.id),e:short(c.id),place:at});
-        add('hold',strong?3:1.5,{s:short(t.id),place:whereIs(t)});
-        add('retreat',strong?3:.3,{s:short(t.id)});
-      }
-      if(troops.length>1)add('concentrate',2,{place:at});
-      if(sc)add('scout',2,{e:short(c.id),place:at});
-    }
-  }
-  // one idea, drawn by weight
-  let total=pool.reduce((t,p)=>t+p.w,0),r=adjRand()*total,k=0;
-  for(;k<pool.length-1;k++){r-=pool[k].w;if(r<=0)break;}
-  const lead=pool[k],A=adj(),out={};
-  if(lead&&A.propose)out.advice=adjFill(adjPick(A.propose[lead.kind],'p'+lead.kind),lead.v);
-  return out;
 }
 function finish(msg,result) {
   if (game.over || BattleSideFlow.holdEnding(msg,result)) return;
@@ -3077,8 +2690,7 @@ function finish(msg,result) {
   resetMapCamera(false);cancelCameraGesture();
   game.over = true; game.paused = true; game.result = msg;
   log(msg); recordHistory();
-  const lines=[...adj().say[result]()];
-  lines.push(adj().say.replayPrompt());
+  const lines=[_t('battle-ui.say.'+result)];
   log(adj().name+'：'+lines.join(' '),{entry:makeEntry({lines,important:true,title:_t('battle-ui.finish.entry.1'),kind:_t('battle-ui.entry.kind.3'),report:msg})});
   refresh();
   const outcome = game.scenarioOutcome || result;
@@ -3190,8 +2802,6 @@ const PX = {
   portraits:{
     female:{pal:{k:'#000000',h:'#ab5236',H:'#ffa300',s:'#ffccaa',S:'#e0a07a',r:'#ff004d',b:'#29adff',B:'#1d6fb8',w:'#fff1e8',y:'#ffec27'},
       rows:['....kkkk....','..kkhhHHkk..','.khhhhhhhhk.','khhhhhhhhhhk','rhhhssssshhr','khsssssssshk','khsksssskshk','khssssSSsshk','.khsssssshk.','..kksssskk..','...kbwwbk...','..kbbbbbbk..','.kbbbyybbbk.','kBbbbbbbbbBk','kBBbbbbbbBBk','kkkkkkkkkkkk']},
-    male:{pal:{k:'#000000',n:'#1d2b53',y:'#ffec27',s:'#ffccaa',S:'#e0a07a',g:'#4a6b4a',G:'#34503a',w:'#fff1e8',o:'#ffa300'},
-      rows:['....kkkk....','..kknnnnkk..','.knnnyynnnk.','knnnnyynnnnk','kkkkkkkkkkkk','.kssssssssk.','.kskssssksk.','.ksssSSsssk.','.kssSSSSssk.','..kssssssk..','...kssssk...','.kggwwwwggk.','kggggwwggggk','kGgyggggogGk','kGGggggggGGk','kkkkkkkkkkkk']},
     scout:{pal:{k:'#000000',h:'#008751',H:'#00e436',s:'#ffccaa',S:'#e0a07a',t:'#ab5236',T:'#7e4a2c',g:'#c2c3c7'},
       rows:['..kkkkkkkk..','.khhhhhhhhk.','khhhhHHhhhhk','khhhhhhhhhhk','khhkkkkkkhhk','khk'+'ssssss'+'khk','khk'+'skssks'+'khk','khk'+'ssSSss'+'khk',
             '..kssssssk..','.kkttttttkk.','.kttttttttk.','kTttttttttTk','kTtgttttgtTk','kTttttttttTk','.kTTTTTTTTk.','..kkkkkkkk..']}}
@@ -3338,7 +2948,7 @@ registerTheme({
     return{img:pxUrl(spr)};
   },
   portrait(role) {
-    const key=role==='male'||role==='female'||role==='scout'?role:'female',def=PX.portraits[key],spr=pxSprite('portrait_'+key,pxCentre(def.rows),def.pal);
+    const key=role==='female'||role==='scout'?role:'female',def=PX.portraits[key],spr=pxSprite('portrait_'+key,pxCentre(def.rows),def.pal);
     return{img:pxUrl(spr)};
   },
   strengthText(u,known) {return known?_t('battle-ui.strengthText.1',{r50:r50(u.n)}):'？';}
@@ -4143,276 +3753,19 @@ registerTheme({...THEMES.wargame,id:'ancient-japan',label:_t('battle-ui.main.7')
  portrait(role){return{img:role==='female'?sengokuFemalePortrait:SENGOKU.portrait(role)};}
 });
 
-// Adjutants. A persona is a set of voices: how the adjutant words each kind of report, the opening
-// and closing lines, and idle chatter. Scouts and troops speak for themselves and are not affected.
-// To add one: registerAdjutant({id,label,name,glyph,trait,say:{...},chat:{...}}) and a portrait
-// (theme_retro `PX.portraits[id]`); the Settings and start-screen buttons are made from the registry.
-//
-//   say.<kind>(v) -> array of lines. Kinds and their variables:
-//     regroup{s,n}  reformed{s,n}  failed{s,reason}  arrival{s,place,time,n}  receipt{s,verb}
-//     routing{s,n}  engaged{s,place,n}  ongoing{s,place}  routine{s,place,doing,n}
-//     contact{place,e,n,task}  historical{list}  intro{count,per}  win  lose  draw  replayPrompt
-//   chat.pool          idle remarks (never states anything HQ does not know)
-//   chat.stale({s,mins}) / chat.scoutsWaiting / chat.noOrders   situational remarks
-// ===========================================================================
+// Adjutants: a name and a face. Report wording is shared (battle-ui.say.*); small talk comes only
+// from the scenario (fieldOptions.talk).
 const ADJUTANTS = {};
 let adjutantId = 'female';
-const ADJ_KINDS = ['regroup','reformed','failed','arrival','receipt','routing','engaged','ongoing','routine','contact','historical','intro','win','lose','draw','replayPrompt'];
-function registerAdjutant(a) {
-  for(const k of ADJ_KINDS)if(typeof a.say[k]!=='function')throw new Error('adjutant '+a.id+' lacks say.'+k);
-  if(!a.chat||!a.chat.pool||a.chat.pool.length<8||typeof a.chat.stale!=='function')throw new Error('adjutant '+a.id+' lacks chat');
-  ADJUTANTS[a.id]=a;
-}
+function registerAdjutant(a) {ADJUTANTS[a.id]=a;}
 function adj(){const a=ADJUTANTS[adjutantId]||ADJUTANTS.female;return campaignFieldOptions.adjutantName?{...a,name:campaignFieldOptions.adjutantName}:a;}
-
-registerAdjutant({
-  id:'female',label:_t('battle-ui.main.8'),name:_t('battle-ui.name.5'),glyph:_t('battle-ui.glyph.1'),trait:_t('battle-ui.trait.1'),
-  say:{
-    regroup:v=>[_t('battle-ui.say.regroup.1',{s:v.s,n:v.n}),_t('battle-ui.say.regroup.2')],
-    reformed:v=>[_t('battle-ui.say.reformed.1',{s:v.s,n:v.n})],
-    failed:v=>[_t('battle-ui.say.failed.1',{s:v.s,reason:v.reason})],
-    arrival:v=>[_t('battle-ui.say.arrival.1',{s:v.s,place:v.place}),_t('battle-ui.say.arrival.2',{time:v.time,n:v.n})],
-    receipt:v=>[_t('battle-ui.say.receipt.1',{s:v.s,verb:v.verb})],
-    routing:v=>[_t('battle-ui.say.routing.1',{s:v.s,n:v.n}),_t('battle-ui.say.routing.2')],
-    engaged:v=>[_t('battle-ui.say.engaged.1',{s:v.s,place:v.place,n:v.n}),_t('battle-ui.say.engaged.2')],
-    ongoing:v=>[_t('battle-ui.say.ongoing.1',{s:v.s,place:v.place})],
-    routine:v=>[_t('battle-ui.say.routine.1',{s:v.s,place:v.place,doing:v.doing,n:v.n})],
-    contact:v=>[_t('battle-ui.say.contact.1',{place:v.place,e:v.e,n:v.n,task:v.task})],
-    historical:v=>[_t('battle-ui.say.historical.1',{list:v.list})],
-    intro:v=>[_t('battle-ui.say.intro.1',{count:v.count,per:v.per}),_t('battle-ui.say.intro.2'),_t('battle-ui.say.intro.3')],
-    win:()=>[_t('battle-ui.say.win.1')],
-    lose:()=>[_t('battle-ui.say.lose.1')],
-    draw:()=>[_t('battle-ui.say.draw.1')],
-    replayPrompt:()=>_t('battle-ui.say.replayPrompt.1')
-  },
-  chat:{
-    pool:[
-      _t('battle-ui.chat.pool.1'),
-      _t('battle-ui.chat.pool.2'),
-      _t('battle-ui.chat.pool.3'),
-      _t('battle-ui.chat.pool.4'),
-      _t('battle-ui.chat.pool.5'),
-      _t('battle-ui.chat.pool.6'),
-      _t('battle-ui.chat.pool.7'),
-      _t('battle-ui.chat.pool.8'),
-      _t('battle-ui.chat.pool.9'),
-      _t('battle-ui.chat.pool.10'),
-      _t('battle-ui.chat.pool.11'),
-      _t('battle-ui.chat.pool.12'),
-      _t('battle-ui.chat.pool.13'),
-      _t('battle-ui.chat.pool.14'),
-      _t('battle-ui.chat.pool.15'),
-      _t('battle-ui.chat.pool.16'),
-      _t('battle-ui.chat.pool.17'),
-      _t('battle-ui.chat.pool.18'),
-      _t('battle-ui.chat.pool.19'),
-      _t('battle-ui.chat.pool.20'),
-      _t('battle-ui.chat.pool.21'),
-      _t('battle-ui.chat.pool.22'),
-      _t('battle-ui.chat.pool.23'),
-      _t('battle-ui.chat.pool.24')
-    ],
-    stale:v=>_t('battle-ui.chat.stale.1',{s:v.s,mins:v.mins}),
-    scoutsWaiting:()=>_t('battle-ui.chat.scoutsWaiting.1'),
-    noOrders:()=>_t('battle-ui.chat.noOrders.1')
-  }
-});
-
-registerAdjutant({
-  id:'male',label:_t('battle-ui.main.9'),name:_t('battle-ui.name.6'),glyph:_t('battle-ui.glyph.2'),trait:_t('battle-ui.trait.2'),
-  say:{
-    regroup:v=>[_t('battle-ui.say.regroup.3',{s:v.s,n:v.n}),_t('battle-ui.say.regroup.4')],
-    reformed:v=>[_t('battle-ui.say.reformed.2',{s:v.s,n:v.n})],
-    failed:v=>[_t('battle-ui.say.failed.2',{s:v.s,reason:v.reason})],
-    arrival:v=>[_t('battle-ui.say.arrival.1',{s:v.s,place:v.place}),_t('battle-ui.say.arrival.3',{time:v.time,n:v.n})],
-    receipt:v=>[_t('battle-ui.say.receipt.2',{s:v.s,verb:v.verb})],
-    routing:v=>[_t('battle-ui.say.routing.3',{s:v.s,n:v.n})],
-    engaged:v=>[_t('battle-ui.say.engaged.3',{s:v.s,place:v.place,n:v.n})],
-    ongoing:v=>[_t('battle-ui.say.ongoing.2',{s:v.s,place:v.place})],
-    routine:v=>[_t('battle-ui.say.routine.2',{s:v.s,place:v.place,doing:v.doing,n:v.n})],
-    contact:v=>[_t('battle-ui.say.contact.2',{place:v.place,e:v.e,n:v.n,task:v.task})],
-    historical:v=>[_t('battle-ui.say.historical.2',{list:v.list})],
-    intro:v=>[_t('battle-ui.say.intro.4',{count:v.count,per:v.per}),_t('battle-ui.say.intro.5'),_t('battle-ui.say.intro.6')],
-    win:()=>[_t('battle-ui.say.win.2')],
-    lose:()=>[_t('battle-ui.say.lose.2')],
-    draw:()=>[_t('battle-ui.say.draw.2')],
-    replayPrompt:()=>_t('battle-ui.say.replayPrompt.2')
-  },
-  chat:{
-    pool:[
-      _t('battle-ui.chat.pool.25'),
-      _t('battle-ui.chat.pool.26'),
-      _t('battle-ui.chat.pool.27'),
-      _t('battle-ui.chat.pool.28'),
-      _t('battle-ui.chat.pool.29'),
-      _t('battle-ui.chat.pool.30'),
-      _t('battle-ui.chat.pool.31'),
-      _t('battle-ui.chat.pool.32'),
-      _t('battle-ui.chat.pool.33'),
-      _t('battle-ui.chat.pool.34'),
-      _t('battle-ui.chat.pool.35'),
-      _t('battle-ui.chat.pool.36'),
-      _t('battle-ui.chat.pool.37'),
-      _t('battle-ui.chat.pool.38'),
-      _t('battle-ui.chat.pool.39'),
-      _t('battle-ui.chat.pool.40'),
-      _t('battle-ui.chat.pool.41'),
-      _t('battle-ui.chat.pool.42'),
-      _t('battle-ui.chat.pool.43'),
-      _t('battle-ui.chat.pool.44'),
-      _t('battle-ui.chat.pool.45'),
-      _t('battle-ui.chat.pool.46')
-    ],
-    stale:v=>_t('battle-ui.chat.stale.2',{s:v.s,mins:v.mins}),
-    scoutsWaiting:()=>_t('battle-ui.chat.scoutsWaiting.2'),
-    noOrders:()=>_t('battle-ui.chat.noOrders.2')
-  }
-});
-// 夏凜以行軍書記的身分隨軍，習慣讓指揮官自己說出判斷的依據。
-registerAdjutant({
-  id:'nagakute',label:_t('battle-ui.main.10'),name:_t('battle-ui.name.7'),glyph:_t('battle-ui.glyph.1'),trait:_t('battle-ui.trait.3'),
-  ack:[_t('battle-ui.ack.1'),_t('battle-ui.ack.2'),_t('battle-ui.ack.3')],
-  say:{
-    regroup:v=>[_t('battle-ui.say.regroup.5',{s:v.s,n:v.n})],
-    reformed:v=>[_t('battle-ui.say.reformed.3',{s:v.s,n:v.n})],
-    failed:v=>[_t('battle-ui.say.failed.3',{s:v.s,reason:v.reason})],
-    arrival:v=>[_t('battle-ui.say.arrival.4',{s:v.s,place:v.place,n:v.n})],
-    receipt:v=>[_t('battle-ui.say.receipt.3',{s:v.s,verb:v.verb})],
-    routing:v=>[_t('battle-ui.say.routing.4',{s:v.s,n:v.n})],
-    engaged:v=>[_t('battle-ui.say.engaged.4',{s:v.s,place:v.place,n:v.n})],
-    ongoing:v=>[_t('battle-ui.say.ongoing.3',{s:v.s,place:v.place})],
-    routine:v=>[_t('battle-ui.say.routine.3',{s:v.s,place:v.place,doing:v.doing,n:v.n})],
-    contact:v=>[_t('battle-ui.say.contact.3',{place:v.place,e:v.e,n:v.n,task:v.task})],
-    historical:v=>[_t('battle-ui.say.historical.3',{list:v.list})],
-    intro:()=>[_t('battle-ui.say.intro.7')],
-    win:()=>[_t('battle-ui.say.win.3')],
-    lose:()=>[_t('battle-ui.say.lose.3')],
-    draw:()=>[_t('battle-ui.say.draw.3')],
-    replayPrompt:()=>_t('battle-ui.say.replayPrompt.3')
-  },
-  chat:{
-    pool:[
-      _t('battle-ui.chat.pool.47'),
-      _t('battle-ui.chat.pool.48'),
-      _t('battle-ui.chat.pool.49'),
-      _t('battle-ui.chat.pool.50'),
-      _t('battle-ui.chat.pool.51'),
-      _t('battle-ui.chat.pool.52'),
-      _t('battle-ui.chat.pool.53'),
-      _t('battle-ui.chat.pool.54')
-    ],
-    welcome:_t('battle-ui.chat.welcome.1'),
-    slip:_t('battle-ui.chat.slip.1'),
-    stale:v=>_t('battle-ui.chat.stale.3',{s:v.s,mins:v.mins}),
-    scoutsWaiting:()=>_t('battle-ui.chat.scoutsWaiting.3'),
-    noOrders:()=>_t('battle-ui.chat.noOrders.3')
-  }
-});
+registerAdjutant({id:'female',label:_t('battle-ui.main.8'),name:_t('battle-ui.name.5'),glyph:_t('battle-ui.glyph.1'),trait:_t('battle-ui.trait.1')});
+registerAdjutant({id:'nagakute',label:_t('battle-ui.main.10'),name:_t('battle-ui.name.7'),glyph:_t('battle-ui.glyph.1'),trait:_t('battle-ui.trait.3')});
 function setAdjutant(id,persist=true) {
   if(!ADJUTANTS[id])return;
   adjutantId=id;
   if(persist){try{localStorage.setItem('dispatch-i6-adj',id);}catch(e){}}
-  for(const b of document.querySelectorAll('[data-adj-id]'))b.classList.toggle('active',b.dataset.adjId===id);
 }
-
-// ---------------------------------------------------------------------------
-// Personality layer. Nothing here is generated: it is hand-written lines, picked by what HQ knows
-// (strength, enemy size, how long an order took, time left...) and varied so the same remark does not
-// come twice in a row. Placeholders: {s} unit, {n} strength, {place}, {e} enemy, {mins}, {label}.
-//   react.<situation>   one remark added after a report      propose.<kind>  the adjutant's own advice
-//   openers.urgent/calm interjections put before a report    ack             answer when an order is sent
-//   chat.mood.<ahead|even|behind>   small talk about how the battle is going
-// ---------------------------------------------------------------------------
-const REACT_KEYS = ['lowOwn','strongEnemy','weakEnemy','orderDone','fightStart','routed','regrouped','reformed','scoutNothing','scoutFound','enemyFled','late','steady'];
-const PROPOSE_KEYS = ['attack','hold','scout','concentrate','retreat','reinforce','regroup','reformGo'];
-function extendAdjutant(id,x) {
-  const a=ADJUTANTS[id];if(!a)throw new Error('no adjutant '+id);
-  for(const k of REACT_KEYS)if(!x.react[k]||x.react[k].length<2)throw new Error(id+' lacks react.'+k);
-  for(const k of PROPOSE_KEYS)if(!x.propose[k]||x.propose[k].length<2)throw new Error(id+' lacks propose.'+k);
-  if(!x.openers.urgent.length||!x.openers.calm.length||x.ack.length<3)throw new Error(id+' lacks openers/ack');
-  for(const k of ['ahead','even','behind'])if(!x.mood[k]||x.mood[k].length<2)throw new Error(id+' lacks mood.'+k);
-  Object.assign(a,{react:x.react,propose:x.propose,openers:x.openers,ack:x.ack});a.chat.mood=x.mood;
-}
-// A small deterministic-per-game random source and a "not the same twice" picker.
-function adjRand() {game.adjR=(Math.imul(game.adjR||1,1664525)+1013904223)>>>0;return game.adjR/4294967296;}
-function adjPick(arr,tag) {
-  if(!arr||!arr.length)return '';
-  const memory=(game.adjLast??={});let i=Math.floor(adjRand()*arr.length);
-  if(arr.length>1&&i===memory[tag])i=(i+1)%arr.length;
-  memory[tag]=i;return arr[i];
-}
-const adjFill = (s,v) => s.replace(/\{(\w+)\}/g,(m,k)=>v[k]??'');
-
-extendAdjutant('female',{
-  react:{
-    lowOwn:[_t('battle-ui.react.lowOwn.1'),_t('battle-ui.react.lowOwn.2'),_t('battle-ui.react.lowOwn.3')],
-    strongEnemy:[_t('battle-ui.react.strongEnemy.1'),_t('battle-ui.react.strongEnemy.2'),_t('battle-ui.react.strongEnemy.3')],
-    weakEnemy:[_t('battle-ui.react.weakEnemy.1'),_t('battle-ui.react.weakEnemy.2'),_t('battle-ui.react.weakEnemy.3')],
-    orderDone:[_t('battle-ui.react.orderDone.1'),_t('battle-ui.react.orderDone.2'),_t('battle-ui.react.orderDone.3')],
-    fightStart:[_t('battle-ui.react.fightStart.1'),_t('battle-ui.react.fightStart.2'),_t('battle-ui.react.fightStart.3')],
-    routed:[_t('battle-ui.react.routed.1'),_t('battle-ui.react.routed.2'),_t('battle-ui.react.routed.3')],
-    regrouped:[_t('battle-ui.react.regrouped.1'),_t('battle-ui.react.regrouped.2'),_t('battle-ui.react.regrouped.3')],
-    reformed:[_t('battle-ui.react.reformed.1'),_t('battle-ui.react.reformed.2')],
-    scoutNothing:[_t('battle-ui.react.scoutNothing.1'),_t('battle-ui.react.scoutNothing.2'),_t('battle-ui.react.scoutNothing.3')],
-    scoutFound:[_t('battle-ui.react.scoutFound.1'),_t('battle-ui.react.scoutFound.2'),_t('battle-ui.react.scoutFound.3')],
-    enemyFled:[_t('battle-ui.react.enemyFled.1'),_t('battle-ui.react.enemyFled.2')],
-    late:[_t('battle-ui.react.late.1'),_t('battle-ui.react.late.2'),_t('battle-ui.react.late.3')],
-    steady:[_t('battle-ui.react.steady.1'),_t('battle-ui.react.steady.2'),_t('battle-ui.react.steady.3')]
-  },
-  propose:{
-    attack:[_t('battle-ui.propose.attack.1'),_t('battle-ui.propose.attack.2'),_t('battle-ui.propose.attack.3')],
-    hold:[_t('battle-ui.propose.hold.1'),_t('battle-ui.propose.hold.2')],
-    scout:[_t('battle-ui.propose.scout.1'),_t('battle-ui.propose.scout.2')],
-    concentrate:[_t('battle-ui.propose.concentrate.1'),_t('battle-ui.propose.concentrate.2')],
-    retreat:[_t('battle-ui.propose.retreat.1'),_t('battle-ui.propose.retreat.2')],
-    reinforce:[_t('battle-ui.propose.reinforce.1'),_t('battle-ui.propose.reinforce.2')],
-    regroup:[_t('battle-ui.propose.regroup.1'),_t('battle-ui.propose.regroup.2')],
-    reformGo:[_t('battle-ui.propose.reformGo.1'),_t('battle-ui.propose.reformGo.2')]
-  },
-  openers:{urgent:[_t('battle-ui.openers.urgent.1'),_t('battle-ui.openers.urgent.2'),_t('battle-ui.openers.urgent.3'),_t('battle-ui.openers.urgent.4')],calm:[_t('battle-ui.openers.calm.1'),_t('battle-ui.openers.calm.2'),'']},
-  ack:[_t('battle-ui.ack.4'),_t('battle-ui.ack.5'),_t('battle-ui.ack.6'),_t('battle-ui.ack.7')],
-  mood:{
-    ahead:[_t('battle-ui.mood.ahead.1'),_t('battle-ui.mood.ahead.2'),_t('battle-ui.mood.ahead.3')],
-    even:[_t('battle-ui.mood.even.1'),_t('battle-ui.mood.even.2'),_t('battle-ui.mood.even.3')],
-    behind:[_t('battle-ui.mood.behind.1'),_t('battle-ui.mood.behind.2'),_t('battle-ui.mood.behind.3')]
-  }
-});
-
-extendAdjutant('male',{
-  react:{
-    lowOwn:[_t('battle-ui.react.lowOwn.4'),_t('battle-ui.react.lowOwn.5'),_t('battle-ui.react.lowOwn.6')],
-    strongEnemy:[_t('battle-ui.react.strongEnemy.4'),_t('battle-ui.react.strongEnemy.5'),_t('battle-ui.react.strongEnemy.6')],
-    weakEnemy:[_t('battle-ui.react.weakEnemy.4'),_t('battle-ui.react.weakEnemy.5'),_t('battle-ui.react.weakEnemy.6')],
-    orderDone:[_t('battle-ui.react.orderDone.4'),_t('battle-ui.react.orderDone.5'),_t('battle-ui.react.orderDone.6')],
-    fightStart:[_t('battle-ui.react.fightStart.4'),_t('battle-ui.react.fightStart.5'),_t('battle-ui.react.fightStart.6')],
-    routed:[_t('battle-ui.react.routed.4'),_t('battle-ui.react.routed.5'),_t('battle-ui.react.routed.6')],
-    regrouped:[_t('battle-ui.react.regrouped.4'),_t('battle-ui.react.regrouped.5'),_t('battle-ui.react.regrouped.6')],
-    reformed:[_t('battle-ui.react.reformed.3'),_t('battle-ui.react.reformed.4')],
-    scoutNothing:[_t('battle-ui.react.scoutNothing.4'),_t('battle-ui.react.scoutNothing.5'),_t('battle-ui.react.scoutNothing.6')],
-    scoutFound:[_t('battle-ui.react.scoutFound.4'),_t('battle-ui.react.scoutFound.5'),_t('battle-ui.react.scoutFound.6')],
-    enemyFled:[_t('battle-ui.react.enemyFled.3'),_t('battle-ui.react.enemyFled.4')],
-    late:[_t('battle-ui.react.late.4'),_t('battle-ui.react.late.5'),_t('battle-ui.react.late.6')],
-    steady:[_t('battle-ui.react.steady.4'),_t('battle-ui.react.steady.5'),_t('battle-ui.react.steady.6')]
-  },
-  propose:{
-    attack:[_t('battle-ui.propose.attack.4'),_t('battle-ui.propose.attack.5'),_t('battle-ui.propose.attack.6')],
-    hold:[_t('battle-ui.propose.hold.3'),_t('battle-ui.propose.hold.4')],
-    scout:[_t('battle-ui.propose.scout.3'),_t('battle-ui.propose.scout.4')],
-    concentrate:[_t('battle-ui.propose.concentrate.3'),_t('battle-ui.propose.concentrate.4')],
-    retreat:[_t('battle-ui.propose.retreat.3'),_t('battle-ui.propose.retreat.4')],
-    reinforce:[_t('battle-ui.propose.reinforce.3'),_t('battle-ui.propose.reinforce.4')],
-    regroup:[_t('battle-ui.propose.regroup.3'),_t('battle-ui.propose.regroup.4')],
-    reformGo:[_t('battle-ui.propose.reformGo.3'),_t('battle-ui.propose.reformGo.4')]
-  },
-  openers:{urgent:[_t('battle-ui.openers.urgent.5'),_t('battle-ui.openers.urgent.6'),_t('battle-ui.openers.urgent.7')],calm:[_t('battle-ui.openers.calm.3'),'']},
-  ack:[_t('battle-ui.ack.8'),_t('battle-ui.ack.9'),_t('battle-ui.ack.10'),_t('battle-ui.ack.11')],
-  mood:{
-    ahead:[_t('battle-ui.mood.ahead.4'),_t('battle-ui.mood.ahead.5'),_t('battle-ui.mood.ahead.6')],
-    even:[_t('battle-ui.mood.even.4'),_t('battle-ui.mood.even.5'),_t('battle-ui.mood.even.6')],
-    behind:[_t('battle-ui.mood.behind.4'),_t('battle-ui.mood.behind.5'),_t('battle-ui.mood.behind.6')]
-  }
-});
-
 
 // ---- Chrome: rail, time pill, hint, bubble, settings state. ----
 function phaseOf() {return game.reveal?'replay':game.over?'ended':game.paused?'paused':'running';}
@@ -5039,7 +4392,7 @@ function tabletopMarkers(now=performance.now()){
   for(const id of o.latest.keys())if(!ids.has(id)){
     o.latest.delete(id);o.queue=o.queue.filter(q=>q.id!==id);o.queue.push({id,to:null});
   }
-  while(!o.active&&o.queue.length){
+  while(!o.active&&!scoutDesk.waiting&&o.queue.length){
     const q=o.queue.shift(),from=o.shown.get(q.id);
     // Reports can supersede a queued move and put its destination back where it started.
     if(q.to&&from&&q.to.x===from.x&&q.to.y===from.y){o.shown.set(q.id,{...q.to});continue;}
@@ -5071,12 +4424,56 @@ const TABLE_PUSH_PROFILES={
 };
 let tablePushHand=null,tablePushProfile=null;
 function topPushActive(a=tableOperator.active){return polishedTable()&&(a?.from||a?.to)&&tablePushProfile&&tablePushHand?.complete&&tablePushHand.naturalWidth>0;}
+// Only public orders and HQ reports drive the coins. A loop's four-second
+// turnaround is not a second placement. No scout position or payload is read.
+const stoppedCoins=new WeakSet();
+const scoutDesk={game:null,shown:new Map(),active:null};
+function scoutCoins(now=performance.now()){
+  const desk=scoutDesk;
+  if(desk.game!==game){
+    desk.game=game;desk.shown.clear();desk.active=null;
+  }
+  desk.waiting=false;
+  const wanted=new Map();
+  for(const d of game.dispatches){
+    if(!d.unitId.startsWith('ps'))continue;
+    wanted.delete(d.unitId);
+    if(stoppedCoins.has(d)||game.own[0][d.unitId]?.n<=0)continue;
+    if(['sent','accepted','engaged'].includes(d.status)||d.task==='loop'&&['confirmed','notReached'].includes(d.status))
+      wanted.set(d.unitId,d);
+  }
+  if(!tableMotion||game.over||game.reveal||!piecesReady()||!tablePushHand?.naturalWidth){
+    desk.active=null;desk.shown=wanted;
+    return wanted.values();
+  }
+  const a=desk.active;
+  if(a){
+    a.frameT=clamp((now-a.start)/1250,0,1);
+    if(a.frameT>=.5){
+      if(a.take)desk.shown.delete(a.order.unitId);
+      else desk.shown.set(a.order.unitId,a.order);
+    }
+    if(a.frameT>=1)desk.active=null;
+  }
+  if(!desk.active){
+    const take=[...desk.shown.values()].find(d=>wanted.get(d.unitId)!==d);
+    const order=take||[...wanted.values()].find(d=>!desk.shown.has(d.unitId));
+    desk.waiting=!!order;
+    if(order&&!tableOperator.active)desk.active={order,take:!!take,from:order.target,to:order.target,start:now,frameT:0};
+  }
+  if(desk.active)desk.waiting=true;
+  return desk.shown.values();
+}
 function drawTopPushHand(project=toScreen,zoomScale=1,focused=false){
   tableHandLayer.hidden=true;
-  const a=tableOperator.active;if(game.reveal||!topPushActive(a)||!tableMotion)return;
+  const coin=scoutDesk.active,a=coin||tableOperator.active;if(game.reveal||!topPushActive(a)||!tableMotion)return;
   const t=clamp(a.frameT??(performance.now()-a.start)/TABLE_MOVE_MS,0,1),start=a.from||{x:a.to.x,y:-48},end=a.to||a.from;
   const ease=p=>p*p*(3-2*p);let x,y,anchor;
-  if(t<.28){anchor=project(start);if(!anchor)return;const p=ease(t/.28);x=anchor.x;y=-16+(anchor.y+16)*p;}
+  if(coin){
+    anchor=project(end);if(!anchor)return;
+    const reach=ease(clamp(Math.min(t,1-t)/.45,0,1));
+    x=anchor.x;y=-40+(anchor.y+40)*reach;
+  }else if(t<.28){anchor=project(start);if(!anchor)return;const p=ease(t/.28);x=anchor.x;y=-16+(anchor.y+16)*p;}
   else if(t<.72){const p=ease((t-.28)/.44);anchor=project({x:start.x+(end.x-start.x)*p,y:start.y+(end.y-start.y)*p});if(!anchor)return;x=anchor.x;y=anchor.y;}
   else{anchor=project(end);if(!anchor)return;const p=ease((t-.72)/.28);x=anchor.x;y=anchor.y+(-16-anchor.y)*p;}
   if(focused&&(anchor.x<view.clip.x||anchor.x>view.clip.x+view.clip.w||anchor.y>view.clip.y+view.clip.h))return;
@@ -5092,6 +4489,14 @@ function drawTopPushHand(project=toScreen,zoomScale=1,focused=false){
   const handCtx=tableHandLayer.getContext('2d');
   handCtx.setTransform(1,0,0,1,0,0);handCtx.clearRect(0,0,tableHandLayer.width,tableHandLayer.height);
   handCtx.save();handCtx.setTransform(view.dpr,0,0,view.dpr,0,0);handCtx.globalAlpha=1;
+  if(coin?.take&&t>=.5){
+    const id=coin.order.unitId,from=game.own[0][id]||bases[0];
+    const deg=dist(end,from)>12?Math.atan2(end.x-from.x,from.y-end.y)*180/Math.PI:0;
+    handCtx.save();
+    handCtx.shadowColor='#20140966';handCtx.shadowBlur=7;handCtx.shadowOffsetY=4;
+    drawPiece(handCtx,scoutCell(id),x,y,34*makeEnv(theme()).k*zoomScale,deg);
+    handCtx.restore();
+  }
   if(top<=0){handCtx.drawImage(img,left,top,W*s,H*s);}
   else{ // Only the cloth above the wrist can extend; never stretch the hand or change the finger anchor.
     const mid=top+split*s;
@@ -5699,6 +5104,10 @@ function drawScene(drawOperator=true) {
     const scouts=visibleReplay.filter(unit=>unit.scout);
     setTxt($('#replay-scouts'),_t('battle-ui.drawScene.1',{length:scouts.filter(unit=>unit.side===0).length,length2:scouts.filter(unit=>unit.side===1).length}));
   }
+  const coins=scoutTable()?scoutCoins():null;
+  if(!coins&&scoutDesk.game){
+    scoutDesk.game=null;scoutDesk.active=null;scoutDesk.waiting=false;scoutDesk.shown.clear();
+  }
   const markers=visibleReplay?replayScoutMarkers(visibleReplay,env.px):liveMarkers();
   const focused=!game.reveal&&game.briefings.find(e=>e.id===feed.focus);
   if(focused&&focused.where&&T.focus)T.focus(env,focused.where);
@@ -5716,7 +5125,7 @@ function drawScene(drawOperator=true) {
   drawUnitNamePlates(markers,env);
   if(!game.reveal){
     for(const d of pendingDispatches())if(!d.unitId.startsWith('ps'))T.ghost(env,d,ghostBadge(d));
-    for(const d of scoutMapOrders())drawScoutMapOrder(T,env,d);
+    for(const d of coins||scoutMapOrders())drawScoutMapOrder(T,env,d);
     if(game.draft)T.draft(env,game.draft);
   }
   drawTableOperator(env);
@@ -5922,7 +5331,7 @@ function responsiveTable(){return tableBoard()&&!!RESPONSIVE_TABLE_ART[document.
 let responsivePlatformImages=null;
 // The same physical presentation applies to the seven registered scenarios.
 function bonampakTable(){return tableBoard()&&document.body.dataset.tableTheme==='bonampak';}
-function kawanakajimaTable(){return tableBoard()&&document.body.dataset.tableTheme==='kawanakajima';}
+function scoutTable(){return polishedTable()&&!!tablePushProfile;}
 const TABLE_PHYSICAL_PROFILES={
   nagakute:{edge:'paper',lamp:[84,140/155],cup:[82,220/213],fan:[220,236/360]},
   kawanakajima:{edge:'paper',lamp:[77,238/240],cup:[82,300/297],fan:[220,254/440]},
@@ -6388,7 +5797,6 @@ document.body.dataset.style=styleId=initialStyle();
 for(const b of document.querySelectorAll('[data-style-id]'))b.classList.toggle('active',b.dataset.styleId===styleId);
 try{const n=Number(localStorage.getItem('dispatch-i6-units'));if([2,3,4].includes(n))pendingUnitCount=n;}catch(e){}
 try{const q=new URLSearchParams(location.search).get('units');if([2,3,4].includes(Number(q)))pendingUnitCount=Number(q);}catch(e){}   // ?units=N: preselected by the AVG front end
-for(const b of document.querySelectorAll('[data-adj-id]'))b.onclick=()=>{setAdjutant(b.dataset.adjId);};
 for(const b of document.querySelectorAll('[data-units]'))b.onclick=()=>pickUnits(Number(b.dataset.units));
 $('#go').onclick=()=>startGame();
 // BEGIN SCENARIO ADAPTER
@@ -6781,7 +6189,7 @@ for(const id of illustratedMapStyles)MAPSTYLE.register({id:id+'-illustration',ex
  decor: id==='bohemian'?MAPSTYLE.hook(id,'decor'):()=>{}
 });
 const hasMapIllustration=()=>campaignFieldOptions.mapArtMode==='illustration'&&bohemianPaper?.complete&&bohemianPaper.naturalWidth>0;
-const originalTheme=theme;theme=function(){const t=originalTheme();if(!activeScenario)return t;const paper=activeScenario.style==='bohemian'?{frame:'#454935',outside:'#b0aa86'}:styleId==='ancient-japan'&&document.body.dataset.uiStyle==='ukiyo-e'?{frame:'#243b47',outside:'#cbb888'}:null;return{...t,...paper,...(document.body.dataset.campaignTheme==='bonampak'?{frame:'#285952',outside:'#984b34'}:document.body.dataset.campaignTheme==='diaoyucheng-1259'?{frame:'#363830',outside:'#d5bb8f'}:{}),marker(env,r,o){if(piecesReady())pieceMarker(env,r,o);else if(battleIconsReady())illustratedMarker(env,r,o);else t.marker(env,r,o);},arrow(env,a,b){if(!piecesReady())t.arrow(env,a,b);},plan(env,from,to,badge){if(piecesReady()&&badge.scout)drawScoutCoin(env,'ps'+(Number(badge.num)-1),to);else t.plan(env,piecesReady()?null:from,to,badge);},ghost(env,d,badge){if(piecesReady()&&badge.scout)drawScoutCoin(env,d.unitId,d.target,.75);else t.ghost(env,d,badge);},draft(env,p){if(piecesReady()&&selected.startsWith('ps'))drawScoutCoin(env,selected,p);else t.draft(env,p);},range(env,p,radius){if(!piecesReady())t.range(env,p,radius);},terrain(env){const m=activeScenario,mapStyle=m.style==='bohemian'?'bohemian':styleId==='ancient-japan'&&m.style==='ukiyo-e'?'ukiyo-e':styleId==='ancient-japan'?'ancient-japan':'basic',cache=scenarioTerrainCache;
+const originalTheme=theme;theme=function(){const t=originalTheme();if(!activeScenario)return t;const paper=activeScenario.style==='bohemian'?{frame:'#454935',outside:'#b0aa86'}:styleId==='ancient-japan'&&document.body.dataset.uiStyle==='ukiyo-e'?{frame:'#243b47',outside:'#cbb888'}:null;return{...t,...paper,...(document.body.dataset.campaignTheme==='bonampak'?{frame:'#285952',outside:'#984b34'}:document.body.dataset.campaignTheme==='diaoyucheng-1259'?{frame:'#363830',outside:'#d5bb8f'}:{}),marker(env,r,o){if(piecesReady())pieceMarker(env,r,o);else if(battleIconsReady())illustratedMarker(env,r,o);else t.marker(env,r,o);},arrow(env,a,b){if(!piecesReady())t.arrow(env,a,b);},plan(env,from,to,badge){if(badge.scout&&scoutTable()&&tableMotion)t.draft(env,to);else if(piecesReady()&&badge.scout)drawScoutCoin(env,'ps'+(Number(badge.num)-1),to);else t.plan(env,piecesReady()?null:from,to,badge);},ghost(env,d,badge){if(piecesReady()&&badge.scout)drawScoutCoin(env,d.unitId,d.target,.75);else t.ghost(env,d,badge);},draft(env,p){if(piecesReady()&&selected.startsWith('ps')&&!scoutTable())drawScoutCoin(env,selected,p);else t.draft(env,p);},range(env,p,radius){if(!piecesReady())t.range(env,p,radius);},terrain(env){const m=activeScenario,mapStyle=m.style==='bohemian'?'bohemian':styleId==='ancient-japan'&&m.style==='ukiyo-e'?'ukiyo-e':styleId==='ancient-japan'?'ancient-japan':'basic',cache=scenarioTerrainCache;
 if(cache.map!==m||cache.style!==mapStyle){const image=document.createElement('canvas');image.width=1800;image.height=1240;const c=image.getContext('2d');c.scale(1800/(m.cols*m.cell),1240/(m.rows*m.cell));MAPSTYLE.render(c,m,hasMapIllustration()?mapStyle+'-illustration':mapStyle,{cell:m.cell,objects:!battleIconsReady()&&!piecesReady()});cache.map=m;cache.style=mapStyle;cache.canvas=image;}
 drawTerrainArt(env.ctx,cache.canvas);
   const c=env.ctx;
@@ -6841,11 +6249,6 @@ function missionState(m,r){
   if(r.type==='eliminate_unit')return units.find(u=>u.id===r.target)?.n<=0?'done':'';
   return '';
 }
-const originalSuggestions=suggestionsFor;suggestionsFor=function(own,acceptedOwn,previous,arrival,accepted){
-if(!activeScenario||own?.engaged||own?.routing||own?.task==='regroupWait')return originalSuggestions(own,acceptedOwn,previous,arrival,accepted);
-const m=activeScenario,mission=m.scenario.victory.find(r=>['capture','protect','delay'].includes(r.type)&&r.side===0);if(!mission)return originalSuggestions(own,acceptedOwn,previous,arrival,accepted);
-return {advice:_t('field.advice.1',{missionText:missionText(m,mission)})};
-};
 const originalRefresh=refresh;refresh=function(){originalRefresh();if(activeScenario){$('#split').disabled=true;$('#split-note').textContent=_t('field.textContent.1');}};
 function scenarioBriefing(){const own=game.units.filter(u=>u.side===0&&!u.scout),enemy=game.units.filter(u=>u.side===1&&!u.scout);const total=list=>list.reduce((t,u)=>t+u.n,0);const report=_t('field.scenarioBriefing.report.1',{name:activeScenario.name,length:own.length,total:total(own),length2:enemy.length,total2:total(enemy)});return makeEntry({kind:_t('field.scenarioBriefing.kind.1'),title:_t('field.scenarioBriefing.1'),important:true,observedAt:0,report,lines:campaignFieldOptions.adjutant==='nagakute'?[_t('field.scenarioBriefing.lines.1')]:[vagueFigures(report),_t('field.scenarioBriefing.lines.4',{extra:(activeScenario.scenario.victoryMode==='all'?_t('field.scenarioBriefing.lines.2'):_t('field.scenarioBriefing.lines.3')),join:activeScenario.scenario.victory.map(r=>missionText(activeScenario,r)).join('；')}),_t('field.scenarioBriefing.lines.5',{extra:(activeScenario.scenario.defeatMode==='all'?_t('field.scenarioBriefing.lines.2'):_t('field.scenarioBriefing.lines.3')),join:activeScenario.scenario.defeat.map(r=>missionText(activeScenario,r)).join('；')})],meta:_t('field.scenarioBriefing.meta.1')});}
 function applyScenario(data){const m=MAP.fromJSON(data);m.scenario??=SCENARIO.defaults(m);const errors=MAP.validate(m).filter(p=>p.level==='error');if(errors.length)throw new Error(errors[0].msg);

@@ -48,7 +48,7 @@ function renderStage(){
   frame.id='battle-frame';
   frame.title=_t('campaign.renderStage.1',{name:map.name});
   frame.style.visibility='hidden';
-  frame.src='../battle/index.html?v=fuzzyall-order-notes7-difficulty43-rosterreport2-heart57d';
+  frame.src='../battle/index.html?v=noyan-fuzzyall-order-notes7-difficulty43-rosterreport2-heart57d-scout3';
   const loading=document.createElement('div');
   loading.className='finish';
   loading.setAttribute('role','status');
@@ -217,7 +217,7 @@ async function loadScenario(item,list,menuEpoch,selected) {
 async function startFlowCampaign(){
  const menuEpoch=++epoch;
  try{
-  catalog=await readJSON('scenarios/catalog.json?v=demo2');
+  catalog=await readJSON('scenarios/catalog.json?v=demo6');
   const item=catalog.find(x=>x.id===flowId);
   if(!item)throw Error(_t('story-flow.invalidCampaign',{id:flowId}));
   if(menuEpoch!==epoch)return;

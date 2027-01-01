@@ -35,7 +35,7 @@ function validate(c){
         field.depthArt.layers.some(l=>!plain(l)||!assetPath(l.src)||(l.material!==undefined&&!assetPath(l.material))||!Number.isFinite(l.depth)||l.depth<0||l.depth>1)))||
       (['mapSprites','moveHand','battleIcons','pieces'].some(key=>field[key]!==undefined&&!assetPath(field[key])))||
       (field.moveHandAnchor!==undefined&&(!Array.isArray(field.moveHandAnchor)||field.moveHandAnchor.length!==2||field.moveHandAnchor.some(x=>!Number.isFinite(x)||x<0||x>1)))||
-      (field.adjutant!==undefined&&!['female','male','nagakute'].includes(field.adjutant))||
+      (field.adjutant!==undefined&&!['female','nagakute'].includes(field.adjutant))||
       (field.portrait!==undefined&&(typeof field.portrait!=='string'||!(/^scenarios\/[a-z0-9/-]+\.webp$/i.test(field.portrait)||field.portrait==='../shared/assets/sengoku-adjutant.webp')))))
      add(id+' 的戰場顯示設定無效');
   }else if(s.type!=='end')add(id+' 未知章節類型');
