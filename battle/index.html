@@ -592,7 +592,7 @@ body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
   <h2>設定 <button id="sheet-close" type="button" aria-label="關閉設定" style="width:44px;padding:0">✕</button></h2>
   <p style="margin:-6px 0 0">開啟設定時，時間會自動暫停；關閉後恢復。</p>
   <div id="table-display-settings" hidden><h3 data-table-text="page-battle.table.title"></h3><select id="table-display-choice"><option value="full" data-table-text="page-battle.table.full"></option><option value="simple" data-table-text="page-battle.table.simple"></option></select><small data-table-text="page-battle.table.help"></small><label id="table-smoke-setting" hidden style="display:flex;gap:6px;align-items:center"><input id="table-smoke-on" type="checkbox" checked> <span data-table-text="page-battle.table.smoke"></span></label><label id="table-motion-setting" hidden style="display:flex;gap:6px;align-items:center"><input id="table-motion-on" type="checkbox" checked> <span data-table-text="page-battle.table.motion"></span></label></div>
-  <div id="demo-time"><h3></h3><div class="seg" id="speeds"><button data-speed="1"></button><button data-speed="3"></button><button data-speed="6"></button></div></div>
+  <div id="demo-time"><h3></h3><div class="seg" id="speeds"><button data-speed="1"></button><button data-speed="3"></button><button data-speed="6"></button><button data-speed="24"></button></div></div>
 
   <div id="sheet-music" hidden><h3>配樂</h3>
     <label style="display:flex;gap:6px;align-items:center"><input id="music-on" type="checkbox"> 播放配樂</label>
@@ -6362,6 +6362,7 @@ layout();init();setAdjutant(adjutantId,false);layout();showStart();requestAnimat
   'demo-settings.slow':"慢",
   'demo-settings.medium':"中",
   'demo-settings.fast':"快",
+  'demo-settings.instant':"瞬間",
   'demo-settings.music':"音樂",
   'demo-settings.musicOn':"播放音樂",
   'demo-settings.sound':"音效",
@@ -6383,6 +6384,7 @@ I18N.add('en',{
   'demo-settings.slow':"Slow",
   'demo-settings.medium':"Medium",
   'demo-settings.fast':"Fast",
+  'demo-settings.instant':"Instant",
   'demo-settings.music':"Music",
   'demo-settings.musicOn':"Play music",
   'demo-settings.sound':"Sound effects",
@@ -6404,6 +6406,7 @@ I18N.add('ja',{
   'demo-settings.slow':"遅い",
   'demo-settings.medium':"普通",
   'demo-settings.fast':"速い",
+  'demo-settings.instant':"瞬時",
   'demo-settings.music':"音楽",
   'demo-settings.musicOn':"音楽を再生",
   'demo-settings.sound':"効果音",
@@ -6427,7 +6430,7 @@ I18N.add('ja',{
  document.getElementById('sheet').setAttribute('aria-label',t('settings'));
  q('#sheet-tutorial button').textContent=t('guide');
  q('#demo-time h3').textContent=t('time');
- [...q('#speeds').children].forEach((b,i)=>b.textContent=t(['slow','medium','fast'][i]));
+ [...q('#speeds').children].forEach((b,i)=>b.textContent=t(['slow','medium','fast','instant'][i]));
  for(const [id,key] of [['music','music'],['sfx','sound']]){
    q('#sheet-'+id+' h3').textContent=t(key);
    q('#'+id+'-on').parentElement.lastChild.data=' '+t(key+'On');
