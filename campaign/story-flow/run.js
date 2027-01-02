@@ -123,7 +123,7 @@ async function render(){
     if(e.data.type==='dispatch-story-flow-complete')finish(n.id,e.data.result,currentEpoch);
     else if(e.data.type==='dispatch-story-flow-error')fail(Error(e.data.message||t('error')));
    };window.addEventListener('message',receiver);
-   frame.src='../play.html?storyFlow=1&campaign='+encodeURIComponent(n.campaignId)+'&token='+encodeURIComponent(token)+'&lang='+encodeURIComponent(I18N.lang)+(draft?'&text=local':'')+'&v=4b23019f2403';screen.replaceChildren(frame);
+   frame.src='../play.html?storyFlow=1&campaign='+encodeURIComponent(n.campaignId)+'&token='+encodeURIComponent(token)+'&lang='+encodeURIComponent(I18N.lang)+(draft?'&text=local':'')+'&v=ee8743e323d4';screen.replaceChildren(frame);
   }
  }catch(e){if(currentEpoch===epoch)fail(e)}
 }

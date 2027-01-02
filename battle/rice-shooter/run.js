@@ -15,9 +15,9 @@ const CUT=CUT_MS.reduce((a,b)=>a+b)/1000,CELL_W=640,CELL_H=336;
 const GAUGE={x:757,y:296,r:34},POT={x:757,y:381,r:37};
 // [start, voice, frequency, seconds, level]
 const SOUNDS={
- fire:[[0,'wood',560,.05,.09]],feed:[[0,'koto',880,.14,.14]],refill:[[0,'wood',320,.06,.12]],
+ fire:[[0,'wood',560,.09,.19]],feed:[[0,'koto',880,.18,.21]],refill:[[0,'wood',320,.08,.18]],
  fault:[[0,'drum',160,.22,.3]],wave:[[0,'drum',200,.2,.3],[.18,'drum',200,.2,.3]],
- full:[[0,'koto',587.33,.14,.17],[.07,'koto',880,.22,.2]],special:[[0,'fue',587.33,.25,.15],[.22,'fue',880,.5,.15]],
+ full:[[0,'koto',587.33,.14,.17],[.07,'koto',880,.22,.2]],special:[[0,'fue',587.33,.3,.23],[.22,'fue',880,.6,.23]],
  done:[[0,'fue',587.33,.3,.14],[.26,'fue',783.99,.3,.14],[.52,'fue',880,.8,.14]]
 };
 // Campaign reward (#29): finishing counts, win or lose.

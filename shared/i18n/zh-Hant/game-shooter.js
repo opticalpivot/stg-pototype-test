@@ -45,7 +45,7 @@ I18N.add('zh-Hant',{
   'shooter.bossMiss':"大胃王沒吃到",
   'shooter.survived':"撐住了！",
   'shooter.overrun':"營前被擠爆了……",
-  'shooter.result':"分數 {score}　餵飽 {fed} 人　最高連餵 {best}",
+  'shooter.result':"分數 {score}　餵飽人數 {fed}　最高連餵 {best}",
   'shooter.endLost':"營前擠成一團了……沒事，下次我們手腳再快一點。",
   'shooter.endHungry':"大家都吃到了，只有那位大胃王還在摸肚子呢。",
   'shooter.endFull':"連那位大胃王都吃飽了！你看他那張臉。",
