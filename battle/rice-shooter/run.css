@@ -1,0 +1,15 @@
+/* 飯糰大軍 (Nagakute mini-game) */
+#karin-avg[data-shooter=true] .rs-card{position:absolute;inset:48px 2% 2%;display:flex;flex-direction:column;justify-content:center;gap:6px;min-height:0}
+#karin-avg .rs-card [hidden]{display:none!important}
+#karin-avg .rs-card:has([data-shooter-intro]:not([hidden])){inset:51px 0 0}
+#karin-avg [data-shooter-intro]{position:absolute;inset:0;cursor:pointer;touch-action:manipulation}
+#karin-avg .rs-fiction{float:right;color:#e7c892;font-size:11px}
+#karin-avg .rs-card p{min-height:2.6em;font-size:clamp(13px,2.2vw,21px)}
+#karin-avg [data-shooter-play]{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px}
+#karin-avg [data-shooter-board]{flex:1;min-height:0;width:100%;object-fit:contain;touch-action:none;user-select:none;cursor:crosshair}
+#karin-avg .rs-controls{display:flex;align-items:center;justify-content:center;gap:8px;font-size:clamp(10px,1.4vw,13px);color:#f6e7c8;min-height:22px}
+#karin-avg .rs-quit{align-self:flex-end;color:#fff1d3;background:#52362a;min-height:29px;font-size:12px;z-index:4}
+#karin-avg .rs-card:has([data-shooter-intro]:not([hidden])) .rs-quit{position:absolute;right:4%;top:4px}
+#karin-avg :is([data-shooter-result],[data-shooter-confirm]){box-sizing:border-box;background:#302519fa;border:1px solid #b89666;border-radius:8px;padding:clamp(8px,1.7vw,20px);color:#f6e7c8}
+#karin-avg .rs-end{display:flex;gap:16px;align-items:center}
+#karin-avg .rs-portrait{height:clamp(110px,34vh,280px);object-fit:contain}

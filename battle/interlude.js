@@ -163,7 +163,7 @@ var _t=(key,params)=>globalThis.I18N.t(key,params);
        campaignFieldOptions.sideGame==='duel'?window.KnightDuel:
        campaignFieldOptions.sideGame==='gold'?window.GoldenRoad:
        campaignFieldOptions.sideGame==='herb'?window.HerbEncounter:
-       campaignFieldOptions.adjutant==='nagakute'?window.RiceLanes:null;
+       campaignFieldOptions.adjutant==='nagakute'?window.RiceShooter:null;
      if(adapter&&current.chapters){
        const initial=entries[0].delay;
        // Shuffle the AVG chapters once per battle (authored nextStart links stay fixed), then put the
