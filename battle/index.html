@@ -1022,9 +1022,9 @@ I18N.add('zh-Hant',{
   'battle-ui.renderCmdbar.button.1':'整隊（保留八成）',
   'battle-ui.renderCmdbar.task.1':'➜ 前往',
   'battle-ui.renderCmdbar.hold.1':'🛡 固守',
-  'battle-ui.renderCmdbar.1':'抵達後原地固守，受到傷害減少20%，不追擊；新命令送到後解除',
+  'battle-ui.renderCmdbar.1':'抵達後原地固守，減輕受到的傷害，不追擊；新命令送到後解除',
   'battle-ui.renderCmdbar.retreat.1':'↩ 脫戰',
-  'battle-ui.renderCmdbar.2':'撤往所選地點；接令時仍交戰會損失約7%兵力',
+  'battle-ui.renderCmdbar.2':'撤往所選地點；接令時仍在交戰才執行，可能損失少量兵力',
   'battle-ui.renderCmdbar.3':'僅最後回報為交戰中時可用',
   'battle-ui.renderCmdbar.id.1':'🎯 精確',
   'battle-ui.renderCmdbar.textContent.3':'・直線',
@@ -1049,8 +1049,8 @@ I18N.add('zh-Hant',{
   'battle-ui.renderBubble.defs.1':'➜ 前往',
   'battle-ui.renderBubble.defs.2':'🛡 固守',
   'battle-ui.renderBubble.defs.3':'↩ 脫戰',
-  'battle-ui.renderBubble.1':'抵達後原地固守，受到傷害減少20%，不追擊；新命令送到後解除',
-  'battle-ui.renderBubble.2':'撤往所選地點；接令時仍交戰會損失約7%兵力',
+  'battle-ui.renderBubble.1':'抵達後原地固守，減輕受到的傷害，不追擊；新命令送到後解除',
+  'battle-ui.renderBubble.2':'撤往所選地點；接令時仍在交戰才執行，可能損失少量兵力',
   'battle-ui.renderBubble.3':'僅最後回報為交戰中時可用',
   'battle-ui.renderBubble.4':'取消',
   'battle-ui.renderBubble.5':'計畫：{short} → {label}',
@@ -1064,8 +1064,8 @@ I18N.add('zh-Hant',{
   'battle-ui.updateInfoReport.1':'{extra}軍報{extra2}{extra3}',
   'battle-ui.main.12':'（直線）',
   'battle-ui.main.13':'計畫已擬：{short} → {label}{extra}',
-  'battle-ui.add.1':'抵達後原地固守，受到傷害減少20%，不追擊；新命令送到後解除',
-  'battle-ui.add.2':'撤往所選地點；接令時仍交戰會損失約7%兵力',
+  'battle-ui.add.1':'抵達後原地固守，減輕受到的傷害，不追擊；新命令送到後解除',
+  'battle-ui.add.2':'撤往所選地點；接令時仍在交戰才執行，可能損失少量兵力',
   'battle-ui.add.3':'僅最後回報為交戰中時可用',
   'battle-ui.main.14':'➜ 排入前往',
   'battle-ui.main.15':'🛡 固守',
@@ -4071,6 +4071,7 @@ function setMapMode(m) {
   mapMode=m;if(m==='mini')preciseFlow=false;
   layout();refresh();renderFeed();draw();
 }
+function routeSymbols(direct){return '<span class="ri'+(direct?'':' on')+'"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M2 12C5 2 9 2 11 8s6 7 10-2"/><path d="M16.5 5.5L21.3 5.7 21.5 10.5"/></svg></span><span class="ri'+(direct?' on':'')+'"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M2 8H21"/><path d="M16.5 3.5L21.5 8 16.5 12.5"/></svg></span>';}
 function renderRouteCaption(cap, label, showToggle) {
   cap.classList.toggle('route-cap',showToggle);
   cap.textContent=label;
@@ -4082,7 +4083,7 @@ function renderRouteCaption(cap, label, showToggle) {
   button.className='route-toggle';
   button.type='button';
   // left: best route (winding arrow), right: straight line; the lit side is the current choice
-  button.innerHTML='<span class="ri'+(direct?'':' on')+'"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M2 12C5 2 9 2 11 8s6 7 10-2"/><path d="M16.5 5.5L21.3 5.7 21.5 10.5"/></svg></span><span class="ri'+(direct?' on':'')+'"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M2 8H21"/><path d="M16.5 3.5L21.5 8 16.5 12.5"/></svg></span>';
+  button.innerHTML=routeSymbols(direct);
   button.title=direct?_t('battle-ui.renderRouteCaption.1'):_t('battle-ui.renderRouteCaption.2');
   button.setAttribute('aria-label',_t('battle-ui.renderRouteCaption.3'));
   button.setAttribute('aria-pressed',String(direct));
@@ -6344,7 +6345,7 @@ layout();init();setAdjutant(adjutantId,false);layout();showStart();requestAnimat
 <script src="knight-duel/run.js?v=i18n2"></script>
 <script src="golden-road/run.js?v=polish30"></script>
 <script src="herb-encounter/run.js?v=i18n2"></script>
-<script src="../shared/portrait-facing.js?v=collar51"></script><script src="interlude.js?v=heart57d"></script><script src="review-recorder.js?v=hold2"></script><link rel="stylesheet" href="tutorial.css?v=41"><script src="tutorial.js?v=41"></script><script src="scenario-difficulty.js?v=43-merged1"></script><style>
+<script src="../shared/portrait-facing.js?v=collar51"></script><script src="interlude.js?v=heart57d"></script><script src="review-recorder.js?v=hold2"></script><link rel="stylesheet" href="tutorial.css?v=41d"><script src="tutorial.js?v=41c"></script><script src="scenario-difficulty.js?v=43-merged1"></script><style>
 #sheet > :not(h2,#sheet-tutorial,#demo-time,#sheet-music,#sheet-sfx,#demo-mini,#scenario-difficulty-row),
 #sheet #sheet-music label:has(#music-style),#demo-mini small {display:none!important}
 </style>

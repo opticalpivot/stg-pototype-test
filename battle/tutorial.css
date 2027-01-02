@@ -4,8 +4,34 @@
 .tutorial-card b{color:#7b3d2c}
 .tutorial-card p{margin:2px 0 8px}
 .tutorial-card div{display:flex;align-items:center;gap:8px;font-size:14px}
-.tutorial-card span{margin-right:auto}
+.tutorial-card>div>span{margin-right:auto}
 .tutorial-card button{font:inherit;font-size:15px;min-height:40px;padding:4px 14px;border:1px solid #8d7650;border-radius:4px;background:transparent;color:#33291b;cursor:pointer}
 .tutorial-card button.tutorial-next{background:#7b3d2c;border-color:#7b3d2c;color:#fff3d7}
 @media(max-height:430px){.tutorial-card{width:min(320px,calc(100vw - 16px));padding:8px 14px;font-size:15px;line-height:1.6}}
 @media(prefers-reduced-motion:reduce){.tutorial-hole{transition:none}}
+.tutorial-card{max-height:calc(100vh - 16px);overflow:auto;overflow-wrap:anywhere}
+.tutorial-card.tutorial-example{width:min(530px,calc(100vw - 16px));line-height:1.45}
+.tutorial-card ul{list-style:none;padding:0;margin:4px 0 10px;font-size:.9em}
+.tutorial-card li{display:grid;grid-template-columns:8em 1fr;gap:8px;padding:6px 0;border-top:1px solid #8d765065}
+.tutorial-card li strong{display:flex;gap:6px;align-items:center;align-self:start;color:#733820}
+.tutorial-card strong .themed-icon{display:inline-block;width:21px;height:21px;flex:none;background:currentColor;mask:var(--symbol-mask) center/contain no-repeat}
+.tutorial-card strong svg{width:24px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.tutorial-card>div{position:sticky;bottom:0;background:#efe3c4}
+.command-tip{position:fixed;z-index:990;pointer-events:none;max-width:calc(100vw - 12px);box-sizing:border-box;padding:6px 10px;border:1px solid #caa875;border-radius:5px;background:#261e15;color:#fff2d4;font:15px/1.4 system-ui,sans-serif;box-shadow:0 2px 8px #0006;overflow-wrap:anywhere}
+@media(max-height:430px){
+ .tutorial-card.tutorial-example{width:min(600px,calc(100vw - 16px));font-size:14px;line-height:1.28}
+ .tutorial-card li{padding:3px 0;font-size:14px}
+ .tutorial-card p,.tutorial-card ul{margin:3px 0}
+}
+.guide-map:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 10px}
+.guide-map figure{margin:0;display:flex;flex-direction:column;justify-content:space-between;border:1px solid #a18a60;border-radius:5px;overflow:hidden}
+.guide-map figcaption{font:bold 14px/1.3 system-ui,sans-serif;text-align:center;color:#fff3d7;background:#53432d;padding:4px;flex:1}
+.guide-map footer{grid-column:1/-1;font-size:.92em}
+/* Fixed Nagakute board and atlas cells 1 (enemy) and 6 (scout). */
+.guide-map figure div{height:clamp(66px,12vh,108px);position:relative;background:#dacaa7 url('../campaign/scenarios/nagakute/art/survey-map-v2.webp') 50% 49%/145% auto no-repeat}
+.guide-map figure div:after,.guide-map small:before{content:"";position:absolute;width:clamp(38px,7vh,55px);aspect-ratio:1;background:url('../campaign/scenarios/nagakute/art/pieces-worn.webp') 33.333% 0/400% 400% no-repeat;filter:drop-shadow(0 2px 2px #35200899)}
+.guide-map figure div:after{left:23%;top:52%;transform:translate(-50%,-50%) rotate(90deg)}
+.guide-map figure+figure div:after{left:78%;top:45%}
+.guide-map small{position:absolute;bottom:3px;left:35%;transform:translateX(-50%);border-radius:3px;padding:1px 6px;background:#253b39;color:#fff7dc;font:bold 12px/1.3 system-ui,sans-serif}
+.guide-map small:before{bottom:100%;left:50%;transform:translateX(-50%);background-position:66.667% 33.333%}
+@media(max-height:430px){.guide-map figcaption{font-size:12px}.guide-map:not([hidden]){margin:3px 0;gap:4px}}
