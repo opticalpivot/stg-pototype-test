@@ -8,7 +8,8 @@ let box=null;
 const examples={
  orders:[['move','moving'],['hold','holding'],['disengage','withdrawing']],
  routes:[['best',0],['direct',1]],
- scouting:[['loop','repeat'],['observe','single'],['watch','ambush']]
+ scouting:[['observe','single'],['loop','repeat'],['watch','ambush']],
+ time:[['issue'],['arrive'],['march']]
 };
 // A fixed diagram, deliberately independent of the active battlefield and its units.
 function mapExample(){
@@ -25,17 +26,62 @@ function mapExample(){
  const action=document.createElement('footer');action.textContent=t('mapAction');pair.append(action);
  return pair;
 }
+// Fixed Nagakute crop (180,60)–(400,150) in a 650×433 reference frame.
+// Both tracks lead to the same point. The woods between them are passable.
+function routeExample(direct){
+ const tile=document.createElement('div');
+ tile.className='guide-track';
+ tile.setAttribute('aria-hidden','true');
+ const path=direct?'M27 56H192':'M27 56 Q50 59 61 44 L83 23 L146 21 Q181 28 192 56';
+ tile.innerHTML=`<svg viewBox="0 0 220 90" preserveAspectRatio="none">
+  <path d="${path}" stroke="#fff5d5" stroke-width="6"/>
+  <path d="${path}" stroke="currentColor" stroke-width="3.5" stroke-dasharray="7 3"/>
+  <circle cx="192" cy="56" r="6" fill="#fff5d5" stroke="currentColor" stroke-width="3"/>
+  <circle cx="192" cy="56" r="2" fill="currentColor"/>
+ </svg>`;
+ return tile;
+}
+function missionExample(name){
+ const tile=document.createElement('div');
+ tile.className='guide-mission '+name;
+ tile.setAttribute('aria-hidden','true');
+ const camp='<path d="M4 42L19 16L34 42Z" fill="#fff2d5" stroke="#533819" stroke-width="2"/><path d="M14 42L19 29L24 42Z" fill="#533819"/>';
+ const letter='<rect x="48" y="19" width="32" height="22" rx="2" fill="#fff2d5" stroke="#533819" stroke-width="2"/><path d="M49 20L64 32L79 20" stroke="#533819" stroke-width="2"/>';
+ const out='M37 22H90M83 16L90 22L83 28',back='M90 39H37M44 33L37 39L44 45';
+ const tracks={
+  move:'M42 30H87M80 23L87 30L80 37',
+  hold:'M17 30H51M44 23L51 30L44 37',
+  disengage:'M89 30H44M51 23L44 30L51 37',
+  observe:out+back,
+  loop:'M36 26C41 4 84 4 91 25M81 21L91 25L93 15M91 35C84 57 41 57 36 35M46 39L36 35L34 45',
+  watch:back,issue:'',arrive:'',march:'M42 30H99M90 22L99 30L90 38'
+ };
+ const base={move:'<circle cx="103" cy="30" r="8" fill="#fff2d5" stroke="#893216" stroke-width="4"/>',
+  hold:'',disengage:'',issue:camp+letter,arrive:letter,march:''};
+ tile.innerHTML=`<svg viewBox="0 0 128 60">${base[name]??camp}
+ <path d="${tracks[name]}" fill="none" stroke="#004c47" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+ </svg>`;
+ if(name==='hold'||name==='disengage')tile.append(themedIcon(name==='hold'?'holding':'combat'));
+ return tile;
+}
 function illustrate(container,key){
+ container.classList.toggle('guide-three',key==='orders'||key==='scouting'||key==='time');
+ container.classList.toggle('guide-routes',key==='routes');
  container.replaceChildren();
  for(const [name,icon] of examples[key]||[]){
   const row=document.createElement('li'),label=document.createElement('strong');
   if(key==='routes'){
    const pair=document.createElement('template');pair.innerHTML=routeSymbols(false);
    label.append(pair.content.children[icon].firstElementChild);
-  }else label.append(themedIcon(icon));
+  }else if(key!=='time')label.append(themedIcon(icon));
   label.append(t(name));
-  const detail=document.createElement('span');detail.textContent=t(name+'Text');
-  row.append(label,detail);container.append(row);
+  const detail=document.createElement('span');
+  if(key!=='time')detail.textContent=t(name+'Text');
+  row.append(label);
+  if(key==='routes')row.append(routeExample(icon));
+  if(key==='orders'||key==='scouting'||key==='time')row.append(missionExample(name));
+  if(key!=='time')row.append(detail);
+  container.append(row);
  }
  container.hidden=!container.childElementCount;
 }
@@ -68,7 +114,7 @@ function start(){
   illustrate(samples,key);
   pair.hidden=key!=='map';
   card.classList.toggle('tutorial-example',!pair.hidden||!!examples[key]);
-  who.textContent=adj().name;line.textContent=t(key);count.textContent=(index+1)+' / '+steps.length;
+  who.textContent=t('speaker');line.textContent=t(key);count.textContent=(index+1)+' / '+steps.length;
   skip.textContent=t('skip');next.textContent=t(index===steps.length-1?'done':'next');
   // Beside the highlighted thing when there is room, otherwise along the bottom (or top) edge.
   const cw=card.offsetWidth,ch=card.offsetHeight,gap=12,clamp=(v,max)=>Math.max(8,Math.min(v,max-8));

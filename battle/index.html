@@ -608,7 +608,7 @@ body[data-ui-style="bohemian"] #replay-bar{background:none;box-shadow:none}
     <label style="display:flex;gap:6px;align-items:center"><input id="ef-on" type="checkbox"> 重要軍報停表時播放</label>
     <label>起伏明顯度 <output id="ef-relief-v"></output><input id="ef-relief" type="range" min="0" max="200" step="10" style="width:100%"></label>
     <label>地面立體細緻度（0＝關，預設 200%） <output id="ef-pom-v"></output><input id="ef-pom" type="range" min="0" max="300" step="10" style="width:100%"></label>
-    <label>光澤高光強度（0＝關，預設關） <output id="ef-spec-v"></output><input id="ef-spec" type="range" min="0" max="300" step="10" style="width:100%"></label>
+    <label>光澤高光強度（0＝關，預設 100%） <output id="ef-spec-v"></output><input id="ef-spec" type="range" min="0" max="300" step="10" style="width:100%"></label>
     <label>動態幅度（傾斜、位移、拉近） <output id="ef-motion-v"></output><input id="ef-motion" type="range" min="25" max="200" step="5" style="width:100%"></label>
     <label>播放時長 <output id="ef-time-v"></output><input id="ef-time" type="range" min="50" max="250" step="10" style="width:100%"></label>
     <button id="ef-preview" type="button" style="width:100%;margin-top:6px">關閉設定並預覽一次</button>
@@ -4680,6 +4680,7 @@ const ART_PROFILES={
 // Tester-adjustable (Settings → 事件鏡頭), kept in localStorage. relief = how much the ground undulates, motion = tilt / drift /
 // zoom amount, time = how long it plays (percent of the default).
 const FOCUS_PREF_KEY='dispatch-event-focus-prefs',focusPrefs={on:true,relief:100,motion:100,time:100,spec:100,pom:200};
+const focusDefaults=Object.freeze({...focusPrefs});
 
 
 
@@ -4696,9 +4697,10 @@ const easeInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const focusEase=()=>easeInOut(eventFocus.e||0);
 const woodThickness=()=>{const p=artProfile();return (p.thick*.45)*(1+.9*focusEase());};
 // Settings wiring (the sheet markup sits above this script).
+const syncFocusControls=[];
 for(const [key,id] of [['relief','ef-relief'],['spec','ef-spec'],['pom','ef-pom'],['motion','ef-motion'],['time','ef-time']]){
   const input=document.getElementById(id),out=document.getElementById(id+'-v');if(!input)continue;
-  const show=()=>{out.textContent=' '+focusPrefs[key]+'%';};input.value=focusPrefs[key];show();
+  const show=()=>{input.value=focusPrefs[key];out.textContent=' '+focusPrefs[key]+'%';};syncFocusControls.push(show);show();
   input.addEventListener('input',()=>{focusPrefs[key]=Number(input.value);show();saveFocusPrefs();});
 }
 {const on=document.getElementById('ef-on');if(on){on.checked=!!focusPrefs.on;on.addEventListener('change',()=>{focusPrefs.on=on.checked;saveFocusPrefs();});}}
@@ -6345,7 +6347,7 @@ layout();init();setAdjutant(adjutantId,false);layout();showStart();requestAnimat
 <script src="knight-duel/run.js?v=i18n2"></script>
 <script src="golden-road/run.js?v=polish30"></script>
 <script src="herb-encounter/run.js?v=i18n2"></script>
-<script src="../shared/portrait-facing.js?v=collar51"></script><script src="interlude.js?v=heart57d"></script><script src="review-recorder.js?v=hold2"></script><link rel="stylesheet" href="tutorial.css?v=41d"><script src="tutorial.js?v=41c"></script><script src="scenario-difficulty.js?v=43-merged1"></script><style>
+<script src="../shared/portrait-facing.js?v=collar51"></script><script src="interlude.js?v=heart57d"></script><script src="review-recorder.js?v=hold2"></script><link rel="stylesheet" href="tutorial.css?v=41f"><script src="tutorial.js?v=41g"></script><script src="scenario-difficulty.js?v=43-merged1"></script><style>
 #sheet > :not(h2,#sheet-tutorial,#demo-time,#sheet-music,#sheet-sfx,#demo-mini,#scenario-difficulty-row),
 #sheet #sheet-music label:has(#music-style),#demo-mini small {display:none!important}
 </style>

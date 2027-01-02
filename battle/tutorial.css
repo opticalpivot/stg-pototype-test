@@ -35,3 +35,25 @@
 .guide-map small{position:absolute;bottom:3px;left:35%;transform:translateX(-50%);border-radius:3px;padding:1px 6px;background:#253b39;color:#fff7dc;font:bold 12px/1.3 system-ui,sans-serif}
 .guide-map small:before{bottom:100%;left:50%;transform:translateX(-50%);background-position:66.667% 33.333%}
 @media(max-height:430px){.guide-map figcaption{font-size:12px}.guide-map:not([hidden]){margin:3px 0;gap:4px}}
+.tutorial-card :is(.guide-routes,.guide-three){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+:is(.guide-routes,.guide-three) li{display:flex;flex-direction:column;gap:4px;border:0}
+:is(.guide-routes,.guide-three) li strong{align-self:stretch;justify-content:center;background:#53432d;color:#fff3d7;padding:3px;border-radius:5px 5px 0 0}
+.guide-track{position:relative;height:clamp(68px,12vh,104px);background:url('../campaign/scenarios/nagakute/art/survey-map-v2.webp') 41.86% 17.49%/295.45% 481.11%;color:#005452;border:1px solid #a18a60}
+.guide-routes li+li .guide-track{color:#962e16}
+.guide-track svg{width:100%;height:100%;fill:none}
+.guide-track:after{content:"";position:absolute;left:12.27%;top:62.22%;width:min(21%,42px);aspect-ratio:1;background:url('../campaign/scenarios/nagakute/art/pieces-worn.webp') 33.333% 0/400% 400% no-repeat;transform:translate(-50%,-50%) rotate(90deg)}
+.tutorial-card .guide-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.guide-three li strong{text-align:center;font-size:.94em}
+.guide-mission{position:relative;background:url('../campaign/scenarios/nagakute/art/survey-map-v2.webp') 42% 18%/295% 480%;border:1px solid #a18a60}
+.guide-mission svg{width:100%;height:auto;fill:none}
+.guide-mission:after,.guide-mission.watch:before{content:"";position:absolute;top:50%;left:86%;width:24%;aspect-ratio:1;background:url('../campaign/scenarios/nagakute/art/pieces-worn.webp') 66.667% 33.333%/400% 400% no-repeat;transform:translate(-50%,-50%)}
+.guide-mission.watch:before,.guide-mission:is(.arrive,.march):after{background-position:33.333% 0;transform:translate(-50%,-50%) rotate(90deg)}
+.guide-mission.watch:before{left:50%;top:30%;transform:translate(-50%,-50%) rotate(-90deg)}
+.guide-mission.issue:after{display:none}
+.guide-mission.march:after{left:20%}
+.guide-mission:is(.issue,.arrive):before{content:"→";position:absolute;left:100%;top:50%;transform:translate(-25%,-50%);z-index:1;background:#53432d;color:white;border-radius:50%;font:18px/1.15 sans-serif;text-align:center;width:1.15em}
+.guide-mission:is(.move,.hold,.disengage):after{left:17%;background-position:33.333% 0;transform:translate(-50%,-50%) rotate(90deg)}
+.guide-mission.hold:after{left:60%}
+.guide-mission.disengage:after{transform:translate(-50%,-50%) rotate(-90deg)}
+.guide-mission .themed-icon{position:absolute;left:74%;width:24%;aspect-ratio:1;mask:var(--symbol-mask) center/contain no-repeat;background:#174831}
+.guide-mission.disengage .themed-icon{background:#80230d}

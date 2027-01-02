@@ -64,7 +64,7 @@ I18N.add('zh-Hant',{
   'page-battle.66':"重要軍報停表時播放",
   'page-battle.67':"起伏明顯度",
   'page-battle.68':"地面立體細緻度（0＝關，預設 200%）",
-  'page-battle.69':"光澤高光強度（0＝關，預設關）",
+  'page-battle.69':"光澤高光強度（0＝關，預設 100%）",
   'page-battle.70':"動態幅度（傾斜、位移、拉近）",
   'page-battle.71':"播放時長",
   'page-battle.72':"關閉設定並預覽一次",
